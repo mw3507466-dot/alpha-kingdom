@@ -1,16 +1,15 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { supabase, unwrap } from '../lib/supabase';
 import { useQuery } from '../hooks/useQuery';
-import type { Guild } from '../types/models';
 import AuthBackdrop from '../features/auth/AuthBackdrop';
-import { GUILD_FLAGS, guildDisplayName, officialGuildCards, sortGuilds } from '../lib/guilds';
+import { GUILD_FLAGS, guildDisplayName } from '../lib/guilds';
+import { emptyStats, fetchKingdom } from '../lib/guildData';
+import { fmtNumber } from '../lib/format';
 
 export default function Home() {
   const { t, i18n } = useTranslation();
-  const guilds = useQuery(`home-guilds`, () =>
-    unwrap<Guild[]>(supabase.from('guilds').select('*').eq('is_archived', false).order('name')),
-  );
+  const kingdom = useQuery('home-kingdom', fetchKingdom);
+  const guilds = kingdom.data?.guilds ?? [];
   return (
     <div className="space-y-10">
       <section className="auth-shell text-center">
@@ -44,16 +43,26 @@ export default function Home() {
       <section>
         <h2 className="text-xl font-semibold mb-3">{t('home.guildsTitle')}</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {(guilds.data?.length ? sortGuilds(guilds.data) : officialGuildCards()).map((g) => (
-            <div key={g.id} className="card">
-              <h3 className="brand text-lg" dir="ltr">
-                {GUILD_FLAGS} {guildDisplayName(g.name)}
-              </h3>
-              <p className="muted text-sm">
-                {i18n.language === 'ar' ? g.description_ar : g.description_en}
-              </p>
-            </div>
-          ))}
+          {guilds.map((g) => {
+            const stats = kingdom.data?.statsBySlug.get(g.slug) ?? emptyStats();
+            return (
+              <Link key={g.slug} to={`/guilds/${g.slug}`} className="card card-link">
+                <h3 className="brand text-lg" dir="ltr">
+                  {GUILD_FLAGS} {guildDisplayName(g.name)}
+                </h3>
+                <p className="muted text-sm">
+                  {i18n.language === 'ar' ? g.description_ar : g.description_en}
+                </p>
+                <p className="mt-2 text-sm">
+                  {t('guilds.membersCount')}: {fmtNumber(stats.members, i18n.language)} ·{' '}
+                  {t('guilds.activeCount')}: {fmtNumber(stats.active, i18n.language)} ·{' '}
+                  {t('guilds.adminsCount')}: {fmtNumber(stats.admins, i18n.language)} ·{' '}
+                  {t('guilds.pointsCount')}: {fmtNumber(stats.points, i18n.language)}
+                </p>
+                <p className="mt-2 font-semibold">{t('guilds.enter')}</p>
+              </Link>
+            );
+          })}
         </div>
       </section>
     </div>

@@ -89,6 +89,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ]);
       setRoleKeys(roles.map((r) => r.roles?.key).filter((k): k is string => Boolean(k)));
       setIsAdmiral(leaders.length > 0);
+      // Mark activity for the branch "active members" numbers; ignore failures
+      // on databases that do not have the function yet.
+      supabase.rpc('touch_last_seen').then(
+        () => undefined,
+        () => undefined,
+      );
       applyLanguage(p.language); // saved preference wins after login
       applyTheme(p.theme);
     } finally {

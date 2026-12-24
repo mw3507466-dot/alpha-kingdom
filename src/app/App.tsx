@@ -44,7 +44,7 @@ export default function App() {
             <Route path="help" element={<HelpCenter />} />
             <Route path="support" element={<Support />} />
             <Route path="dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
-            <Route path="guilds/:slug" element={<RequireAuth><GuildPage /></RequireAuth>} />
+            <Route path="guilds/:slug" element={<GuildPage />} />
             <Route path="members" element={<RequireAuth><Members /></RequireAuth>} />
             <Route path="members/:username" element={<RequireAuth><ProfilePage /></RequireAuth>} />
             <Route path="news" element={<RequireAuth><News /></RequireAuth>} />

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.5
+
+- Branches can be opened now: every branch card (home and directory) links to its page with the member list — name, title, rank, avatar, president/admin badges — sorted president, then admins, then most points, with a small search box.
+- Branch numbers everywhere: total members, active members (seen in the last 7 days), admins, points and the branch place by points, plus kingdom totals on the directory. Empty database shows the six branches with zeros and a friendly empty state instead of an error.
+- New migration `20260101000011_guild_numbers.sql`: `profiles.last_seen`, a `touch_last_seen` call after login, and a richer `guild_stats` view.
+
 ## 0.3.4
 
 - Register: usernames can keep their group decorations now — symbols like 『 ♛ 』, emoji and flags are accepted, 2-40 characters. Only empty names and control characters are refused.
