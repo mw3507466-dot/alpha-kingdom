@@ -133,15 +133,15 @@ export default function AuthBackdrop() {
     const draw = (now: number) => {
       const t = now / 1000;
       const sky = ctx.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0, '#160733');
-      sky.addColorStop(0.55, '#2e1252');
-      sky.addColorStop(1, '#12061f');
+      sky.addColorStop(0, '#0a0a0a');
+      sky.addColorStop(0.55, '#1d1a12');
+      sky.addColorStop(1, '#070707');
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
       for (const s of stars) {
         ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.4 + s.p));
-        ctx.fillStyle = '#f3ecfb';
+        ctx.fillStyle = '#f7f1de';
         ctx.beginPath();
         ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
         ctx.fill();
@@ -168,14 +168,14 @@ export default function AuthBackdrop() {
       ctx.fill();
 
       // rooftops
-      ctx.fillStyle = '#0d0420';
+      ctx.fillStyle = '#050505';
       for (const b of towers) ctx.fillRect(b.x * w, h - b.h * h, b.w * w, b.h * h);
       ctx.fillStyle = 'rgba(229,189,87,0.75)';
       for (let i = 0; i < 46; i++) {
         if (Math.sin(i * 12.9) > -0.2)
           ctx.fillRect((((i * 61) % 97) / 100) * w, h * (0.78 + ((i * 29) % 18) / 100), 3, 4);
       }
-      ctx.fillStyle = '#0a0318';
+      ctx.fillStyle = '#030303';
       ctx.fillRect(0, h * 0.94, w, h * 0.06);
 
       // speed lines rushing past
@@ -194,7 +194,7 @@ export default function AuthBackdrop() {
       const groundY = h * 0.93;
       const scale = Math.min(w, 900) / 620;
       const dash = Math.sin(t * 2.2) * w * 0.035;
-      const p1 = fighter(w * 0.3 + dash, groundY, scale, 1, t, '#1b0b36', 'rgba(140,80,255,0.4)');
+      const p1 = fighter(w * 0.3 + dash, groundY, scale, 1, t, '#141005', 'rgba(232,193,90,0.45)');
       const p2 = fighter(w * 0.7 - dash, groundY, scale, -1, t, '#241003', 'rgba(255,170,40,0.38)');
 
       // clash flash + sparks when both punches land
@@ -249,7 +249,7 @@ export default function AuthBackdrop() {
         s.vy += 5;
         s.life -= 0.025;
         ctx.globalAlpha = Math.max(0, s.life);
-        ctx.fillStyle = s.gold ? '#e5bd57' : '#c9a6ff';
+        ctx.fillStyle = s.gold ? '#e5bd57' : '#f0d487';
         ctx.fillRect(s.x, s.y, 3, 3);
       }
       ctx.globalAlpha = 1;

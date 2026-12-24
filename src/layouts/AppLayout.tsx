@@ -106,34 +106,29 @@ export default function AppLayout() {
           <NavLink to="/guilds" className={link}>
             {t('nav.guilds')}
           </NavLink>
-          {session && (
-            <NavLink to="/members" className={link}>
-              {t('nav.members')}
-            </NavLink>
-          )}
+          <NavLink to="/members" className={link}>
+            {t('nav.members')}
+          </NavLink>
+          <NavLink to="/games" className={link}>
+            🎰 {t('nav.games')}
+          </NavLink>
           <NavLink to="/ranks" className={link}>
             {t('nav.ranks')}
           </NavLink>
-          {session && (
-            <NavLink to="/news" className={link}>
-              {t('nav.news')}
-            </NavLink>
-          )}
+          <NavLink to="/news" className={link}>
+            {t('nav.news')}
+          </NavLink>
           {session && (
             <NavLink to="/wallet" className={link}>
               {t('nav.wallet')}
             </NavLink>
           )}
-          {session && (
-            <NavLink to="/leadership" className={link}>
-              {t('nav.leadership')}
-            </NavLink>
-          )}
-          {session && (
-            <NavLink to="/rules" className={link}>
-              {t('nav.rules')}
-            </NavLink>
-          )}
+          <NavLink to="/leadership" className={link}>
+            {t('nav.leadership')}
+          </NavLink>
+          <NavLink to="/rules" className={link}>
+            {t('nav.rules')}
+          </NavLink>
           {session && (
             <NavLink to="/reports" className={link}>
               {t('nav.reports')}

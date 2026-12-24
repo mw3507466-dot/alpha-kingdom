@@ -61,6 +61,7 @@ export default function Wallet() {
   }
   function describe(x: TxRow): string {
     if (x.kind === 'salary') return t('wallet.salary');
+    if (x.kind === 'game') return t('wallet.game');
     if (x.kind === 'reward') return t('wallet.reward');
     if (x.kind === 'adjustment') return t('wallet.adjustment');
     return x.from_user === uid

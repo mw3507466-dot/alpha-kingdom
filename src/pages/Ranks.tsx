@@ -19,6 +19,12 @@ export default function Ranks() {
   const [target, setTarget] = useState('');
   const [reason, setReason] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const fallback: Rank[] = [
+    { id: 'founder', level: 10, name_ar: 'المؤسس', name_en: 'Founder' },
+    { id: 'emperor', level: 9, name_ar: 'الإمبراطور', name_en: 'Emperor' },
+  ];
+  const shown = [...(ranks.data ?? []), ...fallback.filter((f) => !(ranks.data ?? []).some((r) => r.level === f.level))]
+    .sort((a, b) => a.level - b.level);
   const current = ranks.data?.find((r) => r.id === profile?.rank_id);
   const higher = ranks.data?.filter((r) => current && r.level > current.level) ?? [];
 
@@ -39,10 +45,28 @@ export default function Ranks() {
       <h1 className="text-2xl font-semibold">{t('ranks.title')}</h1>
       <p className="muted">{t('ranks.intro')}</p>
       <ol className="grid gap-2 sm:grid-cols-2">
-        {ranks.data?.map((r) => (
+        {shown.map((r) => (
           <li key={r.id} className={`card ${r.id === profile?.rank_id ? 'border-[var(--gold)]' : ''}`}>{r.level}. {pickName(r, lang)}</li>
         ))}
       </ol>
+      <section className="grid gap-3 sm:grid-cols-2">
+        <article className="card">
+          <h2 className="brand text-xl">👑 {t('ranks.founder')}</h2>
+          <ul className="list-disc ps-5 mt-2 space-y-1">
+            <li>{t('ranks.founderPerk1')}</li>
+            <li>{t('ranks.founderPerk2')}</li>
+            <li>{t('ranks.founderPerk3')}</li>
+          </ul>
+        </article>
+        <article className="card">
+          <h2 className="brand text-xl">♛ {t('ranks.emperor')}</h2>
+          <ul className="list-disc ps-5 mt-2 space-y-1">
+            <li>{t('ranks.emperorPerk1')}</li>
+            <li>{t('ranks.emperorPerk2')}</li>
+            <li>{t('ranks.emperorPerk3')}</li>
+          </ul>
+        </article>
+      </section>
       {session && (
         <form onSubmit={submit} className="card space-y-3 max-w-lg">
           <h2 className="font-semibold">{t('ranks.requestTitle')}</h2>

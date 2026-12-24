@@ -23,7 +23,8 @@
     "profile": "My profile",
     "leadership": "Leadership",
     "rules": "Rules",
-    "reports": "Report a problem"
+    "reports": "Report a problem",
+    "games": "Games"
   },
   "common": {
     "loading": "Loading…",
@@ -85,7 +86,12 @@
     "chipAdmins": "Admins per branch",
     "chipRanks": "Ranks & titles",
     "chipSalary": "Salaries & points",
-    "presidentWelcome": "Welcome, President 👑"
+    "presidentWelcome": "Welcome, President 👑",
+    "emailOptional": "Email (optional)",
+    "nicknameOptional": "Anime nickname (optional)",
+    "identifier": "Username or email",
+    "emailInvalid": "That email does not look right, or leave it empty.",
+    "createdLogin": "Account created 👑 Log in with your name and password."
   },
   "home": {
     "title": "A single home for every guild.",
@@ -159,7 +165,15 @@
     "send": "Send request",
     "sent": "Request sent.",
     "myRequests": "My requests",
-    "maxRank": "You already hold the highest rank."
+    "maxRank": "You already hold the highest rank.",
+    "founder": "Founder",
+    "emperor": "Emperor",
+    "founderPerk1": "Special gold crown and first place in every ranking",
+    "founderPerk2": "Triple salary and rare titles to grant",
+    "founderPerk3": "Pinned founder announcement and full president powers",
+    "emperorPerk1": "Special emperor badge, right after the founder",
+    "emperorPerk2": "Double salary and the highest game rewards",
+    "emperorPerk3": "Grant titles, pin announcements, president powers"
   },
   "news": {
     "title": "News and announcements",
@@ -188,7 +202,8 @@
     "receivedFrom": "Received from {{name}}",
     "adjustment": "Administrative adjustment",
     "reward": "Reward",
-    "salary": "Salary"
+    "salary": "Salary",
+    "game": "Games"
   },
   "support": {
     "title": "Technical support and official contacts",
@@ -360,5 +375,28 @@
     "expiry": "A warning expires after {{days}} days without another violation.",
     "serious": "Higher-level authorities may impose a permanent ban for serious violations.",
     "websiteOnly": "Sanctions apply to this website only. The website cannot manage WhatsApp groups."
+  },
+  "games": {
+    "title": "Kingdom Casino 🎰",
+    "note": "Play and win kingdom points. Virtual points only, no real money.",
+    "balance": "Your balance",
+    "bet": "Bet",
+    "blackjack": "🃏 Blackjack",
+    "dice": "🎲 Dice",
+    "guess": "🎯 Guess the number",
+    "slots": "🎰 Slots",
+    "wheel": "🎡 Wheel of luck",
+    "dealer": "Dealer",
+    "you": "You",
+    "hit": "Hit",
+    "stand": "Stand",
+    "deal": "Deal",
+    "play": "Play",
+    "won": "You won {{amount}} points 👑",
+    "draw": "Draw, your bet is back",
+    "lost": "You lost {{amount}} points, try again",
+    "noBalance": "Your balance does not cover that bet",
+    "topUp": "Take 100 points and keep playing",
+    "history": "Latest results"
   }
 }

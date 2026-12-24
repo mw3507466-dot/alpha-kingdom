@@ -4,26 +4,26 @@
 
 :root,
 [data-theme='dark'] {
-  --bg: #12061f;
-  --surface: #1d0a37;
-  --surface-2: #2e1252;
-  --text: #f3ecfb;
-  --muted: #b9a6d3;
-  --border: #431b73;
-  --primary: #6b2fb3;
-  --gold: #e5bd57;
-  --gold-ink: #1d0a37;
+  --bg: #070707;
+  --surface: #121212;
+  --surface-2: #1d1a12;
+  --text: #f7f1de;
+  --muted: #c9b98f;
+  --border: #4a3d1c;
+  --primary: #8a6a14;
+  --gold: #e8c15a;
+  --gold-ink: #141005;
   --danger: #ff8a8a;
   --ok: #8fe3a8;
 }
 [data-theme='light'] {
-  --bg: #f7f3fc;
+  --bg: #faf6ea;
   --surface: #ffffff;
-  --surface-2: #efe6f9;
-  --text: #1d0a37;
-  --muted: #5b4a73;
-  --border: #d9c8ee;
-  --primary: #55238f;
+  --surface-2: #f1e7cd;
+  --text: #171204;
+  --muted: #6b5a33;
+  --border: #ddcb96;
+  --primary: #7a5c0e;
   --gold: #8a6510;
   --gold-ink: #ffffff;
   --danger: #b42318;
@@ -138,7 +138,7 @@ mark {
   overflow: hidden;
   border-radius: 20px;
   border: 1px solid var(--border);
-  background: linear-gradient(180deg, #2e1252, #12061f);
+  background: linear-gradient(180deg, #1d1a12, #070707);
   padding: clamp(1rem, 4vw, 2.5rem);
   min-height: min(78vh, 720px);
   display: grid;
@@ -162,7 +162,7 @@ mark {
   }
 }
 .auth-hero {
-  color: #f3ecfb;
+  color: #f7f1de;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
 }
 .auth-hero .crown {
@@ -181,7 +181,7 @@ mark {
   border-radius: 999px;
   padding: 0.15rem 0.75rem;
   font-size: 0.85rem;
-  background: rgba(18, 6, 31, 0.55);
+  background: rgba(7, 7, 7, 0.6);
   backdrop-filter: blur(4px);
 }
 .auth-card {
@@ -205,6 +205,6 @@ mark {
   transform: translateY(-1px);
 }
 .title-badge {
-  border-color: var(--primary);
-  color: #c9a6ff;
+  border-color: var(--gold);
+  color: var(--gold);
 }

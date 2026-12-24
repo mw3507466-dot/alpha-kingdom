@@ -10,6 +10,7 @@ import { isPresidentPassword, rememberPresident } from '../lib/president';
 import AuthBackdrop from '../features/auth/AuthBackdrop';
 import { guildDisplayName, guildOptions } from '../lib/guilds';
 import { isValidUsername, normalizeUsername } from '../lib/username';
+import { internalEmail, isEmail } from '../lib/account';
 
 export default function Register() {
   const { t, i18n } = useTranslation();
@@ -37,6 +38,7 @@ export default function Register() {
     if (!isValidUsername(username)) return setErr(t('auth.usernameInvalid'));
     if (f.password.length < 8) return setErr(t('auth.weakPassword'));
     if (f.password !== f.confirm) return setErr(t('auth.passwordMismatch'));
+    if (f.email.trim() && !isEmail(f.email)) return setErr(t('auth.emailInvalid'));
     if (!f.terms) return setErr(t('auth.termsRequired'));
     setBusy(true);
     try {
@@ -47,7 +49,9 @@ export default function Register() {
       if (!free) return setErr(t('auth.usernameTaken'));
       const chosen = guildOptions(guilds.data).find((g) => g.id === f.guild);
       const { data, error } = await supabase.auth.signUp({
-        email: f.email.trim(),
+        // Email is optional: without one, a stable internal address is used
+        // and the member logs in with their name.
+        email: f.email.trim() ? f.email.trim().toLowerCase() : internalEmail(username),
         password: f.password,
         options: {
           emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}login`,
@@ -80,7 +84,13 @@ export default function Register() {
       setBusy(false);
     }
   }
-  if (done) return <p className="card max-w-md mx-auto ok">{t('auth.checkEmail')}</p>;
+  if (done)
+    return (
+      <p className="card max-w-md mx-auto ok">
+        {f.email.trim() ? t('auth.checkEmail') : t('auth.createdLogin')}{' '}
+        <Link to="/login" className="underline">{t('nav.login')}</Link>
+      </p>
+    );
   return (
     <div className="auth-shell">
       <AuthBackdrop />
@@ -118,13 +128,12 @@ export default function Register() {
           </div>
           <div>
             <label className="label" htmlFor="e">
-              {t('auth.email')}
+              {t('auth.emailOptional')}
             </label>
             <input
               id="e"
               className="input"
               type="email"
-              required
               autoComplete="email"
               value={f.email}
               onChange={(e) => set('email', e.target.value)}
@@ -132,12 +141,11 @@ export default function Register() {
           </div>
           <div>
             <label className="label" htmlFor="n">
-              {t('auth.nickname')}
+              {t('auth.nicknameOptional')}
             </label>
             <input
               id="n"
               className="input"
-              required
               maxLength={40}
               value={f.nickname}
               onChange={(e) => set('nickname', e.target.value)}
@@ -150,7 +158,6 @@ export default function Register() {
             <select
               id="g"
               className="input"
-              required
               value={f.guild}
               onChange={(e) => set('guild', e.target.value)}
             >

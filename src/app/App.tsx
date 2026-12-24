@@ -22,6 +22,7 @@ import Admin from '../pages/Admin';
 import Reports from '../pages/Reports';
 import Leadership from '../pages/Leadership';
 import Rules from '../pages/Rules';
+import Games from '../pages/Games';
 
 function NotFound() {
   const { t } = useTranslation();
@@ -41,19 +42,20 @@ export default function App() {
             <Route path="reset-password" element={<ResetPassword />} />
             <Route path="guilds" element={<GuildDirectory />} />
             <Route path="ranks" element={<Ranks />} />
+            <Route path="games" element={<Games />} />
             <Route path="help" element={<HelpCenter />} />
             <Route path="support" element={<Support />} />
             <Route path="dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
             <Route path="guilds/:slug" element={<GuildPage />} />
-            <Route path="members" element={<RequireAuth><Members /></RequireAuth>} />
+            <Route path="members" element={<Members />} />
             <Route path="members/:username" element={<RequireAuth><ProfilePage /></RequireAuth>} />
-            <Route path="news" element={<RequireAuth><News /></RequireAuth>} />
+            <Route path="news" element={<News />} />
             <Route path="wallet" element={<RequireAuth><Wallet /></RequireAuth>} />
             <Route path="notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
             <Route path="settings" element={<RequireAuth><Settings /></RequireAuth>} />
             <Route path="reports" element={<RequireAuth><Reports /></RequireAuth>} />
-            <Route path="leadership" element={<RequireAuth><Leadership /></RequireAuth>} />
-            <Route path="rules" element={<RequireAuth><Rules /></RequireAuth>} />
+            <Route path="leadership" element={<Leadership />} />
+            <Route path="rules" element={<Rules />} />
             <Route path="admin" element={<RequireAuth><RequireAdminArea><Admin /></RequireAdminArea></RequireAuth>} />
             <Route path="*" element={<NotFound />} />
           </Route>

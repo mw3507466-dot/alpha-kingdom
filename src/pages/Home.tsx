@@ -28,6 +28,9 @@ export default function Home() {
             <Link to="/login" className="btn btn-ghost">
               {t('nav.login')}
             </Link>
+            <Link to="/games" className="btn btn-ghost">
+              🎰 {t('nav.games')}
+            </Link>
             <Link to="/help" className="btn btn-ghost">
               {t('nav.help')}
             </Link>

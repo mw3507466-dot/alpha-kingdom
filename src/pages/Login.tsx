@@ -6,12 +6,13 @@ import { errorText } from '../lib/errors';
 import { Crown } from 'lucide-react';
 import { isPresidentPassword, rememberPresident } from '../lib/president';
 import AuthBackdrop from '../features/auth/AuthBackdrop';
+import { loginEmail } from '../lib/account';
 
 export default function Login() {
   const { t } = useTranslation();
   const nav = useNavigate();
   const loc = useLocation();
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -22,7 +23,7 @@ export default function Login() {
     setErr('');
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
+        email: loginEmail(identifier),
         password,
       });
       if (error) return setErr(errorText(error, t));
@@ -64,16 +65,15 @@ export default function Login() {
           <h2 className="text-2xl font-semibold">{t('auth.loginTitle')}</h2>
           <div>
             <label className="label" htmlFor="email">
-              {t('auth.email')}
+              {t('auth.identifier')}
             </label>
             <input
               id="email"
               className="input"
-              type="email"
               required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="username"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
             />
           </div>
           <div>

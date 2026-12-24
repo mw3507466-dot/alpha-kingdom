@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+- New look: black and gold everywhere, auth backdrop included.
+- Email is optional at signup. Name + password is enough, and login takes the name (a real email still works).
+- Casino page: blackjack, dice, guess the number, slots and wheel of luck, virtual points only, with bet chips and a results history. Rounds settle into the wallet when the database is ready and keep playing locally until then.
+- Emperor (level 9) and Founder (level 10) crowns with perks on the ranks page; founder salary x3, emperor x2.
+- Members, news, leadership, rules and games are open to everyone.
+- Migration `20260101000012_games_and_crowns.sql`: game results, `settle_game`, crown ranks and salary multipliers.
+
 ## 0.3.5
 
 - Branch cards open the branch page now, with the member list (name, title, rank, avatar, president/admin badges), sorted president → admins → most points, plus a search box.
