@@ -13,6 +13,7 @@ import { applyLanguage, applyTheme, type Lang } from '../../lib/i18n';
 import { rememberedPresident } from '../../lib/president';
 import { currentLocalAccount, endLocalSession, type LocalAccount } from '../../lib/localAccounts';
 import { isTopSeat, permissionsFor, roleLevel, topRoleName } from '../../lib/roles';
+import { isBranchAdmin, localRolesFor } from '../../lib/localAdmin';
 
 export interface Profile {
   id: string;
@@ -193,8 +194,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       joined_at: localAccount.joinedAt,
     });
     setPermissions([]);
-    setRoleKeys(localAccount.president ? ['president'] : []);
-    setIsAdmiral(false);
+    setRoleKeys([
+      ...(localAccount.president ? ['president'] : []),
+      ...localRolesFor(localAccount.username),
+    ]);
+    setIsAdmiral(isBranchAdmin(localAccount.username));
     setLoading(false);
     applyLanguage(localAccount.language);
     applyTheme(localAccount.theme);

@@ -6,7 +6,9 @@ import { useAuth } from '../features/auth/AuthContext';
 import { errorText } from '../lib/errors';
 import { fmtDate } from '../lib/format';
 import type { Contact, Guild } from '../types/models';
-import { guildDisplayName, guildOptions } from '../lib/guilds';
+import { GUILD_FLAGS, guildDisplayName, guildOptions } from '../lib/guilds';
+import { findLocalMember } from '../lib/localAdmin';
+import { localAccounts, updateLocalAccount } from '../lib/localAccounts';
 import { findUserId } from '../lib/members';
 import {
   POSITION_GROUPS, fetchDbHolders, holdersFor, localHolders, positionByKey, setHolder,
@@ -88,11 +90,19 @@ export default function AdminExtras() {
   });
 
   const moveMember = () => run(async () => {
-    const id = await findUserId(memberName);
-    if (!id) throw new Error('user_not_found');
-    await unwrap<null>(supabase.rpc('admin_update_member', {
-      p_user: id, p_nickname: '', p_guild: memberGuild || null,
-    }));
+    const guild = guildOptions(guilds.data).find((g) => g.slug === memberGuild);
+    if (guild && !guild.id.startsWith('official-')) {
+      const id = await findUserId(memberName);
+      if (!id) throw new Error('user_not_found');
+      await unwrap<null>(supabase.rpc('admin_update_member', {
+        p_user: id, p_nickname: '', p_guild: guild.id,
+      }));
+      return;
+    }
+    // No database yet: move the on-device account to the chosen branch.
+    const member = findLocalMember(memberName);
+    if (!member) throw new Error('local_user_not_found');
+    updateLocalAccount(member.id, { guildSlug: memberGuild || null });
   });
 
   const archiveGuild = (g: Guild) => run(async () => {
@@ -131,7 +141,7 @@ export default function AdminExtras() {
             <select className="input" aria-label={t('admin.guild')} value={posGuild}
               onChange={(e) => setPosGuild(e.target.value)}>
               {OFFICIAL_GUILDS.map((g) => (
-                <option key={g.slug} value={g.slug}>{guildDisplayName(g.name)}</option>
+                <option key={g.slug} value={g.slug}>{GUILD_FLAGS} {guildDisplayName(g.name)}</option>
               ))}
             </select>
             <select className="input" aria-label={t('admin.position')} value={posKey}
@@ -147,7 +157,13 @@ export default function AdminExtras() {
               ))}
             </select>
             <input className="input" placeholder={t('admin.holderName')} aria-label={t('admin.holderName')}
+              list="ak-local-members"
               value={posName} onChange={(e) => setPosName(e.target.value)} />
+            <datalist id="ak-local-members">
+              {localAccounts().map((a) => (
+                <option key={a.id} value={a.username} />
+              ))}
+            </datalist>
           </div>
           <div className="flex gap-2 flex-wrap items-center">
             <button className="btn btn-gold" disabled={!posName.trim()}
@@ -219,12 +235,13 @@ export default function AdminExtras() {
         <h2 className="font-semibold">{t('admin.memberGuild')}</h2>
         <div className="flex gap-2 flex-wrap">
           <input className="input flex-1 min-w-44" placeholder={t('admin.username')} aria-label={t('admin.username')}
+            list="ak-local-members"
             value={memberName} onChange={(e) => setMemberName(e.target.value)} />
           <select className="input flex-1 min-w-44" aria-label={t('admin.guild')} value={memberGuild}
             onChange={(e) => setMemberGuild(e.target.value)}>
             <option value="">{t('admin.guild')}</option>
-            {(guilds.data ?? []).filter((g) => !g.is_archived).map((g) => (
-              <option key={g.id} value={g.id}>{guildDisplayName(g.name)}</option>
+            {guildOptions(guilds.data).filter((g) => !g.is_archived).map((g) => (
+              <option key={g.slug} value={g.slug}>{GUILD_FLAGS} {guildDisplayName(g.name)}</option>
             ))}
           </select>
           <button className="btn btn-gold" disabled={!memberName.trim() || !memberGuild}
@@ -232,12 +249,14 @@ export default function AdminExtras() {
         </div>
         <h3 className="font-semibold pt-2">{t('admin.guildArchive')}</h3>
         <ul className="space-y-1 text-sm">
-          {(guilds.data ?? []).map((g) => (
+          {guildOptions(guilds.data).map((g) => (
             <li key={g.id} className="flex justify-between gap-2 items-center">
-              <span dir="ltr">{guildDisplayName(g.name)}{g.is_archived ? ' (archived)' : ''}</span>
-              <button className="btn btn-ghost" onClick={() => void archiveGuild(g)}>
-                {g.is_archived ? t('admin.unarchive') : t('news.archive')}
-              </button>
+              <span dir="ltr">{GUILD_FLAGS} {guildDisplayName(g.name)}{g.is_archived ? ' (archived)' : ''}</span>
+              {!g.id.startsWith('official-') && (
+                <button className="btn btn-ghost" onClick={() => void archiveGuild(g)}>
+                  {g.is_archived ? t('admin.unarchive') : t('news.archive')}
+                </button>
+              )}
             </li>
           ))}
         </ul>

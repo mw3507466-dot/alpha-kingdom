@@ -2,6 +2,7 @@ import { supabase } from './supabase';
 import { guildOptions } from './guilds';
 import { localAccounts, nameKey } from './localAccounts';
 import { loadProgress } from './progress';
+import { isBranchAdmin, localRankFor, localRolesFor } from './localAdmin';
 import type { Guild, Rank } from '../types/models';
 
 // Branch numbers + member lists. Members registered on this device are
@@ -148,6 +149,10 @@ export async function fetchKingdom(): Promise<KingdomData> {
   for (const a of localAccounts()) {
     if (counted.has(nameKey(a.username))) continue;
     counted.add(nameKey(a.username));
+    const granted = localRolesFor(a.username);
+    const topSeat = granted.some((k) =>
+      ['vice_founder', 'emperor', 'vice_emperor'].includes(k),
+    );
     const member: GuildMember = {
       id: a.id,
       username: a.username,
@@ -158,10 +163,13 @@ export async function fetchKingdom(): Promise<KingdomData> {
       pending_guild_slug: a.guildSlug,
       last_seen: a.lastSeen,
       updated_at: a.lastSeen,
-      rank_definitions: null,
+      rank_definitions: localRankFor(a.username),
       points: loadProgress(a.id).balance,
-      isPresident: a.president,
-      isAdmin: false,
+      isPresident: a.president || topSeat,
+      isAdmin:
+        granted.includes('admin') ||
+        granted.includes('admiral') ||
+        isBranchAdmin(a.username, a.guildSlug),
       isActive: isRecentlyActive(a.lastSeen),
     };
     everyone.push(member);

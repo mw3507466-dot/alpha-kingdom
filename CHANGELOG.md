@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1
+
+- Admin panel lists work before the database is set up: the branch select lists the six sections with their flags, the administrative-positions select lists the seats, and the rank select lists the ladder, instead of showing only the placeholder. Adding or removing a branch admin, granting or revoking a position, assigning a rank and moving a member to another branch now save on the device and show in the member lists, with member-name suggestions from the accounts registered here. Database rows still win once connected.
+- Admin stat cards count the members on this device instead of sitting on "…" while the database is missing.
+- Games fit the phone for real: skill stages center inside their card capped by the card width (no spill off the left edge in Arabic layout), score badges wrap in a grid, and the goal, keeper and ball stay inside the screen at small widths.
+
 ## 0.8.0
 
 - Daily login streak on Cairo days: 10/15/20/25/30/40/75 points over a 7-day cycle that repeats while the streak grows, claimed from the dashboard and home banner. A missed day restarts the streak, unless a shield covers it; every seventh day earns a shield, up to two held.

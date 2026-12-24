@@ -8,6 +8,7 @@ import { sanitizeSearch } from '../utils/text';
 import type { Guild, MemberRow } from '../types/models';
 import { guildDisplayName, guildOptions, officialGuildName } from '../lib/guilds';
 import { localAccounts, nameKey } from '../lib/localAccounts';
+import { isBranchAdmin, localRankFor, localRolesFor } from '../lib/localAdmin';
 
 export default function Members() {
   const { t, i18n } = useTranslation();
@@ -62,10 +63,14 @@ export default function Members() {
         id: a.id,
         username: a.username,
         anime_nickname: a.nickname || a.username,
-        title: a.president ? '👑' : '',
+        title: a.president
+          ? '👑'
+          : isBranchAdmin(a.username, a.guildSlug) || localRolesFor(a.username).length > 0
+            ? '🛡️'
+            : '',
         avatar_url: null,
         guilds: a.guildSlug ? { name: officialGuildName(a.guildSlug) } : null,
-        rank_definitions: null,
+        rank_definitions: localRankFor(a.username),
       });
     }
     return rows;

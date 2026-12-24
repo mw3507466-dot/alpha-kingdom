@@ -7,7 +7,13 @@ import { errorText } from '../lib/errors';
 import { findUserId } from '../lib/members';
 import { fmtDate, fmtNumber, pickName } from '../lib/format';
 import type { Guild, Rank } from '../types/models';
-import { guildDisplayName, sortGuilds } from '../lib/guilds';
+import { GUILD_FLAGS, guildDisplayName, guildOptions } from '../lib/guilds';
+import { localAccounts } from '../lib/localAccounts';
+import { fetchKingdom } from '../lib/guildData';
+import {
+  branchAdmins, clearBranchAdmins, findLocalMember, rankOptions, roleOptions,
+  setBranchAdmin, setLocalRank, setLocalRole,
+} from '../lib/localAdmin';
 import AdminExtras from './AdminExtras';
 
 interface Stats {
@@ -66,7 +72,7 @@ const REPORT_STATUSES = ['new', 'under_review', 'accepted', 'rejected', 'closed'
 export default function Admin() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const { can, isPresident, isAdmin } = useAuth();
+  const { can, isPresident, isAdmin, refresh } = useAuth();
   const [leaderGuild, setLeaderGuild] = useState('');
   const [leaderUser, setLeaderUser] = useState('');
   const [roleUser, setRoleUser] = useState('');
@@ -81,17 +87,43 @@ export default function Admin() {
   const [memberTitle, setMemberTitle] = useState('');
   const [salary, setSalary] = useState('');
   const [paidCount, setPaidCount] = useState<number | null>(null);
-  const stats = useQuery(`admin-stats:${can('members.view')}`, async () =>
-    can('members.view') ? unwrap<Stats>(supabase.rpc('admin_dashboard_stats')) : null,
-  );
-  const guilds = useQuery('admin-guilds', () =>
-    unwrap<Guild[]>(supabase.from('guilds').select('*').eq('is_archived', false).order('name')),
-  );
-  const roles = useQuery('admin-roles', () =>
-    unwrap<RoleRow[]>(supabase.from('roles').select('*').order('level')),
-  );
-  const reqs = useQuery(`admin-reqs:${can('ranks.approve_requests')}`, () =>
-    unwrap<PendingReq[]>(
+  const stats = useQuery(`admin-stats:${can('members.view')}`, async (): Promise<Stats | null> => {
+    if (!can('members.view')) return null;
+    try {
+      return await unwrap<Stats>(supabase.rpc('admin_dashboard_stats'));
+    } catch {
+      // Database not set up yet: count the members on this device instead
+      // of leaving the cards on "…" forever.
+      const kingdom = await fetchKingdom();
+      return {
+        total_members: kingdom.totals.members,
+        active_members: kingdom.totals.active,
+        new_reports: 0,
+        pending_rank_requests: 0,
+        transactions_7d: 0,
+        active_sanctions: 0,
+      };
+    }
+  });
+  const guilds = useQuery('admin-guilds', async () => {
+    try {
+      return await unwrap<Guild[]>(
+        supabase.from('guilds').select('*').eq('is_archived', false).order('name'),
+      );
+    } catch {
+      return [] as Guild[];
+    }
+  });
+  const roles = useQuery('admin-roles', async () => {
+    try {
+      return await unwrap<RoleRow[]>(supabase.from('roles').select('*').order('level'));
+    } catch {
+      return [] as RoleRow[];
+    }
+  });
+  const reqs = useQuery(`admin-reqs:${can('ranks.approve_requests')}`, async () => {
+    try {
+      return await unwrap<PendingReq[]>(
       supabase
         .from('rank_requests')
         .select(
@@ -99,8 +131,11 @@ export default function Admin() {
         )
         .eq('status', 'pending')
         .order('created_at'),
-    ),
-  );
+      );
+    } catch {
+      return [] as PendingReq[];
+    }
+  });
   const reports = useQuery(`admin-reports:${can('reports.view')}`, async () =>
     can('reports.view')
       ? unwrap<ReportRow[]>(
@@ -123,9 +158,13 @@ export default function Admin() {
         )
       : [],
   );
-  const ranks = useQuery('admin-ranks', () =>
-    unwrap<Rank[]>(supabase.from('rank_definitions').select('*').order('level')),
-  );
+  const ranks = useQuery('admin-ranks', async () => {
+    try {
+      return await unwrap<Rank[]>(supabase.from('rank_definitions').select('*').order('level'));
+    } catch {
+      return [] as Rank[];
+    }
+  });
   // Warnings / kick requests arrive with the president-admin migration; show empty until then.
   const kicks = useQuery(`admin-kicks:${isAdmin}`, async () => {
     if (!isAdmin) return [] as KickReq[];
@@ -206,8 +245,22 @@ export default function Admin() {
     if (!id) throw new Error('user_not_found');
     return id;
   }
+  // The six branches always list, even before the database is set up.
+  // A branch with an official-<slug> id lives on this device only.
+  const branchChoices = guildOptions(guilds.data);
+  const chosenBranch = branchChoices.find((g) => g.id === leaderGuild);
+  const chosenAdmins = chosenBranch ? branchAdmins(chosenBranch.slug) : [];
+  const [adminsTick, setAdminsTick] = useState(0);
+  void adminsTick;
   const assignAdmiral = () =>
     run(async () => {
+      if (!chosenBranch) throw new Error('user_not_found');
+      if (chosenBranch.id.startsWith('official-')) {
+        if (!findLocalMember(leaderUser)) throw new Error('local_user_not_found');
+        setBranchAdmin(chosenBranch.slug, leaderUser, false);
+        setAdminsTick((n) => n + 1);
+        return;
+      }
       await unwrap<null>(
         supabase.rpc('assign_guild_leader', {
           p_guild: leaderGuild,
@@ -217,20 +270,33 @@ export default function Admin() {
     });
   const removeAdmiral = () =>
     run(async () => {
+      if (!chosenBranch) throw new Error('user_not_found');
+      if (chosenBranch.id.startsWith('official-')) {
+        clearBranchAdmins(chosenBranch.slug);
+        setAdminsTick((n) => n + 1);
+        return;
+      }
       await unwrap<null>(supabase.rpc('remove_guild_leader', { p_guild: leaderGuild }));
     });
-  const grantRole = () =>
+  // Roles and ranks: database rows win when they exist; before that the
+  // grant is kept on this device and shows in the member lists.
+  const changeRole = (remove: boolean) =>
     run(async () => {
-      await unwrap<null>(
-        supabase.rpc('grant_role', { p_user: await targetId(roleUser), p_role_key: roleKey }),
-      );
+      if ((roles.data?.length ?? 0) > 0) {
+        await unwrap<null>(
+          supabase.rpc(remove ? 'revoke_role' : 'grant_role', {
+            p_user: await targetId(roleUser),
+            p_role_key: roleKey,
+          }),
+        );
+        return;
+      }
+      if (!findLocalMember(roleUser)) throw new Error('local_user_not_found');
+      setLocalRole(roleUser, roleKey, remove);
+      await refresh();
     });
-  const revokeRole = () =>
-    run(async () => {
-      await unwrap<null>(
-        supabase.rpc('revoke_role', { p_user: await targetId(roleUser), p_role_key: roleKey }),
-      );
-    });
+  const grantRole = () => changeRole(false);
+  const revokeRole = () => changeRole(true);
   const onMember = (fn: (id: string) => Promise<unknown>) =>
     run(async () => {
       await fn(await targetId(member));
@@ -244,11 +310,20 @@ export default function Admin() {
       unwrap<null>(supabase.rpc('revoke_role', { p_user: id, p_role_key: 'admin' })),
     );
   const assignRank = () =>
-    onMember((id) =>
-      unwrap<null>(
-        supabase.rpc('admin_assign_rank', { p_user: id, p_rank: rankId, p_note: reason }),
-      ),
-    );
+    run(async () => {
+      if ((ranks.data?.length ?? 0) > 0) {
+        await unwrap<null>(
+          supabase.rpc('admin_assign_rank', {
+            p_user: await targetId(member),
+            p_rank: rankId,
+            p_note: reason,
+          }),
+        );
+        return;
+      }
+      if (!findLocalMember(member)) throw new Error('local_user_not_found');
+      setLocalRank(member, rankId);
+    });
   const kickNow = () =>
     onMember((id) =>
       unwrap<string>(
@@ -328,6 +403,12 @@ export default function Admin() {
     });
   const removeBranchAdmin = () =>
     run(async () => {
+      if (!chosenBranch) throw new Error('user_not_found');
+      if (chosenBranch.id.startsWith('official-')) {
+        setBranchAdmin(chosenBranch.slug, leaderUser, true);
+        setAdminsTick((n) => n + 1);
+        return;
+      }
       await unwrap<null>(
         supabase.rpc('remove_guild_admin', {
           p_guild: leaderGuild,
@@ -358,6 +439,11 @@ export default function Admin() {
           {t('admin.done')}
         </p>
       )}
+      <datalist id="ak-local-members">
+        {localAccounts().map((a) => (
+          <option key={a.id} value={a.username} />
+        ))}
+      </datalist>
       {can('members.view') && (
         <div className="grid gap-3 grid-cols-2 lg:grid-cols-3">
           {cards.map(([k, v]) => (
@@ -379,6 +465,7 @@ export default function Admin() {
               className="input"
               placeholder={t('admin.username')}
               aria-label={t('admin.username')}
+              list="ak-local-members"
               value={member}
               onChange={(e) => setMember(e.target.value)}
             />
@@ -458,7 +545,7 @@ export default function Admin() {
                   onChange={(e) => setRankId(e.target.value)}
                 >
                   <option value="">{t('admin.rank')}</option>
-                  {ranks.data?.map((r) => (
+                  {rankOptions(ranks.data).map((r) => (
                     <option key={r.id} value={r.id}>
                       {pickName(r, lang)}
                     </option>
@@ -637,17 +724,37 @@ export default function Admin() {
             onChange={(e) => setLeaderGuild(e.target.value)}
           >
             <option value="">{t('admin.guild')}</option>
-            {guilds.data &&
-              sortGuilds(guilds.data).map((g) => (
-                <option key={g.id} value={g.id}>
-                  {guildDisplayName(g.name)}
-                </option>
-              ))}
+            {branchChoices.map((g) => (
+              <option key={g.id} value={g.id}>
+                {GUILD_FLAGS} {guildDisplayName(g.name)}
+              </option>
+            ))}
           </select>
+          {chosenBranch && chosenAdmins.length > 0 && (
+            <div className="flex gap-2 flex-wrap items-center">
+              {chosenAdmins.map((name) => (
+                <span key={name} className="badge holder-badge">
+                  🛡️ {name}
+                  <button
+                    type="button"
+                    className="ms-1"
+                    aria-label={`${t('admin.removeBranchAdmin')} ${name}`}
+                    onClick={() => {
+                      setBranchAdmin(chosenBranch.slug, name, true);
+                      setAdminsTick((n) => n + 1);
+                    }}
+                  >
+                    ✕
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
           <input
             className="input"
             placeholder={t('admin.username')}
             aria-label={t('admin.username')}
+            list="ak-local-members"
             value={leaderUser}
             onChange={(e) => setLeaderUser(e.target.value)}
           />
@@ -683,6 +790,7 @@ export default function Admin() {
             className="input"
             placeholder={t('admin.username')}
             aria-label={t('admin.username')}
+            list="ak-local-members"
             value={roleUser}
             onChange={(e) => setRoleUser(e.target.value)}
           />
@@ -693,7 +801,7 @@ export default function Admin() {
             onChange={(e) => setRoleKey(e.target.value)}
           >
             <option value="">{t('admin.role')}</option>
-            {(roles.data ?? []).filter((r) => r.key !== 'founder' && r.key !== 'president').map((r) => (
+            {roleOptions(roles.data).filter((r) => r.key !== 'founder' && r.key !== 'president').map((r) => (
               <option key={r.id} value={r.key}>
                 {pickName(r, lang)}
               </option>

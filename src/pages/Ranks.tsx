@@ -6,6 +6,7 @@ import { useAuth } from '../features/auth/AuthContext';
 import { errorText } from '../lib/errors';
 import { fmtDay, pickName } from '../lib/format';
 import type { Rank } from '../types/models';
+import { LOCAL_RANKS, localRankFor } from '../lib/localAdmin';
 
 interface Req { id: string; status: string; reason: string; review_note: string | null; created_at: string; rank_definitions: Rank | null }
 
@@ -13,26 +14,44 @@ export default function Ranks() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const { profile, session } = useAuth();
-  const ranks = useQuery('ranks', () => unwrap<Rank[]>(supabase.from('rank_definitions').select('*').order('level')));
-  const mine = useQuery(`my-req:${profile?.id ?? ''}`, async () =>
-    session ? unwrap<Req[]>(supabase.from('rank_requests').select('id, status, reason, review_note, created_at, rank_definitions(*)').eq('user_id', session.user.id).order('created_at', { ascending: false })) : []);
+  const ranks = useQuery('ranks', async () => {
+    try {
+      return await unwrap<Rank[]>(supabase.from('rank_definitions').select('*').order('level'));
+    } catch {
+      return [] as Rank[];
+    }
+  });
+  const mine = useQuery(`my-req:${profile?.id ?? ''}`, async () => {
+    if (!session) return [] as Req[];
+    try {
+      return await unwrap<Req[]>(supabase.from('rank_requests').select('id, status, reason, review_note, created_at, rank_definitions(*)').eq('user_id', session.user.id).order('created_at', { ascending: false }));
+    } catch {
+      return [] as Req[];
+    }
+  });
   const [target, setTarget] = useState('');
   const [reason, setReason] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const fallback: Rank[] = [
-    { id: 'founder', level: 10, name_ar: 'المؤسس', name_en: 'Founder' },
-    { id: 'emperor', level: 9, name_ar: 'الإمبراطور', name_en: 'Emperor' },
-  ];
-  const shown = [...(ranks.data ?? []), ...fallback.filter((f) => !(ranks.data ?? []).some((r) => r.level === f.level))]
-    .sort((a, b) => a.level - b.level);
-  const current = ranks.data?.find((r) => r.id === profile?.rank_id);
-  const higher = ranks.data?.filter((r) => current && r.level > current.level) ?? [];
+  const dbRanks = ranks.data ?? [];
+  const shown = (dbRanks.length > 0 ? dbRanks : LOCAL_RANKS).slice().sort((a, b) => a.level - b.level);
+  const current =
+    shown.find((r) => r.id === profile?.rank_id) ??
+    (profile ? localRankFor(profile.username) : null);
+  const higher = shown.filter((r) => r.level > (current?.level ?? 0));
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setMsg(null);
     try {
-      await unwrap<string>(supabase.rpc('request_rank', { p_rank_id: target, p_reason: reason }));
+      if (target.startsWith('local-rank-')) {
+        // No database yet: keep the request on this device for the president.
+        const key = 'ak-rank-requests';
+        const list = JSON.parse(localStorage.getItem(key) ?? '[]') as unknown[];
+        list.push({ username: profile?.username ?? '', rank: target, reason, at: new Date().toISOString() });
+        localStorage.setItem(key, JSON.stringify(list));
+      } else {
+        await unwrap<string>(supabase.rpc('request_rank', { p_rank_id: target, p_reason: reason }));
+      }
       setMsg({ ok: true, text: t('ranks.sent') });
       setReason('');
       mine.reload();

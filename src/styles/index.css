@@ -1541,3 +1541,77 @@ body {
   position: fixed;
   z-index: 60;
 }
+
+/* Phone fit, second pass: stages center inside their card instead of
+   sizing the grid column, so nothing can spill off the left edge in RTL.
+   Every stage is capped by the card width and centered with auto margins. */
+#root {
+  max-width: 100%;
+  overflow-x: clip;
+}
+.skill-game {
+  justify-items: stretch;
+}
+.skill-game > .muted,
+.skill-result {
+  text-align: center;
+}
+.goal-3d,
+.power-wrap,
+.target-arena,
+.memory-grid,
+.reaction-pad,
+.dodge-track {
+  width: min(560px, 100%);
+  max-width: 100%;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+.target-arena {
+  width: min(640px, 100%);
+}
+.memory-grid {
+  width: min(420px, 100%);
+}
+.dodge-track {
+  width: min(520px, 100%);
+}
+.skill-scorebar span {
+  max-width: 100%;
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+.casino-stage > *,
+.skill-stage > * {
+  max-width: 100%;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .skill-section,
+  .casino-stage {
+    padding-inline: 0.6rem;
+  }
+  .goal-3d,
+  .reaction-pad,
+  .dodge-track {
+    transform: none;
+  }
+  .skill-scorebar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+    justify-items: stretch;
+  }
+  .keeper {
+    font-size: clamp(1.4rem, 8vw, 2.2rem);
+  }
+  .penalty-ball {
+    font-size: clamp(1.3rem, 7vw, 2rem);
+  }
+  .wheel-wrap,
+  .slot-machine,
+  .dice-row,
+  .hand-3d {
+    max-width: 100%;
+  }
+}
