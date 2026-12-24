@@ -1,0 +1,10 @@
+# Minimal Supabase CLI config. Run `supabase link --project-ref <your-project-id>` before `supabase db push`.
+[api]
+enabled = true
+[db]
+major_version = 15
+[auth]
+enabled = true
+enable_signup = true
+[auth.email]
+enable_confirmations = true

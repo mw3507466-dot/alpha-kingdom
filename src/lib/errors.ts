@@ -1,0 +1,32 @@
+import type { TFunction } from 'i18next';
+
+const MAP: Array<[string, string]> = [
+  ['rank_requests_one_pending_uq', 'request_pending'],
+  ['insufficient_funds', 'insufficient_funds'],
+  ['recipient_not_found', 'recipient_not_found'],
+  ['self_transfer', 'self_transfer'],
+  ['invalid_amount', 'invalid_amount'],
+  ['account_restricted', 'account_restricted'],
+  ['founder_protected', 'founder_protected'],
+  ['insufficient_authority', 'insufficient_authority'],
+  ['reason_required', 'reason_required'],
+  ['invalid_rank', 'invalid_rank'],
+  ['request_not_pending', 'request_not_pending'],
+  ['cannot_review_own_request', 'cannot_review_own_request'],
+  ['Invalid login credentials', 'invalid_credentials'],
+  ['Email not confirmed', 'email_not_confirmed'],
+  ['member_not_in_guild', 'member_not_in_guild'],
+  ['invalid_guild', 'invalid_guild'],
+  ['founder_role_not_grantable', 'founder_role_not_grantable'],
+  ['cannot_modify_self', 'cannot_modify_self'],
+  ['role_not_found', 'role_not_found'],
+  ['user_not_found', 'user_not_found'],
+  ['forbidden', 'forbidden'],
+  ['row-level security', 'forbidden'],
+];
+
+export function errorText(e: unknown, t: TFunction): string {
+  const msg = e instanceof Error ? e.message : String(e);
+  const hit = MAP.find(([needle]) => msg.includes(needle));
+  return t(`errors.${hit ? hit[1] : 'generic'}`);
+}

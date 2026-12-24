@@ -1,0 +1,93 @@
+import { useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Bell, LogOut, Moon, Sun, Languages } from 'lucide-react';
+import { useAuth } from '../features/auth/AuthContext';
+import { applyLanguage, applyTheme, type Lang } from '../lib/i18n';
+import { supabase, isConfigured } from '../lib/supabase';
+import { useQuery } from '../hooks/useQuery';
+
+export default function AppLayout() {
+  const { t, i18n } = useTranslation();
+  const { profile, session, can, isAdmiral, signOut } = useAuth();
+  const { pathname } = useLocation();
+  const nav = useNavigate();
+  const lang = i18n.language as Lang;
+  const [theme, setTheme] = useState<'dark' | 'light'>(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+
+  const unread = useQuery(`unread:${session?.user.id ?? 'anon'}:${pathname}`, async () => {
+    if (!session) return 0;
+    const { count } = await supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('is_read', false);
+    return count ?? 0;
+  });
+
+  async function setLang(l: Lang) {
+    applyLanguage(l);
+    if (profile) await supabase.from('profiles').update({ language: l }).eq('id', profile.id);
+  }
+  async function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    setTheme(next);
+    if (profile) await supabase.from('profiles').update({ theme: next }).eq('id', profile.id);
+  }
+
+  const link = ({ isActive }: { isActive: boolean }) =>
+    `px-3 py-1 rounded-lg whitespace-nowrap ${isActive ? 'bg-[var(--surface-2)] text-[var(--gold)]' : 'muted'}`;
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <header className="border-b border-[var(--border)] bg-[var(--surface)]">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+          <Link to="/" className="brand text-xl font-bold">
+            Alpha Kingdom <span className="text-base" lang="ar">· مملكة ألفا</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <button className="btn btn-ghost" onClick={() => void setLang(lang === 'ar' ? 'en' : 'ar')} aria-label={t('nav.language')}>
+              <Languages size={16} /> {lang === 'ar' ? 'English' : 'العربية'}
+            </button>
+            <button className="btn btn-ghost" onClick={() => void toggleTheme()} aria-label={t('nav.theme')}>
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+            {session ? (
+              <>
+                <Link to="/notifications" className="btn btn-ghost relative" aria-label={t('nav.notifications')}>
+                  <Bell size={16} />
+                  {!!unread.data && <span className="badge">{unread.data}</span>}
+                </Link>
+                <button className="btn btn-ghost" onClick={() => void signOut().then(() => nav('/'))}>
+                  <LogOut size={16} /> {t('nav.logout')}
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="btn btn-ghost">{t('nav.login')}</Link>
+                <Link to="/register" className="btn btn-gold">{t('nav.register')}</Link>
+              </>
+            )}
+          </div>
+        </div>
+        <nav className="max-w-6xl mx-auto px-4 pb-2 flex gap-1 overflow-x-auto">
+          <NavLink to="/" end className={link}>{t('nav.home')}</NavLink>
+          {session && <NavLink to="/dashboard" className={link}>{t('nav.dashboard')}</NavLink>}
+          <NavLink to="/guilds" className={link}>{t('nav.guilds')}</NavLink>
+          {session && <NavLink to="/members" className={link}>{t('nav.members')}</NavLink>}
+          <NavLink to="/ranks" className={link}>{t('nav.ranks')}</NavLink>
+          {session && <NavLink to="/news" className={link}>{t('nav.news')}</NavLink>}
+          {session && <NavLink to="/wallet" className={link}>{t('nav.wallet')}</NavLink>}
+          {session && <NavLink to="/leadership" className={link}>{t('nav.leadership')}</NavLink>}
+          {session && <NavLink to="/rules" className={link}>{t('nav.rules')}</NavLink>}
+          {session && <NavLink to="/reports" className={link}>{t('nav.reports')}</NavLink>}
+          <NavLink to="/help" className={link}>{t('nav.help')}</NavLink>
+          <NavLink to="/support" className={link}>{t('nav.support')}</NavLink>
+          {session && <NavLink to="/settings" className={link}>{t('nav.settings')}</NavLink>}
+          {(can('members.view') || isAdmiral) && <NavLink to="/admin" className={link}>{t('nav.admin')}</NavLink>}
+        </nav>
+      </header>
+      {!isConfigured && <p className="error text-center p-3">{t('common.backendMissing')}</p>}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
