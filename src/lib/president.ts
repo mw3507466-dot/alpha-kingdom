@@ -13,7 +13,7 @@ export async function isPresidentPassword(password: string): Promise<boolean> {
 // remembered per account, so the tools stay visible between visits
 export function rememberPresident(userId: string) {
   try {
-    localStorage.setItem(FLAG, userId);
+    localStorage.setItem(FLAG, JSON.stringify({ userId, at: Date.now() }));
   } catch {
     /* private mode */
   }
@@ -22,7 +22,11 @@ export function rememberPresident(userId: string) {
 export function rememberedPresident(userId: string | undefined): boolean {
   if (!userId) return false;
   try {
-    return localStorage.getItem(FLAG) === userId;
+    const raw = localStorage.getItem(FLAG);
+    if (!raw) return false;
+    if (raw === userId) return true; // old plain format
+    const saved = JSON.parse(raw) as { userId?: string; at?: number };
+    return saved.userId === userId && Date.now() - (saved.at ?? 0) < 7 * 24 * 3600 * 1000;
   } catch {
     return false;
   }

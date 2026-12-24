@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0
+
+- One hierarchy everywhere: Founder, Vice Founder, Emperor, Vice Emperor, Guild Admiral. Permissions follow the seat in the UI and the database; "president" stays as the old name for the top seat.
+- Kingdom assistant page answering from kingdom data (branches, ranks, games, rules, WhatsApp links).
+- Tasks (daily/weekly), achievements with point/title rewards, kingdom events, and a shop for titles and name decorations.
+- Admin: contacts editor, branch WhatsApp join links, unified sanctions/warnings log, move members between branches, archive branches.
+- Signup: honeypot, 30s repeat limit, debounced username check. President claim is attempt-limited in the database and the remembered flag expires after a week.
+- Migration `20260101000013_hierarchy_and_rewards.sql`.
+
 ## 0.4.0
 
 - New look: black and gold everywhere, auth backdrop included.

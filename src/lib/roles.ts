@@ -1,0 +1,75 @@
+// Official hierarchy. "president" is the old name for the top seat and keeps
+// working as founder-level; "admin" is a branch helper below the admiral.
+export const ROLE_LEVELS: Record<string, number> = {
+  founder: 0,
+  president: 0,
+  vice_founder: 1,
+  emperor: 2,
+  vice_emperor: 3,
+  admiral: 4,
+  admin: 5,
+};
+
+export const HIERARCHY = [
+  { key: 'founder', name_ar: 'المؤسس', name_en: 'Founder', icon: '👑' },
+  { key: 'vice_founder', name_ar: 'نائب المؤسس', name_en: 'Vice Founder', icon: '♛' },
+  { key: 'emperor', name_ar: 'الإمبراطور', name_en: 'Emperor', icon: '♛' },
+  { key: 'vice_emperor', name_ar: 'نائب الإمبراطور', name_en: 'Vice Emperor', icon: '⚜️' },
+  { key: 'admiral', name_ar: 'أمير القسم', name_en: 'Guild Admiral', icon: '🛡️' },
+] as const;
+
+const ALL = [
+  'members.view', 'members.edit', 'members.ban', 'members.unban', 'members.warn',
+  'members.kick_request', 'members.kick', 'guilds.create', 'guilds.edit',
+  'guilds.manage_members', 'ranks.assign', 'ranks.approve_requests', 'reports.view',
+  'reports.manage', 'wallets.view', 'wallets.adjust', 'transactions.review',
+  'announcements.publish', 'tasks.manage', 'events.manage', 'achievements.grant',
+  'help.manage', 'settings.manage', 'audit.view', 'salaries.manage', 'titles.manage',
+];
+
+const DAY_TO_DAY = ALL.filter((p) => p !== 'settings.manage' && p !== 'members.kick');
+const MODERATION = [
+  'members.view', 'members.edit', 'members.ban', 'members.unban', 'members.warn',
+  'members.kick_request', 'ranks.assign', 'ranks.approve_requests', 'reports.view',
+  'reports.manage', 'announcements.publish', 'guilds.manage_members', 'audit.view',
+  'tasks.manage', 'events.manage', 'achievements.grant', 'titles.manage',
+];
+const BRANCH = [
+  'members.view', 'members.warn', 'members.kick_request', 'ranks.approve_requests',
+  'reports.view', 'announcements.publish', 'guilds.manage_members',
+];
+
+export const ROLE_PERMISSIONS: Record<string, string[]> = {
+  founder: ALL,
+  president: ALL,
+  vice_founder: ALL,
+  emperor: DAY_TO_DAY,
+  vice_emperor: MODERATION,
+  admiral: BRANCH,
+  admin: BRANCH,
+};
+
+export function roleLevel(keys: string[], isAdmiral = false): number {
+  const levels = keys.map((k) => ROLE_LEVELS[k]).filter((v) => v !== undefined);
+  if (isAdmiral) levels.push(ROLE_LEVELS.admiral);
+  return levels.length ? Math.min(...levels) : 1000;
+}
+
+export function permissionsFor(keys: string[], isAdmiral = false): string[] {
+  const all = new Set(keys.flatMap((k) => ROLE_PERMISSIONS[k] ?? []));
+  if (isAdmiral) for (const p of BRANCH) all.add(p);
+  return [...all];
+}
+
+// Top four seats hold the president tools (kick approval, salaries, titles).
+export function isTopSeat(keys: string[], remembered = false): boolean {
+  return remembered || roleLevel(keys) <= 3;
+}
+
+export function topRoleName(keys: string[], lang: string, isAdmiral = false): string {
+  const level = roleLevel(keys, isAdmiral);
+  const seat = HIERARCHY.find((h) => ROLE_LEVELS[h.key] === level);
+  if (seat) return `${seat.icon} ${lang === 'ar' ? seat.name_ar : seat.name_en}`;
+  if (keys.includes('admin')) return lang === 'ar' ? '🛡️ أدمن' : '🛡️ Admin';
+  return '';
+}

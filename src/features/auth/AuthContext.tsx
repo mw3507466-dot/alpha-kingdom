@@ -11,6 +11,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase, unwrap, isConfigured } from '../../lib/supabase';
 import { applyLanguage, applyTheme, type Lang } from '../../lib/i18n';
 import { rememberedPresident } from '../../lib/president';
+import { isTopSeat, permissionsFor, roleLevel, topRoleName } from '../../lib/roles';
 
 export interface Profile {
   id: string;
@@ -35,6 +36,8 @@ interface Ctx {
   roleKeys: string[];
   isPresident: boolean;
   isAdmin: boolean;
+  roleLevel: number;
+  roleName: string;
   isAdmiral: boolean;
   loading: boolean;
   can: (p: string) => boolean;
@@ -137,21 +140,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uid, load]);
 
-  const isPresident =
-    roleKeys.includes('president') || roleKeys.includes('founder') || rememberedPresident(uid);
-  const isAdmin =
-    isPresident || roleKeys.includes('admin') || isAdmiral || permissions.includes('members.view');
+  // One hierarchy: founder > vice founder > emperor > vice emperor > admiral.
+  // "president" is the old name for the top seat and keeps founder-level access.
+  const level = roleLevel(roleKeys, isAdmiral);
+  const isPresident = isTopSeat(roleKeys, rememberedPresident(uid));
+  const isAdmin = isPresident || level <= 5 || permissions.includes('members.view');
+  const allPermissions = useMemo(
+    () => [...new Set([...permissions, ...permissionsFor(roleKeys, isAdmiral)])],
+    [permissions, roleKeys, isAdmiral],
+  );
   const value = useMemo<Ctx>(
     () => ({
       session,
       profile,
-      permissions,
+      permissions: allPermissions,
       roleKeys,
       isPresident,
       isAdmin,
+      roleLevel: level,
+      roleName: topRoleName(roleKeys, profile?.language ?? 'ar', isAdmiral),
       isAdmiral,
       loading,
-      can: (p) => isPresident || permissions.includes(p),
+      can: (p) => isPresident || allPermissions.includes(p),
       refresh: async () => {
         if (uid) await load(uid);
       },
@@ -159,7 +169,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await supabase.auth.signOut();
       },
     }),
-    [session, profile, permissions, roleKeys, isPresident, isAdmin, isAdmiral, loading, uid, load],
+    [session, profile, allPermissions, roleKeys, isPresident, isAdmin, level, isAdmiral, loading, uid, load],
   );
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }

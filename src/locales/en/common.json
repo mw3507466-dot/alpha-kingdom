@@ -24,7 +24,10 @@
     "leadership": "Leadership",
     "rules": "Rules",
     "reports": "Report a problem",
-    "games": "Games"
+    "games": "Games",
+    "rewards": "Tasks & achievements",
+    "shop": "Shop",
+    "assistant": "Kingdom assistant"
   },
   "common": {
     "loading": "Loading…",
@@ -91,7 +94,9 @@
     "nicknameOptional": "Anime nickname (optional)",
     "identifier": "Username or email",
     "emailInvalid": "That email does not look right, or leave it empty.",
-    "createdLogin": "Account created 👑 Log in with your name and password."
+    "createdLogin": "Account created 👑 Log in with your name and password.",
+    "slowDown": "Wait a bit and try again.",
+    "usernameFree": "Name is available ✅"
   },
   "home": {
     "title": "A single home for every guild.",
@@ -139,7 +144,8 @@
     "totalActive": "Active",
     "totalAdmins": "Admins",
     "totalPoints": "All points",
-    "noResults": "Nobody with that name in this branch"
+    "noResults": "Nobody with that name in this branch",
+    "joinWhatsapp": "Join the branch WhatsApp group"
   },
   "members": {
     "title": "Member directory",
@@ -314,7 +320,17 @@
     "addBranchAdmin": "Add branch admin",
     "removeBranchAdmin": "Remove from branch",
     "pendingKicks": "Pending kick requests",
-    "newsHint": "Write news from the News page; it shows to every member and you can pin the important ones."
+    "newsHint": "Write news from the News page; it shows to every member and you can pin the important ones.",
+    "sanctionsLog": "Sanctions & warnings log",
+    "whatsappLinks": "Branch WhatsApp links",
+    "whatsappNote": "The site only shows join links; it does not manage WhatsApp groups.",
+    "contacts": "Contacts & support",
+    "contactLabel": "Label",
+    "contactValue": "Value",
+    "memberGuild": "Move member to a branch",
+    "move": "Move",
+    "guildArchive": "Archive branches",
+    "unarchive": "Unarchive"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -364,7 +380,8 @@
   },
   "leadership": {
     "title": "Kingdom leadership",
-    "vacant": "No holder assigned"
+    "vacant": "No holder assigned",
+    "note": "The official hierarchy. Every branch has an admiral and several admins."
   },
   "rules": {
     "title": "Kingdom rules and moderation",
@@ -398,5 +415,37 @@
     "noBalance": "Your balance does not cover that bet",
     "topUp": "Take 100 points and keep playing",
     "history": "Latest results"
+  },
+  "assistant": {
+    "title": "Kingdom assistant 🤖",
+    "note": "Ask about branches, ranks, games and rules; answers come from kingdom data.",
+    "hello": "Welcome to Alpha Kingdom 👑 Ask me about branches, ranks, games or rules.",
+    "placeholder": "Type your question…",
+    "send": "Ask",
+    "qBranches": "What are the branches?",
+    "qRanks": "What is the hierarchy?",
+    "qGames": "How do I earn points?",
+    "qRules": "What are the rules and warnings?"
+  },
+  "rewards": {
+    "title": "Tasks & achievements 🏆",
+    "tasks": "Tasks",
+    "achievements": "Achievements",
+    "events": "Events",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "claim": "Claim",
+    "done": "Done ✅",
+    "locked": "Locked",
+    "claimed": "You received {{amount}} points 👑",
+    "prize": "Prize {{amount}} points"
+  },
+  "shop": {
+    "title": "Kingdom shop 🛍️",
+    "note": "Titles and decorations for virtual points.",
+    "buy": "Buy",
+    "equip": "Use title",
+    "bought": "Congrats! The title is yours 👑",
+    "equipped": "Title equipped ✅"
   }
 }

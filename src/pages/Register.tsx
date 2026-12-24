@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase, unwrap } from '../lib/supabase';
@@ -27,6 +27,18 @@ export default function Register() {
     terms: false,
   });
   const [err, setErr] = useState('');
+  const [nameFree, setNameFree] = useState<boolean | null>(null);
+  const honeypot = useRef<HTMLInputElement>(null);
+  // Debounced availability hint, so typing does not spam the check.
+  useEffect(() => {
+    const name = normalizeUsername(f.username);
+    if (!isValidUsername(name)) { setNameFree(null); return; }
+    const timer = setTimeout(() => {
+      supabase.rpc('is_username_available', { p_username: name })
+        .then(({ data, error }) => setNameFree(error ? null : Boolean(data)), () => setNameFree(null));
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [f.username]);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f, v: string | boolean) => setF((s) => ({ ...s, [k]: v }));
@@ -40,6 +52,12 @@ export default function Register() {
     if (f.password !== f.confirm) return setErr(t('auth.passwordMismatch'));
     if (f.email.trim() && !isEmail(f.email)) return setErr(t('auth.emailInvalid'));
     if (!f.terms) return setErr(t('auth.termsRequired'));
+    if (honeypot.current?.value) return; // bots fill every field
+    try {
+      const last = Number(localStorage.getItem('ak-last-signup') ?? 0);
+      if (Date.now() - last < 30_000) return setErr(t('auth.slowDown'));
+      localStorage.setItem('ak-last-signup', String(Date.now()));
+    } catch { /* private mode */ }
     setBusy(true);
     try {
       // If the availability check itself is unavailable, don't block signup on it.
@@ -125,6 +143,8 @@ export default function Register() {
               onChange={(e) => set('username', e.target.value)}
             />
             <p className="muted text-sm">{t('auth.usernameHint')}</p>
+            {nameFree === true && <p className="ok text-sm">{t('auth.usernameFree')}</p>}
+            {nameFree === false && <p className="error text-sm">{t('auth.usernameTaken')}</p>}
           </div>
           <div>
             <label className="label" htmlFor="e">
@@ -197,6 +217,8 @@ export default function Register() {
               onChange={(e) => set('confirm', e.target.value)}
             />
           </div>
+          <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off"
+            aria-hidden="true" style={{ position: 'absolute', left: '-9999px', opacity: 0 }} />
           <label className="flex gap-2 items-start text-sm">
             <input
               type="checkbox"

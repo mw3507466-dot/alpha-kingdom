@@ -23,6 +23,9 @@ import Reports from '../pages/Reports';
 import Leadership from '../pages/Leadership';
 import Rules from '../pages/Rules';
 import Games from '../pages/Games';
+import Assistant from '../pages/Assistant';
+import Rewards from '../pages/Rewards';
+import Shop from '../pages/Shop';
 
 function NotFound() {
   const { t } = useTranslation();
@@ -43,6 +46,9 @@ export default function App() {
             <Route path="guilds" element={<GuildDirectory />} />
             <Route path="ranks" element={<Ranks />} />
             <Route path="games" element={<Games />} />
+            <Route path="rewards" element={<Rewards />} />
+            <Route path="shop" element={<Shop />} />
+            <Route path="assistant" element={<Assistant />} />
             <Route path="help" element={<HelpCenter />} />
             <Route path="support" element={<Support />} />
             <Route path="dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />

@@ -8,6 +8,7 @@ import { findUserId } from '../lib/members';
 import { fmtDate, fmtNumber, pickName } from '../lib/format';
 import type { Guild, Rank } from '../types/models';
 import { guildDisplayName, sortGuilds } from '../lib/guilds';
+import AdminExtras from './AdminExtras';
 
 interface Stats {
   total_members: number;
@@ -87,7 +88,7 @@ export default function Admin() {
     unwrap<Guild[]>(supabase.from('guilds').select('*').eq('is_archived', false).order('name')),
   );
   const roles = useQuery('admin-roles', () =>
-    unwrap<RoleRow[]>(supabase.from('roles').select('*').gt('level', 0).order('level')),
+    unwrap<RoleRow[]>(supabase.from('roles').select('*').order('level')),
   );
   const reqs = useQuery(`admin-reqs:${can('ranks.approve_requests')}`, () =>
     unwrap<PendingReq[]>(
@@ -692,7 +693,7 @@ export default function Admin() {
             onChange={(e) => setRoleKey(e.target.value)}
           >
             <option value="">{t('admin.role')}</option>
-            {roles.data?.map((r) => (
+            {(roles.data ?? []).filter((r) => r.key !== 'founder' && r.key !== 'president').map((r) => (
               <option key={r.id} value={r.key}>
                 {pickName(r, lang)}
               </option>
@@ -746,6 +747,7 @@ export default function Admin() {
           </ul>
         </section>
       )}
+      <AdminExtras />
       {can('audit.view') && (
         <section className="card">
           <h2 className="font-semibold mb-2">{t('admin.audit')}</h2>

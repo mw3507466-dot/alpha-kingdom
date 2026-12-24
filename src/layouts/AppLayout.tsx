@@ -112,6 +112,15 @@ export default function AppLayout() {
           <NavLink to="/games" className={link}>
             🎰 {t('nav.games')}
           </NavLink>
+          <NavLink to="/rewards" className={link}>
+            🏆 {t('nav.rewards')}
+          </NavLink>
+          <NavLink to="/shop" className={link}>
+            🛍️ {t('nav.shop')}
+          </NavLink>
+          <NavLink to="/assistant" className={link}>
+            🤖 {t('nav.assistant')}
+          </NavLink>
           <NavLink to="/ranks" className={link}>
             {t('nav.ranks')}
           </NavLink>
