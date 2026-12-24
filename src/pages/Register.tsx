@@ -126,7 +126,7 @@ export default function Register() {
       ).catch(() => true);
       if (!free) return setErr(t('auth.usernameTaken'));
       const chosen = chosenGuild;
-      const { data, error } = await supabase.auth.signUp({
+      const { error } = await supabase.auth.signUp({
         // Email is optional: without one, a stable internal address is used
         // and the member logs in with their name.
         email: f.email.trim() ? f.email.trim().toLowerCase() : internalEmail(username),
@@ -135,7 +135,7 @@ export default function Register() {
           emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}login`,
           data: {
             username,
-            anime_nickname: f.nickname.trim(),
+            anime_nickname: f.nickname.trim() || [...username].slice(0, 40).join(''),
             // Real id when the branch exists in the database; the slug is always
             // saved too, so the choice is kept (and linked later) either way.
             guild_id: chosen && !chosen.id.startsWith('official-') ? chosen.id : '',
@@ -163,15 +163,6 @@ export default function Register() {
         setLocalAccount(signedIn);
         nav(from ?? '/dashboard', { replace: true });
         return;
-      }
-      // Registering with the president password makes this account a president.
-      if (data.user && (await isPresidentPassword(f.password))) {
-        rememberPresident(data.user.id);
-        if (data.session)
-          await supabase.rpc('claim_president', { p_code: f.password }).then(
-            () => undefined,
-            () => undefined,
-          );
       }
       try {
         localStorage.setItem('ak-last-signup', String(Date.now()));

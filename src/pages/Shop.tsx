@@ -7,6 +7,8 @@ import { fmtNumber } from '../lib/format';
 import { SHOP, type ShopItem } from '../lib/rewards';
 import { loadProgress, saveProgress, type Progress } from '../lib/progress';
 import { addLedger } from '../lib/localContent';
+import { adoptServerBalance } from '../lib/walletSync';
+import { errorText, isBackendDown } from '../lib/errors';
 
 export default function Shop() {
   const { t, i18n } = useTranslation();
@@ -48,16 +50,19 @@ export default function Shop() {
     saveProgress(uid, next);
     addLedger(uid, -item.price, 'shop', ar ? item.ar : item.en);
     setMsg({ ok: true, text: t('shop.bought') });
-    await supabase
-      .rpc('buy_shop_item', {
-        p_key: item.key,
-        p_price: item.price,
-        p_title: ar ? item.titleAr : item.titleEn,
-      })
-      .then(
-        () => undefined,
-        () => undefined,
-      );
+    const { error } = await supabase.rpc('buy_shop_item', {
+      p_key: item.key,
+      p_price: item.price,
+      p_title: ar ? item.titleAr : item.titleEn,
+    });
+    if (uid.startsWith('local-')) return;
+    if (error && !isBackendDown(error.message) && !error.message.includes('already_owned')) {
+      saveProgress(uid, progress); // refused: undo the purchase on this device
+      addLedger(uid, item.price, 'shop', ar ? item.ar : item.en);
+      setMsg({ ok: false, text: errorText(error.message, t) });
+    }
+    await adoptServerBalance(uid);
+    setProgress(loadProgress(uid));
   }
 
   return (

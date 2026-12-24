@@ -13,7 +13,7 @@ See [CHANGELOG.md](CHANGELOG.md) for recent changes.
 ### 2. Set up the database (Supabase)
 Easiest method, no tools to install:
 1. Open your Supabase project → **SQL Editor**.
-2. Run each file from `supabase/migrations/` **in filename order** (`…0001_schema.sql` up to the last file). Paste the file contents and press **Run**.
+2. If the database was set up before, run only the new `…0016_security_fixes.sql`. Otherwise run each file from `supabase/migrations/` **in filename order** (`…0001_schema.sql` up to the last file). Paste the file contents and press **Run**.
 3. Run `supabase/seed.sql` (branches + sample Help Center articles).
 
 Alternative with the Supabase CLI: `supabase login`, `supabase link --project-ref <project-id>`, `supabase db push`, then run `seed.sql` in the SQL editor.
@@ -21,7 +21,7 @@ Alternative with the Supabase CLI: `supabase login`, `supabase link --project-re
 ### 3. Configure authentication URLs (Supabase dashboard → Authentication → URL Configuration)
 - **Site URL:** `https://<your-github-username>.github.io/<repo-name>/`
 - **Redirect URLs:** add the same URL with `/**` at the end.
-- Under **Authentication → Providers → Email**, keep "Confirm email" enabled and set a minimum password length of 8.
+- Under **Authentication → Providers → Email**, turn "Confirm email" **off** (members may join without an email, and those accounts can never confirm) and set a minimum password length of 8.
 
 ### 4. Enable GitHub Pages
 Repository → **Settings → Pages → Build and deployment → Source: GitHub Actions**. Then push to `main` (or run the workflow manually from the **Actions** tab). The workflow runs format check, lint, type check, locale check, tests and build, and deploys only if all pass.
@@ -35,6 +35,15 @@ Repository → **Settings → Pages → Build and deployment → Source: GitHub 
 2. In Supabase **SQL Editor**, run: `select public.bootstrap_founder('your-email@example.com');`
    This works only while no Founder exists, can't be called from the website, and sets no password anywhere.
 3. Log in again. You will now see **Administration**.
+
+### President password
+It no longer grants anything on a connected database. Appoint the owner with step 5.
+Check who already holds a top role and remove strangers:
+```sql
+select p.username, r.key from public.user_roles ur
+join public.profiles p on p.id = ur.user_id
+join public.roles r on r.id = ur.role_id;
+```
 
 ### Local development
 ```bash

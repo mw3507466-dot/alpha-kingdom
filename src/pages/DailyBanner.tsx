@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../features/auth/AuthContext';
+import { supabase } from '../lib/supabase';
+import { adoptServerBalance } from '../lib/walletSync';
 import { fmtNumber } from '../lib/format';
 import {
   STREAK_REWARDS,
@@ -27,6 +29,12 @@ export default function DailyBanner({ onClaim }: { onClaim?: (reward: number) =>
   useEffect(() => {
     if (!uid) return;
     const run = runWeeklyHalving(uid);
+    void Promise.resolve(supabase.rpc('apply_halving'))
+      .then(() => adoptServerBalance(uid))
+      .then((balance) => {
+        if (balance !== null) window.dispatchEvent(new CustomEvent('ak-balance-changed'));
+      })
+      .catch(() => undefined);
     setState(loadDaily(uid));
     if (run.changed)
       setHalved(
@@ -63,6 +71,12 @@ export default function DailyBanner({ onClaim }: { onClaim?: (reward: number) =>
     if (!result.alreadyClaimed) {
       onClaim?.(result.reward);
       window.dispatchEvent(new CustomEvent('ak-balance-changed', { detail: result.reward }));
+      void Promise.resolve(supabase.rpc('claim_daily'))
+        .then(() => adoptServerBalance(uid))
+        .then((balance) => {
+          if (balance !== null) window.dispatchEvent(new CustomEvent('ak-balance-changed'));
+        })
+        .catch(() => undefined);
     }
   }
 

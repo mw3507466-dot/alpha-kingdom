@@ -25,6 +25,7 @@ import {
 } from '../lib/games';
 import { cairoDay, runWeeklyHalving } from '../lib/daily';
 import { loadProgress, saveProgress } from '../lib/progress';
+import { adoptServerBalance } from '../lib/walletSync';
 import SkillGames from './SkillGames';
 import {
   emptySkillStats,
@@ -260,11 +261,11 @@ export default function Games() {
     setSkillStats(loadedSkill);
     setRefillDate(loadedRefill);
     if (session) {
-      supabase
-        .from('wallets')
-        .select('balance')
-        .eq('user_id', session.user.id)
-        .single()
+      // Halving first, so the balance read afterwards already includes it.
+      Promise.resolve(supabase.rpc('apply_halving'))
+        .then(() =>
+          supabase.from('wallets').select('balance').eq('user_id', session.user.id).single(),
+        )
         .then(
           ({ data }) => {
             const server = data ? Number(data.balance) : NaN;
@@ -354,7 +355,7 @@ export default function Games() {
     }
     if (session) {
       try {
-        const { data } = await supabase.rpc('settle_game', {
+        const { data, error } = await supabase.rpc('settle_game', {
           p_game: key,
           p_bet: wager,
           p_payout: payout,
@@ -363,6 +364,11 @@ export default function Games() {
         // balance is now, so a skill reward earned meanwhile survives.
         if (typeof data === 'number' && Number.isFinite(data))
           save(balanceRef.current + (data - next), historyRef.current);
+        else if (error) {
+          // The round was refused: show what the wallet really holds.
+          const server = await adoptServerBalance(uid);
+          if (server !== null) save(server, historyRef.current);
+        }
       } catch {
         /* local balance already settled */
       }
@@ -421,6 +427,13 @@ export default function Games() {
     }
     save(100, historyRef.current, skillStatsRef.current, today);
     setMsg('');
+    if (session)
+      void supabase.rpc('claim_refill').then(
+        ({ data }) => {
+          if (typeof data === 'number') save(data, historyRef.current);
+        },
+        () => undefined,
+      );
   }
 
   function startBlackjack() {

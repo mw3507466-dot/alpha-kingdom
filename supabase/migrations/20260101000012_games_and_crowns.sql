@@ -1,5 +1,10 @@
 -- Casino games (virtual points) and the top crowns: Emperor and Founder.
 
+-- the first schema only allowed levels up to 8
+alter table public.rank_definitions drop constraint if exists rank_definitions_level_check;
+alter table public.rank_definitions add constraint rank_definitions_level_check
+  check (level between 1 and 10);
+
 insert into public.rank_definitions (level, name_en, name_ar) values
   (9, 'Emperor', 'الإمبراطور'),
   (10, 'Founder', 'المؤسس')

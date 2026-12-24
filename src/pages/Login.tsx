@@ -44,7 +44,7 @@ export default function Login() {
         nav(from ?? '/dashboard');
         return;
       }
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { error } = await supabase.auth.signInWithPassword({
         email: loginEmail(identifier),
         password,
       });
@@ -61,14 +61,6 @@ export default function Login() {
         setLocalAccount(signedIn);
         nav(from ?? '/dashboard');
         return;
-      }
-      // Logging in with the president password makes this account a president.
-      if (data.user && (await isPresidentPassword(password))) {
-        rememberPresident(data.user.id);
-        await supabase.rpc('claim_president', { p_code: password }).then(
-          () => undefined,
-          () => undefined,
-        );
       }
       nav(from ?? '/dashboard');
     } catch (x) {

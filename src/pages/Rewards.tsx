@@ -8,6 +8,8 @@ import { ACHIEVEMENTS, EVENTS, TASKS, eventWeek, periodKey } from '../lib/reward
 import { loadProgress, saveProgress, type Progress } from '../lib/progress';
 import { cairoDay, mondayOf } from '../lib/daily';
 import { addLedger, listLedger, stampedToday } from '../lib/localContent';
+import { adoptServerBalance } from '../lib/walletSync';
+import { errorText, isBackendDown } from '../lib/errors';
 
 interface GameResult {
   bet: number;
@@ -105,12 +107,20 @@ export default function Rewards() {
     update(next);
     addLedger(uid, reward, 'reward', key);
     setMsg({ ok: true, text: t('rewards.claimed', { amount: reward }) });
-    await supabase
-      .rpc('claim_reward', { p_kind: kind, p_key: stamp, p_amount: reward, p_title: title })
-      .then(
-        () => undefined,
-        () => undefined,
-      );
+    const { error } = await supabase.rpc('claim_reward', {
+      p_kind: kind,
+      p_key: stamp,
+      p_amount: reward,
+      p_title: title,
+    });
+    if (uid.startsWith('local-')) return;
+    if (error && !isBackendDown(error.message) && !error.message.includes('already_claimed')) {
+      saveProgress(uid, progress); // refused: undo the claim on this device
+      addLedger(uid, -reward, 'reward', key);
+      setMsg({ ok: false, text: errorText(error.message, t) });
+    }
+    await adoptServerBalance(uid);
+    setProgress(loadProgress(uid));
   }
 
   const unlocked = (key: string): boolean => {
