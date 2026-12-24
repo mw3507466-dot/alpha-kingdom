@@ -7,6 +7,7 @@ import { errorText } from '../lib/errors';
 import { findUserId } from '../lib/members';
 import { fmtDate, fmtNumber, pickName } from '../lib/format';
 import type { Guild, Rank } from '../types/models';
+import { guildDisplayName, sortGuilds } from '../lib/guilds';
 
 interface Stats {
   total_members: number;
@@ -635,11 +636,12 @@ export default function Admin() {
             onChange={(e) => setLeaderGuild(e.target.value)}
           >
             <option value="">{t('admin.guild')}</option>
-            {guilds.data?.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
+            {guilds.data &&
+              sortGuilds(guilds.data).map((g) => (
+                <option key={g.id} value={g.id}>
+                  {guildDisplayName(g.name)}
+                </option>
+              ))}
           </select>
           <input
             className="input"

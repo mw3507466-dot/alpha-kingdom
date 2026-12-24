@@ -5,6 +5,7 @@ import { useQuery } from '../hooks/useQuery';
 import { fmtDay, fmtNumber, pickName } from '../lib/format';
 import { useAuth } from '../features/auth/AuthContext';
 import type { Rank } from '../types/models';
+import { guildDisplayName } from '../lib/guilds';
 
 interface P {
   id: string;
@@ -83,7 +84,8 @@ export default function ProfilePage() {
           <h1 className="text-2xl font-semibold">{p.anime_nickname}</h1>
           <p className="muted">@{p.username}</p>
           <p>
-            <span className="brand">{p.guilds?.name}</span> · {pickName(p.rank_definitions, lang)}
+            <span className="brand">{guildDisplayName(p.guilds?.name)}</span> ·{' '}
+            {pickName(p.rank_definitions, lang)}
           </p>
           {p.title && (
             <p className="mt-1">

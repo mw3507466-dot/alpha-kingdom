@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- Official branches ZERO, KING, FIRE, ECLIPSE, STELLAR and NOVA are shown everywhere as 『 A.L.F. ♛ ZERO 』 with the Egypt and Morocco flags and the «مملكة العظمة» description (home, branch directory and page, register, members, profile, dashboard, admin).
+- `seed.sql` now upserts the six branches, so re-running it on an existing database adds/refreshes them without duplicates; the site also shows them as fallback cards until the seed runs.
+
 ## 0.3.0
 
 - Login and register got a proper look: animated anime-fight backdrop (canvas, light on phones), glass card, branch/admin/rank/salary highlights. Home hero uses the same backdrop.

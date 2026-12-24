@@ -4,6 +4,7 @@ import { supabase, unwrap } from '../lib/supabase';
 import { useQuery } from '../hooks/useQuery';
 import type { Guild } from '../types/models';
 import AuthBackdrop from '../features/auth/AuthBackdrop';
+import { GUILD_FLAGS, guildDisplayName, officialGuildCards, sortGuilds } from '../lib/guilds';
 
 export default function Home() {
   const { t, i18n } = useTranslation();
@@ -43,9 +44,11 @@ export default function Home() {
       <section>
         <h2 className="text-xl font-semibold mb-3">{t('home.guildsTitle')}</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {guilds.data?.map((g) => (
+          {(guilds.data?.length ? sortGuilds(guilds.data) : officialGuildCards()).map((g) => (
             <div key={g.id} className="card">
-              <h3 className="brand text-lg">{g.name}</h3>
+              <h3 className="brand text-lg" dir="ltr">
+                {GUILD_FLAGS} {guildDisplayName(g.name)}
+              </h3>
               <p className="muted text-sm">
                 {i18n.language === 'ar' ? g.description_ar : g.description_en}
               </p>

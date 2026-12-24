@@ -8,6 +8,7 @@ import type { Guild } from '../types/models';
 import { Crown } from 'lucide-react';
 import { isPresidentPassword, rememberPresident } from '../lib/president';
 import AuthBackdrop from '../features/auth/AuthBackdrop';
+import { guildDisplayName, sortGuilds } from '../lib/guilds';
 
 export default function Register() {
   const { t, i18n } = useTranslation();
@@ -146,11 +147,12 @@ export default function Register() {
               onChange={(e) => set('guild', e.target.value)}
             >
               <option value="">{t('auth.chooseGuild')}</option>
-              {guilds.data?.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
+              {guilds.data &&
+                sortGuilds(guilds.data).map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {guildDisplayName(g.name)}
+                  </option>
+                ))}
             </select>
             {guilds.error && <p className="error text-sm">{t('errors.generic')}</p>}
           </div>

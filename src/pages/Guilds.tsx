@@ -5,6 +5,7 @@ import { useQuery } from '../hooks/useQuery';
 import { fmtNumber, pickName } from '../lib/format';
 import type { Guild, MemberRow } from '../types/models';
 import { useAuth } from '../features/auth/AuthContext';
+import { GUILD_FLAGS, guildDisplayName, officialGuildCards, sortGuilds } from '../lib/guilds';
 
 export function GuildDirectory() {
   const { t, i18n } = useTranslation();
@@ -20,15 +21,18 @@ export function GuildDirectory() {
       : [];
     return { guilds, counts: new Map(stats.map((s) => [s.guild_id, s.member_count])) };
   });
+  const list = q.data?.guilds.length ? sortGuilds(q.data.guilds) : officialGuildCards();
   return (
     <div>
       <h1 className="text-2xl font-semibold mb-1">{t('guilds.title')}</h1>
       <p className="muted mb-4">{t('guilds.branchNote')}</p>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {q.data?.guilds.map((g) => {
+        {list.map((g) => {
           const body = (
             <>
-              <h2 className="brand text-xl">{g.name}</h2>
+              <h2 className="brand text-xl" dir="ltr">
+                {GUILD_FLAGS} {guildDisplayName(g.name)}
+              </h2>
               <p className="muted text-sm">
                 {i18n.language === 'ar' ? g.description_ar : g.description_en}
               </p>
@@ -39,7 +43,7 @@ export function GuildDirectory() {
               )}
             </>
           );
-          return session ? (
+          return session && !g.id.startsWith('official-') ? (
             <Link key={g.id} to={`/guilds/${g.slug}`} className="card card-link">
               {body}
             </Link>
@@ -84,7 +88,9 @@ export function GuildPage() {
   const { g, members, admins } = q.data;
   return (
     <div className="space-y-4">
-      <h1 className="brand text-3xl">{g.name}</h1>
+      <h1 className="brand text-3xl" dir="ltr">
+        {GUILD_FLAGS} {guildDisplayName(g.name)}
+      </h1>
       <p className="muted">{lang === 'ar' ? g.description_ar : g.description_en}</p>
       <div className="card">
         <p className="muted text-sm">{t('guilds.admins')}</p>

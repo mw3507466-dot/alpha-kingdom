@@ -6,6 +6,7 @@ import { useQuery } from '../hooks/useQuery';
 import { pickName } from '../lib/format';
 import { sanitizeSearch } from '../utils/text';
 import type { Guild, MemberRow } from '../types/models';
+import { guildDisplayName, sortGuilds } from '../lib/guilds';
 
 export default function Members() {
   const { t, i18n } = useTranslation();
@@ -55,11 +56,12 @@ export default function Members() {
           onChange={(e) => setGuild(e.target.value)}
         >
           <option value="">{t('members.allGuilds')}</option>
-          {guilds.data?.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
-            </option>
-          ))}
+          {guilds.data &&
+            sortGuilds(guilds.data).map((g) => (
+              <option key={g.id} value={g.id}>
+                {guildDisplayName(g.name)}
+              </option>
+            ))}
         </select>
       </div>
       {q.data?.length === 0 && <p className="muted">{t('common.empty')}</p>}
@@ -69,7 +71,7 @@ export default function Members() {
             <p className="font-semibold">{m.anime_nickname}</p>
             <p className="muted text-sm">@{m.username}</p>
             <p className="text-sm">
-              <span className="brand">{m.guilds?.name}</span> ·{' '}
+              <span className="brand">{guildDisplayName(m.guilds?.name)}</span> ·{' '}
               {pickName(m.rank_definitions, i18n.language)}
             </p>
             {m.title && (

@@ -1,11 +1,11 @@
 -- Reference data (idempotent). Descriptions are neutral placeholders; edit them in the admin UI.
 insert into public.guilds (slug, name, description_ar, description_en) values
-  ('king','KING','أحد الأقسام الرسمية في مملكة ألفا.','An official guild of Alpha Kingdom.'),
-  ('fire','FIRE','أحد الأقسام الرسمية في مملكة ألفا.','An official guild of Alpha Kingdom.'),
-  ('zero','ZERO','أحد الأقسام الرسمية في مملكة ألفا.','An official guild of Alpha Kingdom.'),
-  ('eclipse','ECLIPSE','أحد الأقسام الرسمية في مملكة ألفا.','An official guild of Alpha Kingdom.'),
-  ('stellar','STELLAR','أحد الأقسام الرسمية في مملكة ألفا.','An official guild of Alpha Kingdom.'),
-  ('nova','NOVA','أحد الأقسام الرسمية في مملكة ألفا.','An official guild of Alpha Kingdom.')
+  ('zero','ZERO','مملكة العظمة — أحد أقسام A.L.F. الرسمية.','Kingdom of Greatness — an official A.L.F. guild.'),
+  ('king','KING','مملكة العظمة — أحد أقسام A.L.F. الرسمية.','Kingdom of Greatness — an official A.L.F. guild.'),
+  ('fire','FIRE','مملكة العظمة — أحد أقسام A.L.F. الرسمية.','Kingdom of Greatness — an official A.L.F. guild.'),
+  ('eclipse','ECLIPSE','مملكة العظمة — أحد أقسام A.L.F. الرسمية.','Kingdom of Greatness — an official A.L.F. guild.'),
+  ('stellar','STELLAR','مملكة العظمة — أحد أقسام A.L.F. الرسمية.','Kingdom of Greatness — an official A.L.F. guild.'),
+  ('nova','NOVA','مملكة العظمة — أحد أقسام A.L.F. الرسمية.','Kingdom of Greatness — an official A.L.F. guild.')
 on conflict (slug) do nothing;
 
 insert into public.rank_definitions (level, name_en, name_ar) values
