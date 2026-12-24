@@ -1,6 +1,5 @@
-// Usernames are the names people actually use in the group, decorations and
-// all: Arabic or English letters, numbers, spaces, symbols like 『 ♛ 』,
-// emoji and flags. Only empty names and control characters are refused.
+// Usernames are people's real group names, decorations and all
+// (『 ♛ 』, emoji, flags). Only empty names / control chars are refused.
 export function normalizeUsername(value: string): string {
   return value.trim().replace(/\s+/g, ' ');
 }

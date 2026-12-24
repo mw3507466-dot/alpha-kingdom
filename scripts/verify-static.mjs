@@ -1,10 +1,5 @@
-// Static cross-checks that need no network or database:
-//  1. every supabase.rpc(...) call matches a SQL function name and its parameter names
-//  2. every RPC is granted to the client role
-//  3. every .from('table') exists in the schema
-//  4. every PostgREST FK hint (!x_y_fkey) maps to a real column that has a REFERENCES clause
-//  5. every static t('key') exists in the English locale
-//  6. SQL files have balanced $$ delimiters
+// Quick sanity checks, no database needed: rpc names/params/grants,
+// table names, FK hints, translation keys and $$ balance in the SQL.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 

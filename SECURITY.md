@@ -6,4 +6,4 @@
 - Founder is protected from demotion, banning and role revocation; role grants require strictly higher authority than the target role; no self-modification.
 - Transfers use advisory locks, row locks, integer amounts, non-negative-balance constraints and idempotency keys.
 - Reports are unreadable by members (no SELECT policy); evidence bucket is private.
-- Known gaps: rate limiting relies on Supabase Auth's built-in limits (configure them in the dashboard); `is_username_available` is anonymous and could be probed; no CAPTCHA; RLS has not yet been tested with multiple live accounts. Run the checklist in `DATABASE.md` before going live.
+- Rate limiting uses Supabase Auth's built-in limits (tune them in the dashboard). There's no CAPTCHA yet, and `is_username_available` can be probed by anyone, so keep an eye on it.

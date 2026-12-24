@@ -2,7 +2,7 @@
 
 A bilingual (Arabic RTL / English LTR) community-management platform: React + TypeScript + Vite + Tailwind on the front end, Supabase (Postgres, Auth, Storage, RLS) as the backend, deployed to GitHub Pages.
 
-> **Status: foundation release (v0.1.0).** See [CHANGELOG.md](CHANGELOG.md) for exactly what is implemented, what is not, and what has and has not been verified.
+See [CHANGELOG.md](CHANGELOG.md) for recent changes.
 
 ## Simple setup (about 15 minutes)
 
@@ -13,8 +13,8 @@ A bilingual (Arabic RTL / English LTR) community-management platform: React + Ty
 ### 2. Set up the database (Supabase)
 Easiest method, no tools to install:
 1. Open your Supabase project → **SQL Editor**.
-2. Run each file from `supabase/migrations/` **in filename order** (`…0001_schema.sql` → `…0006_hardening_and_workflows.sql`). Paste the file contents and press **Run**.
-3. Run `supabase/seed.sql` (sample Help Center articles).
+2. Run each file from `supabase/migrations/` **in filename order** (`…0001_schema.sql` up to the last file). Paste the file contents and press **Run**.
+3. Run `supabase/seed.sql` (branches + sample Help Center articles).
 
 Alternative with the Supabase CLI: `supabase login`, `supabase link --project-ref <project-id>`, `supabase db push`, then run `seed.sql` in the SQL editor.
 

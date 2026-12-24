@@ -1,5 +1,4 @@
-// Row shapes follow the actual PostgREST runtime output (see unwrap() in lib/supabase.ts):
-// many-to-one embeds are objects (nullable when the FK column is nullable); one-to-many embeds are arrays.
+// Row shapes as PostgREST returns them (see unwrap() in lib/supabase.ts).
 export interface Guild {
   id: string;
   slug: string;

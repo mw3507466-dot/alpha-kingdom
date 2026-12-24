@@ -2,9 +2,8 @@ import { supabase } from './supabase';
 import { guildOptions } from './guilds';
 import type { Guild, Rank } from '../types/models';
 
-// Branch numbers and member lists, read in a way that never breaks the page:
-// when the database is empty or not set up yet every query just comes back
-// empty and the six official branches show with zero numbers.
+// Branch numbers + member lists. If the database is empty or not set up
+// yet, everything just comes back empty and the branches show zeros.
 
 export interface GuildMember {
   id: string;

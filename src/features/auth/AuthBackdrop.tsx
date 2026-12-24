@@ -1,10 +1,7 @@
 import { useEffect, useRef } from 'react';
 
-// Animated anime-fight backdrop for the login/register screens, drawn on a
-// canvas so it stays light on mid-range phones (no video file to download).
-// Two fighters clash under a full moon: speed lines, energy auras, sparks and
-// shockwaves. Falls back to the CSS gradient behind it if canvas is blocked,
-// and stays still for people who prefer reduced motion.
+// Anime-fight backdrop for login/register, drawn on canvas so phones
+// don't have to download a video. Reduced-motion users get a still scene.
 export default function AuthBackdrop() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -28,7 +25,7 @@ export default function AuthBackdrop() {
     resize();
     window.addEventListener('resize', resize);
 
-    // Deterministic stars / rooftops so the scene does not jump between frames.
+    // fixed stars/rooftops, so nothing jumps between frames
     const stars = Array.from({ length: 90 }, (_, i) => ({
       x: ((i * 137.5) % 100) / 100,
       y: ((i * 89.3) % 60) / 100,
