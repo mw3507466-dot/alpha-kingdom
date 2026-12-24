@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  backendDown,
   currentLocalAccount,
   endLocalSession,
   localAccounts,
@@ -19,6 +20,18 @@ const join = (username: string, password = 'kingdom-pass') =>
 
 describe('on-device accounts', () => {
   beforeEach(() => localStorage.clear());
+
+  it('recognises a missing-table answer in Supabase plain-object form', () => {
+    // The real answer from a project without the kingdom tables: without
+    // this, registration goes to the server and nobody can finish signup.
+    expect(
+      backendDown({
+        code: 'PGRST205',
+        message: "Could not find the table 'public.guilds' in the schema cache",
+      }),
+    ).toBe(true);
+    expect(backendDown({ code: '42501', message: 'permission denied' })).toBe(false);
+  });
 
   it('registers, keeps the session and never stores the password as written', async () => {
     const account = await join('محمد');

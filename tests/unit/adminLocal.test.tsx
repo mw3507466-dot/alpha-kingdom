@@ -191,6 +191,14 @@ describe('local president tools', () => {
 
     expect(isoWeekPeriod(new Date(2026, 11, 24))).toBe('2026-W52');
     expect(isBackendDown(new Error("Could not find the table 'x' in the schema cache"))).toBe(true);
+    // Supabase returns a plain object, not an Error instance.
+    expect(
+      isBackendDown({
+        code: 'PGRST205',
+        message: "Could not find the table 'public.guilds' in the schema cache",
+      }),
+    ).toBe(true);
+    expect(isBackendDown({ code: '42501', message: 'permission denied' })).toBe(false);
     expect(isBackendDown(new Error('PGRST205'))).toBe(true);
     expect(isBackendDown(new Error('Failed to fetch'))).toBe(true);
     expect(isBackendDown(new Error('insufficient_funds'))).toBe(false);

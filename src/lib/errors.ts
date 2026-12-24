@@ -35,17 +35,27 @@ const MAP: Array<[string, string]> = [
   ['row-level security', 'forbidden'],
 ];
 
+// Supabase answers with a plain { code, message } object, not an Error,
+// so read the message (and code) off the object instead of String()-ing it.
+export function errorMessage(e: unknown): string {
+  if (e instanceof Error) return e.message;
+  if (e && typeof e === 'object') {
+    const o = e as { message?: unknown; code?: unknown };
+    return [o.code, o.message].filter((v) => typeof v === 'string').join(' ');
+  }
+  return String(e ?? '');
+}
+
 // The kingdom tables are not set up yet (or the network is gone): callers
 // use this to fall back to the on-device stores instead of showing an error.
 export function isBackendDown(e: unknown): boolean {
-  const msg = e instanceof Error ? e.message : String(e ?? '');
   return /PGRST20[25]|42P01|42883|could not find the (table|function)|does not exist|schema cache|failed to fetch|network|load failed/i.test(
-    msg,
+    errorMessage(e),
   );
 }
 
 export function errorText(e: unknown, t: TFunction): string {
-  const msg = e instanceof Error ? e.message : String(e);
+  const msg = errorMessage(e);
   if (isBackendDown(e)) return t('errors.backend_down');
   const hit = MAP.find(([needle]) => msg.includes(needle));
   return t(`errors.${hit ? hit[1] : 'generic'}`);

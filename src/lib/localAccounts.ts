@@ -2,6 +2,7 @@ import { isConfigured, supabase } from './supabase';
 import { normalizeUsername } from './username';
 import type { Lang } from './i18n';
 import { isPresidentPassword, rememberPresident } from './president';
+import { errorMessage } from './errors';
 
 // Accounts kept on this device while the kingdom database is not set up yet.
 // Passwords are never stored as written: only a salted SHA-256 fingerprint.
@@ -227,9 +228,8 @@ export async function promoteIfPresident(
 let probe: { at: number; ready: boolean } | null = null;
 
 export function backendDown(error: unknown): boolean {
-  const msg = error instanceof Error ? error.message : String(error ?? '');
   return /PGRST20[25]|could not find the (table|function)|does not exist|schema cache|failed to fetch|network|load failed/i.test(
-    msg,
+    errorMessage(error),
   );
 }
 
