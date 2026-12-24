@@ -6,10 +6,22 @@ import { useAuth } from '../features/auth/AuthContext';
 import { applyLanguage, applyTheme, type Lang } from '../lib/i18n';
 import { supabase, isConfigured } from '../lib/supabase';
 import { useQuery } from '../hooks/useQuery';
+import { updateLocalAccount } from '../lib/localAccounts';
 
 export default function AppLayout() {
   const { t, i18n } = useTranslation();
-  const { profile, session, loading, can, isAdmiral, isAdmin, isPresident, signOut } = useAuth();
+  const {
+    profile,
+    session,
+    loading,
+    can,
+    isAdmiral,
+    isAdmin,
+    isPresident,
+    isLocal,
+    setLocalAccount,
+    signOut,
+  } = useAuth();
   const { pathname } = useLocation();
   const nav = useNavigate();
   const lang = i18n.language as Lang;
@@ -18,7 +30,7 @@ export default function AppLayout() {
   );
 
   const unread = useQuery(`unread:${session?.user.id ?? 'anon'}:${pathname}`, async () => {
-    if (!session) return 0;
+    if (!session || isLocal) return 0;
     const { count } = await supabase
       .from('notifications')
       .select('id', { count: 'exact', head: true })
@@ -28,13 +40,21 @@ export default function AppLayout() {
 
   async function setLang(l: Lang) {
     applyLanguage(l);
-    if (profile) await supabase.from('profiles').update({ language: l }).eq('id', profile.id);
+    if (profile && isLocal) {
+      const updated = updateLocalAccount(profile.id, { language: l });
+      if (updated) setLocalAccount(updated);
+    } else if (profile)
+      await supabase.from('profiles').update({ language: l }).eq('id', profile.id);
   }
   async function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark';
     applyTheme(next);
     setTheme(next);
-    if (profile) await supabase.from('profiles').update({ theme: next }).eq('id', profile.id);
+    if (profile && isLocal) {
+      const updated = updateLocalAccount(profile.id, { theme: next });
+      if (updated) setLocalAccount(updated);
+    } else if (profile)
+      await supabase.from('profiles').update({ theme: next }).eq('id', profile.id);
   }
 
   const link = ({ isActive }: { isActive: boolean }) =>

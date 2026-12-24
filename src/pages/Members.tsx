@@ -6,7 +6,8 @@ import { useQuery } from '../hooks/useQuery';
 import { pickName } from '../lib/format';
 import { sanitizeSearch } from '../utils/text';
 import type { Guild, MemberRow } from '../types/models';
-import { guildDisplayName, sortGuilds } from '../lib/guilds';
+import { guildDisplayName, guildOptions, officialGuildName } from '../lib/guilds';
+import { localAccounts, nameKey } from '../lib/localAccounts';
 
 export default function Members() {
   const { t, i18n } = useTranslation();
@@ -17,30 +18,64 @@ export default function Members() {
   );
   const clean = sanitizeSearch(term);
   const q = useQuery(`members:${clean}:${guild}`, async () => {
-    let query = supabase
-      .from('profiles')
-      .select('id, username, anime_nickname, title, avatar_url, guilds(name), rank_definitions(*)')
-      .order('anime_nickname')
-      .limit(50);
-    if (clean) query = query.or(`username.ilike."%${clean}%",anime_nickname.ilike."%${clean}%"`);
-    if (guild) query = query.eq('guild_id', guild);
-    try {
-      return await unwrap<MemberRow[]>(query);
-    } catch {
-      // title column arrives with the president/admin migration
-      let plain = supabase
+    const chosen = guildOptions(guilds.data).find((g) => g.slug === guild);
+    const guildId = chosen && !chosen.id.startsWith('official-') ? chosen.id : '';
+    const fromDb = async (): Promise<MemberRow[]> => {
+      let query = supabase
         .from('profiles')
-        .select('id, username, anime_nickname, avatar_url, guilds(name), rank_definitions(*)')
+        .select(
+          'id, username, anime_nickname, title, avatar_url, guilds(name), rank_definitions(*)',
+        )
         .order('anime_nickname')
         .limit(50);
-      if (clean) plain = plain.or(`username.ilike."%${clean}%",anime_nickname.ilike."%${clean}%"`);
-      if (guild) plain = plain.eq('guild_id', guild);
-      return unwrap<MemberRow[]>(plain);
+      if (clean) query = query.or(`username.ilike."%${clean}%",anime_nickname.ilike."%${clean}%"`);
+      if (guildId) query = query.eq('guild_id', guildId);
+      try {
+        return await unwrap<MemberRow[]>(query);
+      } catch {
+        // title column arrives with the president/admin migration
+        let plain = supabase
+          .from('profiles')
+          .select('id, username, anime_nickname, avatar_url, guilds(name), rank_definitions(*)')
+          .order('anime_nickname')
+          .limit(50);
+        if (clean)
+          plain = plain.or(`username.ilike."%${clean}%",anime_nickname.ilike."%${clean}%"`);
+        if (guildId) plain = plain.eq('guild_id', guildId);
+        return unwrap<MemberRow[]>(plain).catch(() => [] as MemberRow[]);
+      }
+    };
+    const rows = await fromDb();
+    // Members registered on this device show here too, once each.
+    const seen = new Set(rows.map((r) => nameKey(r.username)));
+    const needle = clean.toLowerCase();
+    for (const a of localAccounts()) {
+      if (seen.has(nameKey(a.username))) continue;
+      if (guild && a.guildSlug !== guild) continue;
+      if (
+        needle &&
+        !a.username.toLowerCase().includes(needle) &&
+        !(a.nickname || '').toLowerCase().includes(needle)
+      )
+        continue;
+      rows.push({
+        id: a.id,
+        username: a.username,
+        anime_nickname: a.nickname || a.username,
+        title: a.president ? '👑' : '',
+        avatar_url: null,
+        guilds: a.guildSlug ? { name: officialGuildName(a.guildSlug) } : null,
+        rank_definitions: null,
+      });
     }
+    return rows;
   });
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">{t('members.title')}</h1>
+      <h1 className="text-2xl font-semibold">
+        {t('members.title')}
+        {q.data ? ` (${q.data.length})` : ''}
+      </h1>
       <div className="grid gap-3 sm:grid-cols-2">
         <input
           className="input"
@@ -56,12 +91,11 @@ export default function Members() {
           onChange={(e) => setGuild(e.target.value)}
         >
           <option value="">{t('members.allGuilds')}</option>
-          {guilds.data &&
-            sortGuilds(guilds.data).map((g) => (
-              <option key={g.id} value={g.id}>
-                {guildDisplayName(g.name)}
-              </option>
-            ))}
+          {guildOptions(guilds.data).map((g) => (
+            <option key={g.slug} value={g.slug}>
+              {guildDisplayName(g.name)}
+            </option>
+          ))}
         </select>
       </div>
       {q.data?.length === 0 && <p className="muted">{t('common.empty')}</p>}

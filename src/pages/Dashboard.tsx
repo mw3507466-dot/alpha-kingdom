@@ -6,6 +6,8 @@ import { useQuery } from '../hooks/useQuery';
 import { fmtDay, fmtNumber, pickName } from '../lib/format';
 import type { Announcement, Rank } from '../types/models';
 import { GUILD_FLAGS, guildDisplayName, officialGuildName } from '../lib/guilds';
+import { fetchKingdom } from '../lib/guildData';
+import { loadProgress } from '../lib/progress';
 
 export default function Dashboard() {
   const { t, i18n } = useTranslation();
@@ -13,20 +15,22 @@ export default function Dashboard() {
   const { profile, isPresident, isAdmin } = useAuth();
   const uid = profile?.id ?? '';
   const info = useQuery(`dash:${uid}`, async () => {
-    const [rank, guild, wallet, news, members] = await Promise.all([
+    // Every piece falls back on its own, so a database that is not set up
+    // yet never blanks the whole dashboard or the member count.
+    const [rank, guild, wallet, news, kingdom] = await Promise.all([
       profile?.rank_id
         ? unwrap<Rank>(
             supabase.from('rank_definitions').select('*').eq('id', profile.rank_id).single(),
-          )
+          ).catch(() => null)
         : null,
       profile?.guild_id
         ? unwrap<{ name: string }>(
             supabase.from('guilds').select('name').eq('id', profile.guild_id).single(),
-          )
+          ).catch(() => null)
         : null,
       unwrap<{ balance: number }>(
         supabase.from('wallets').select('balance').eq('user_id', uid).single(),
-      ),
+      ).catch(() => ({ balance: loadProgress(uid).balance })),
       unwrap<Announcement[]>(
         supabase
           .from('announcements')
@@ -35,10 +39,10 @@ export default function Dashboard() {
           .order('is_pinned', { ascending: false })
           .order('created_at', { ascending: false })
           .limit(6),
-      ),
-      supabase.from('profiles').select('id', { count: 'exact', head: true }),
+      ).catch(() => [] as Announcement[]),
+      fetchKingdom().catch(() => null),
     ]);
-    return { rank, guild, wallet, news, memberCount: members.count ?? 0 };
+    return { rank, guild, wallet, news, memberCount: kingdom?.totalRegistered ?? 0 };
   });
   const d = info.data;
   return (

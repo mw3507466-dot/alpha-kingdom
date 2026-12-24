@@ -4,12 +4,13 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../features/auth/AuthContext';
 import { applyLanguage, applyTheme, type Lang } from '../lib/i18n';
 import { errorText } from '../lib/errors';
+import { updateLocalAccount } from '../lib/localAccounts';
 
 const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
 export default function Settings() {
   const { t } = useTranslation();
-  const { profile, refresh } = useAuth();
+  const { profile, refresh, isLocal, setLocalAccount } = useAuth();
   const [bio, setBio] = useState(profile?.bio ?? '');
   const [language, setLanguage] = useState<Lang>(profile?.language ?? 'ar');
   const [theme, setTheme] = useState<'dark' | 'light'>(profile?.theme ?? 'dark');
@@ -18,6 +19,13 @@ export default function Settings() {
 
   async function save(e: FormEvent) {
     e.preventDefault();
+    if (isLocal) {
+      const updated = updateLocalAccount(profile!.id, { bio: bio.trim(), language, theme });
+      if (updated) setLocalAccount(updated);
+      applyLanguage(language); applyTheme(theme);
+      setMsg({ ok: true, text: t('common.saved') });
+      return;
+    }
     const { error } = await supabase.from('profiles').update({ bio: bio.trim(), language, theme }).eq('id', profile!.id);
     if (error) return setMsg({ ok: false, text: errorText(error, t) });
     applyLanguage(language); applyTheme(theme);

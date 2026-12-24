@@ -102,7 +102,8 @@
   "home": {
     "title": "A single home for every guild.",
     "subtitle": "Manage membership, ranks, news, and the virtual economy of the Alpha Kingdom community.",
-    "guildsTitle": "Our guilds"
+    "guildsTitle": "Our guilds",
+    "registeredMembers": "Registered members of the kingdom"
   },
   "dashboard": {
     "welcome": "Welcome, {{name}}",
@@ -372,7 +373,10 @@
     "already_warned": "This member was warned recently.",
     "kick_request_pending": "A kick request for this member is already pending.",
     "salary_not_due": "This salary is not due yet.",
-    "no_salary": "This member has no salary set."
+    "no_salary": "This member has no salary set.",
+    "local_user_not_found": "That name is not registered on this device yet. Create an account first or check the name.",
+    "username_taken": "That username is already taken.",
+    "email_taken": "That email is already registered; log in with it."
   },
   "reports": {
     "title": "Submit a report",

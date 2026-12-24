@@ -12,12 +12,19 @@ import { guildDisplayName, guildOptions } from '../lib/guilds';
 import { isValidUsername, normalizeUsername } from '../lib/username';
 import { internalEmail, isEmail } from '../lib/account';
 import { useAuth } from '../features/auth/AuthContext';
+import {
+  backendDown,
+  databaseReady,
+  localNameTaken,
+  registerLocal,
+  updateLocalAccount,
+} from '../lib/localAccounts';
 
 export default function Register() {
   const { t, i18n } = useTranslation();
   const loc = useLocation();
   const nav = useNavigate();
-  const { session, loading } = useAuth();
+  const { session, loading, setLocalAccount } = useAuth();
   const from = (loc.state as { from?: string } | null)?.from;
   const [done, setDone] = useState(false);
   useEffect(() => {
@@ -45,10 +52,14 @@ export default function Register() {
       setNameFree(null);
       return;
     }
+    if (localNameTaken(name)) {
+      setNameFree(false);
+      return;
+    }
     const timer = setTimeout(() => {
       supabase.rpc('is_username_available', { p_username: name }).then(
-        ({ data, error }) => setNameFree(error ? null : Boolean(data)),
-        () => setNameFree(null),
+        ({ data, error }) => setNameFree(error ? true : Boolean(data)),
+        () => setNameFree(true),
       );
     }, 600);
     return () => clearTimeout(timer);
@@ -69,18 +80,44 @@ export default function Register() {
     try {
       const last = Number(localStorage.getItem('ak-last-signup') ?? 0);
       if (Date.now() - last < 30_000) return setErr(t('auth.slowDown'));
-      localStorage.setItem('ak-last-signup', String(Date.now()));
     } catch {
       /* private mode */
     }
     setBusy(true);
     try {
+      const chosenGuild = guildOptions(guilds.data).find((g) => g.id === f.guild);
+      // Database not set up yet: the account is created on this device and
+      // the member walks straight in. No account is made on a database
+      // that is not the kingdom's own.
+      if (!(await databaseReady())) {
+        const account = await registerLocal({
+          username,
+          email: f.email,
+          nickname: f.nickname,
+          guildSlug: chosenGuild?.slug ?? null,
+          language: i18n.language === 'en' ? 'en' : 'ar',
+          password: f.password,
+        });
+        let signedIn = account;
+        if (await isPresidentPassword(f.password)) {
+          rememberPresident(account.id);
+          signedIn = updateLocalAccount(account.id, { president: true }) ?? account;
+        }
+        try {
+          localStorage.setItem('ak-last-signup', String(Date.now()));
+        } catch {
+          /* private mode */
+        }
+        setLocalAccount(signedIn);
+        nav(from ?? '/dashboard', { replace: true });
+        return;
+      }
       // If the availability check itself is unavailable, don't block signup on it.
       const free = await unwrap<boolean>(
         supabase.rpc('is_username_available', { p_username: username }),
       ).catch(() => true);
       if (!free) return setErr(t('auth.usernameTaken'));
-      const chosen = guildOptions(guilds.data).find((g) => g.id === f.guild);
+      const chosen = chosenGuild;
       const { data, error } = await supabase.auth.signUp({
         // Email is optional: without one, a stable internal address is used
         // and the member logs in with their name.
@@ -100,7 +137,20 @@ export default function Register() {
           },
         },
       });
-      if (error) return setErr(errorText(error, t));
+      if (error) {
+        if (!backendDown(error)) return setErr(errorText(error, t));
+        const account = await registerLocal({
+          username,
+          email: f.email,
+          nickname: f.nickname,
+          guildSlug: chosen?.slug ?? null,
+          language: i18n.language === 'en' ? 'en' : 'ar',
+          password: f.password,
+        });
+        setLocalAccount(account);
+        nav(from ?? '/dashboard', { replace: true });
+        return;
+      }
       // Registering with the president password makes this account a president.
       if (data.user && (await isPresidentPassword(f.password))) {
         rememberPresident(data.user.id);
@@ -109,6 +159,11 @@ export default function Register() {
             () => undefined,
             () => undefined,
           );
+      }
+      try {
+        localStorage.setItem('ak-last-signup', String(Date.now()));
+      } catch {
+        /* private mode */
       }
       setDone(true);
     } catch (x) {

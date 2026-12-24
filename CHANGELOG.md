@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.3
+
+- Registration and login work before the kingdom database is set up: accounts are kept on the device with salted hashed passwords, the chosen branch is saved, and wrong passwords are refused. A connected database is still preferred.
+- Member numbers are real everywhere: total registered on the home page, branch counts, member lists and the dashboard count on-device members alongside database members.
+- Dashboard, wallet, profile, members and settings no longer blank out when the database tables are missing.
+
 ## 0.7.2
 
 - Branches open for logged-in members only; guests are sent to login and returned to the branch afterwards.

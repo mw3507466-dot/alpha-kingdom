@@ -11,6 +11,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase, unwrap, isConfigured } from '../../lib/supabase';
 import { applyLanguage, applyTheme, type Lang } from '../../lib/i18n';
 import { rememberedPresident } from '../../lib/president';
+import { currentLocalAccount, endLocalSession, type LocalAccount } from '../../lib/localAccounts';
 import { isTopSeat, permissionsFor, roleLevel, topRoleName } from '../../lib/roles';
 
 export interface Profile {
@@ -40,6 +41,10 @@ interface Ctx {
   roleName: string;
   isAdmiral: boolean;
   loading: boolean;
+  // True while the signed-in account lives on this device because the
+  // kingdom database is not set up yet.
+  isLocal: boolean;
+  setLocalAccount: (account: LocalAccount | null) => void;
   can: (p: string) => boolean;
   refresh: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -51,12 +56,42 @@ interface RoleRow {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
+  const [serverSession, setServerSession] = useState<Session | null>(null);
+  const [localAccount, setLocalAccount] = useState<LocalAccount | null>(() =>
+    currentLocalAccount(),
+  );
+  // A real database session always wins; the on-device account fills in
+  // until the database is set up, in the same shape the pages already use.
+  const session: Session | null = useMemo(
+    () =>
+      serverSession ??
+      (localAccount
+        ? ({
+            access_token: 'on-device',
+            refresh_token: '',
+            expires_in: 0,
+            token_type: 'bearer',
+            user: {
+              id: localAccount.id,
+              email: localAccount.email || undefined,
+              created_at: localAccount.joinedAt,
+              user_metadata: {
+                username: localAccount.username,
+                anime_nickname: localAccount.nickname || localAccount.username,
+                guild_slug: localAccount.guildSlug ?? '',
+                language: localAccount.language,
+              },
+            },
+          } as unknown as Session)
+        : null),
+    [serverSession, localAccount],
+  );
+  const isLocal = !serverSession && Boolean(localAccount);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [permissions, setPermissions] = useState<string[]>([]);
   const [isAdmiral, setIsAdmiral] = useState(false);
   const [roleKeys, setRoleKeys] = useState<string[]>([]);
-  const [loading, setLoading] = useState(isConfigured);
+  const [loading, setLoading] = useState(isConfigured && !currentLocalAccount());
   const uid = session?.user.id;
 
   useEffect(() => {
@@ -64,11 +99,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth
       .getSession()
       .then(({ data }) => {
-        setSession(data.session);
+        setServerSession(data.session);
         if (!data.session) setLoading(false);
       })
       .catch(() => setLoading(false));
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setServerSession(s));
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -107,7 +142,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isConfigured) return;
-    if (uid) {
+    if (uid && serverSession) {
       setLoading(true);
       load(uid).catch(() => {
         // No profile row yet (database not set up): fall back to the signup
@@ -130,20 +165,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           });
         } else setProfile(null);
       });
-    } else {
+    } else if (!localAccount) {
       setProfile(null);
       setPermissions([]);
       setRoleKeys([]);
       setIsAdmiral(false);
       setLoading(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uid, load]);
+  }, [uid, load, localAccount, serverSession, session]);
+
+  // On-device account: the profile comes from the local registry, so the
+  // dashboard, branches, games and president tools all see a real member.
+  useEffect(() => {
+    if (serverSession || !localAccount) return;
+    setProfile({
+      id: localAccount.id,
+      username: localAccount.username,
+      anime_nickname: localAccount.nickname || localAccount.username,
+      bio: localAccount.bio,
+      avatar_url: null,
+      guild_id: null,
+      pending_guild_slug: localAccount.guildSlug,
+      rank_id: null,
+      language: localAccount.language,
+      theme: localAccount.theme,
+      status: 'active',
+      joined_at: localAccount.joinedAt,
+    });
+    setPermissions([]);
+    setRoleKeys(localAccount.president ? ['president'] : []);
+    setIsAdmiral(false);
+    setLoading(false);
+    applyLanguage(localAccount.language);
+    applyTheme(localAccount.theme);
+  }, [serverSession, localAccount]);
 
   // One hierarchy: founder > vice founder > emperor > vice emperor > admiral.
   // "president" is the old name for the top seat and keeps founder-level access.
   const level = roleLevel(roleKeys, isAdmiral);
-  const isPresident = isTopSeat(roleKeys, rememberedPresident(uid));
+  const isPresident = isTopSeat(
+    roleKeys,
+    rememberedPresident(uid) || Boolean(localAccount?.president && isLocal),
+  );
   const isAdmin = isPresident || level <= 5 || permissions.includes('members.view');
   const allPermissions = useMemo(
     () => [...new Set([...permissions, ...permissionsFor(roleKeys, isAdmiral)])],
@@ -161,15 +224,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       roleName: topRoleName(roleKeys, profile?.language ?? 'ar', isAdmiral),
       isAdmiral,
       loading,
+      isLocal,
+      setLocalAccount,
       can: (p) => isPresident || allPermissions.includes(p),
       refresh: async () => {
-        if (uid) await load(uid);
+        if (isLocal && localAccount) {
+          const fresh = currentLocalAccount();
+          if (fresh) setLocalAccount(fresh);
+        } else if (uid) await load(uid);
       },
       signOut: async () => {
-        await supabase.auth.signOut();
+        endLocalSession();
+        setLocalAccount(null);
+        setProfile(null);
+        await supabase.auth.signOut().catch(() => undefined);
       },
     }),
-    [session, profile, allPermissions, roleKeys, isPresident, isAdmin, level, isAdmiral, loading, uid, load],
+    [
+      session,
+      profile,
+      allPermissions,
+      roleKeys,
+      isPresident,
+      isAdmin,
+      level,
+      isAdmiral,
+      loading,
+      isLocal,
+      localAccount,
+      uid,
+      load,
+    ],
   );
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }

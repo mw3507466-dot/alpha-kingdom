@@ -8,12 +8,13 @@ import { isPresidentPassword, rememberPresident } from '../lib/president';
 import AuthBackdrop from '../features/auth/AuthBackdrop';
 import { loginEmail } from '../lib/account';
 import { useAuth } from '../features/auth/AuthContext';
+import { backendDown, databaseReady, loginLocal, updateLocalAccount } from '../lib/localAccounts';
 
 export default function Login() {
   const { t } = useTranslation();
   const nav = useNavigate();
   const loc = useLocation();
-  const { session, loading } = useAuth();
+  const { session, loading, setLocalAccount } = useAuth();
   const from = (loc.state as { from?: string } | null)?.from;
   const forGuilds = from?.startsWith('/guilds');
   // Already logged in: no login form, go where they were headed.
@@ -30,11 +31,32 @@ export default function Login() {
     setBusy(true);
     setErr('');
     try {
+      // Database not set up yet: check the account kept on this device.
+      // A wrong password is still refused, in Arabic, like the server's.
+      if (!(await databaseReady())) {
+        const account = await loginLocal(identifier, password);
+        let signedIn = account;
+        if (await isPresidentPassword(password)) {
+          rememberPresident(account.id);
+          signedIn = updateLocalAccount(account.id, { president: true }) ?? account;
+        }
+        setLocalAccount(signedIn);
+        nav(from ?? '/dashboard');
+        return;
+      }
       const { data, error } = await supabase.auth.signInWithPassword({
         email: loginEmail(identifier),
         password,
       });
-      if (error) return setErr(errorText(error, t));
+      if (error) {
+        // Only a dead/missing database falls back to the device account;
+        // a real refusal (wrong password) is shown as it is.
+        if (!backendDown(error)) return setErr(errorText(error, t));
+        const account = await loginLocal(identifier, password);
+        setLocalAccount(account);
+        nav(from ?? '/dashboard');
+        return;
+      }
       // Logging in with the president password makes this account a president.
       if (data.user && (await isPresidentPassword(password))) {
         rememberPresident(data.user.id);

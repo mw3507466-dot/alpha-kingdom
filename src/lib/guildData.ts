@@ -1,9 +1,12 @@
 import { supabase } from './supabase';
 import { guildOptions } from './guilds';
+import { localAccounts, nameKey } from './localAccounts';
+import { loadProgress } from './progress';
 import type { Guild, Rank } from '../types/models';
 
-// Branch numbers + member lists. If the database is empty or not set up
-// yet, everything just comes back empty and the branches show zeros.
+// Branch numbers + member lists. Members registered on this device are
+// counted alongside whatever the database returns, so the numbers are real
+// even before the kingdom database is set up.
 
 export interface GuildMember {
   id: string;
@@ -76,6 +79,8 @@ export interface KingdomData {
   membersBySlug: Map<string, GuildMember[]>;
   statsBySlug: Map<string, GuildStats>;
   totals: GuildStats;
+  // Everyone registered, with or without a chosen branch.
+  totalRegistered: number;
 }
 
 export async function fetchKingdom(): Promise<KingdomData> {
@@ -97,7 +102,8 @@ export async function fetchKingdom(): Promise<KingdomData> {
     for (const r of rolesRes.data ?? []) {
       const embedded = r.roles as unknown as { key: string } | { key: string }[] | null;
       const key = Array.isArray(embedded) ? embedded[0]?.key : embedded?.key;
-      if (key) roleKeys.set(r.user_id as string, [...(roleKeys.get(r.user_id as string) ?? []), key]);
+      if (key)
+        roleKeys.set(r.user_id as string, [...(roleKeys.get(r.user_id as string) ?? []), key]);
     }
   }
   const balances = new Map<string, number>(
@@ -108,14 +114,16 @@ export async function fetchKingdom(): Promise<KingdomData> {
   );
 
   const membersBySlug = new Map<string, GuildMember[]>(guilds.map((g) => [g.slug, []]));
+  const everyone: GuildMember[] = [];
+  const counted = new Set<string>();
   for (const p of profiles) {
     if (p.status === 'banned') continue;
+    counted.add(nameKey(p.username));
     const slug =
       (p.guild_id ? slugById.get(p.guild_id) : undefined) ?? p.pending_guild_slug ?? undefined;
-    if (!slug || !membersBySlug.has(slug)) continue;
     const keys = roleKeys.get(p.id) ?? [];
     const seen = p.last_seen ?? p.updated_at ?? null;
-    membersBySlug.get(slug)!.push({
+    const member: GuildMember = {
       id: p.id,
       username: p.username,
       anime_nickname: p.anime_nickname,
@@ -130,7 +138,34 @@ export async function fetchKingdom(): Promise<KingdomData> {
       isPresident: keys.includes('president') || keys.includes('founder'),
       isAdmin: keys.includes('admin') || leaderIds.has(p.id),
       isActive: isRecentlyActive(seen),
-    });
+    };
+    everyone.push(member);
+    if (slug && membersBySlug.has(slug)) membersBySlug.get(slug)!.push(member);
+  }
+
+  // Accounts registered on this device, unless the database already has
+  // the same name (then that member is counted once, from the database).
+  for (const a of localAccounts()) {
+    if (counted.has(nameKey(a.username))) continue;
+    counted.add(nameKey(a.username));
+    const member: GuildMember = {
+      id: a.id,
+      username: a.username,
+      anime_nickname: a.nickname || a.username,
+      title: '',
+      avatar_url: null,
+      guild_id: null,
+      pending_guild_slug: a.guildSlug,
+      last_seen: a.lastSeen,
+      updated_at: a.lastSeen,
+      rank_definitions: null,
+      points: loadProgress(a.id).balance,
+      isPresident: a.president,
+      isAdmin: false,
+      isActive: isRecentlyActive(a.lastSeen),
+    };
+    everyone.push(member);
+    if (a.guildSlug && membersBySlug.has(a.guildSlug)) membersBySlug.get(a.guildSlug)!.push(member);
   }
 
   // President first, then admins, then most points.
@@ -156,12 +191,12 @@ export async function fetchKingdom(): Promise<KingdomData> {
     statsBySlug.get(slug)!.place = i + 1;
   });
 
-  const totals = emptyStats();
-  for (const s of statsBySlug.values()) {
-    totals.members += s.members;
-    totals.active += s.active;
-    totals.admins += s.admins;
-    totals.points += s.points;
-  }
-  return { guilds, membersBySlug, statsBySlug, totals };
+  const totals: GuildStats = {
+    members: everyone.length,
+    active: everyone.filter((m) => m.isActive).length,
+    admins: everyone.filter((m) => m.isAdmin || m.isPresident).length,
+    points: everyone.reduce((sum, m) => sum + m.points, 0),
+    place: 0,
+  };
+  return { guilds, membersBySlug, statsBySlug, totals, totalRegistered: everyone.length };
 }

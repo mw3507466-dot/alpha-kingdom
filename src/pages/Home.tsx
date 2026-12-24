@@ -19,7 +19,7 @@ function groupLinks(): Record<string, string> {
 export default function Home() {
   const { t, i18n } = useTranslation();
   const { session, loading } = useAuth();
-  const kingdom = useQuery('home-kingdom', fetchKingdom);
+  const kingdom = useQuery(`home-kingdom:${session?.user.id ?? 'anon'}`, fetchKingdom);
   const guilds = kingdom.data?.guilds ?? [];
   return (
     <div className="space-y-10">
@@ -62,6 +62,17 @@ export default function Home() {
             <span className="auth-chip">{t('auth.chipSalary')}</span>
           </div>
         </div>
+      </section>
+      <section className="card card-3d text-center">
+        <p className="muted text-sm">{t('home.registeredMembers')}</p>
+        <p className="brand text-4xl font-bold">
+          👑 {fmtNumber(kingdom.data?.totalRegistered ?? 0, i18n.language)}
+        </p>
+        <p className="muted text-sm mt-1">
+          {t('guilds.activeCount')}: {fmtNumber(kingdom.data?.totals.active ?? 0, i18n.language)} ·{' '}
+          {t('guilds.adminsCount')}: {fmtNumber(kingdom.data?.totals.admins ?? 0, i18n.language)} ·{' '}
+          {t('guilds.pointsCount')}: {fmtNumber(kingdom.data?.totals.points ?? 0, i18n.language)}
+        </p>
       </section>
       <section>
         <h2 className="text-xl font-semibold mb-3">{t('home.guildsTitle')}</h2>

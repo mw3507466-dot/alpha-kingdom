@@ -6,6 +6,8 @@ import { fmtDay, fmtNumber, pickName } from '../lib/format';
 import { useAuth } from '../features/auth/AuthContext';
 import type { Rank } from '../types/models';
 import { guildDisplayName, officialGuildName } from '../lib/guilds';
+import { localAccounts, nameKey } from '../lib/localAccounts';
+import { loadProgress } from '../lib/progress';
 
 interface P {
   id: string;
@@ -32,6 +34,25 @@ export default function ProfilePage() {
   const lang = i18n.language;
   const { profile } = useAuth();
   const q = useQuery(`profile:${username}`, async () => {
+    const local = localAccounts().find((a) => nameKey(a.username) === nameKey(username));
+    const localView = local
+      ? {
+          p: {
+            id: local.id,
+            username: local.username,
+            anime_nickname: local.nickname || local.username,
+            title: local.president ? '👑' : '',
+            bio: local.bio,
+            avatar_url: null,
+            joined_at: local.joinedAt,
+            pending_guild_slug: local.guildSlug,
+            guilds: local.guildSlug ? { name: officialGuildName(local.guildSlug) } : null,
+            rank_definitions: null,
+          } as P,
+          hist: [] as H[],
+          wallet: local.id === profile?.id ? { balance: loadProgress(local.id).balance } : null,
+        }
+      : null;
     const like = username.replace(/[_%\\]/g, (c) => '\\' + c);
     // title/salary arrive with the president/admin migration; fall back without them.
     const p = await unwrap<P>(
@@ -51,20 +72,24 @@ export default function ProfilePage() {
           )
           .ilike('username', like)
           .single(),
-      ),
+      ).catch(() => null),
     );
+    if (!p) {
+      if (localView) return localView;
+      throw new Error('not_found');
+    }
     const hist = await unwrap<H[]>(
       supabase
         .from('rank_history')
         .select('id, created_at, rank_definitions!rank_history_to_rank_id_fkey(*)')
         .eq('user_id', p.id)
         .order('created_at', { ascending: false }),
-    );
+    ).catch(() => [] as H[]);
     const wallet =
       p.id === profile?.id
         ? await unwrap<{ balance: number }>(
             supabase.from('wallets').select('balance').eq('user_id', p.id).single(),
-          )
+          ).catch(() => ({ balance: loadProgress(p.id).balance }))
         : null;
     return { p, hist, wallet };
   });
@@ -88,8 +113,7 @@ export default function ProfilePage() {
             <span className="brand">
               {guildDisplayName(p.guilds?.name ?? officialGuildName(p.pending_guild_slug))}
             </span>{' '}
-            ·{' '}
-            {pickName(p.rank_definitions, lang)}
+            · {pickName(p.rank_definitions, lang)}
           </p>
           {p.title && (
             <p className="mt-1">

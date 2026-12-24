@@ -6,6 +6,7 @@ import { useAuth } from '../features/auth/AuthContext';
 import { errorText } from '../lib/errors';
 import { fmtDate, fmtNumber } from '../lib/format';
 import type { TxRow } from '../types/models';
+import { loadProgress } from '../lib/progress';
 
 export default function Wallet() {
   const { t, i18n } = useTranslation();
@@ -15,7 +16,7 @@ export default function Wallet() {
   const q = useQuery(`wallet:${uid}`, async () => {
     const wallet = await unwrap<{ balance: number }>(
       supabase.from('wallets').select('balance').eq('user_id', uid).single(),
-    );
+    ).catch(() => ({ balance: loadProgress(uid).balance }));
     const tx = await unwrap<TxRow[]>(
       supabase
         .from('transactions')
@@ -24,7 +25,7 @@ export default function Wallet() {
         )
         .order('created_at', { ascending: false })
         .limit(50),
-    );
+    ).catch(() => [] as TxRow[]);
     return { wallet, tx };
   });
   const [to, setTo] = useState('');
