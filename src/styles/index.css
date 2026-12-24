@@ -223,7 +223,10 @@ body {
 .card-3d {
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transform-style: preserve-3d;
-  transition: transform 0.25s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    border-color 0.2s ease,
+    box-shadow 0.25s ease;
   background: linear-gradient(160deg, var(--surface-2), var(--surface) 55%);
   box-shadow:
     0 18px 38px rgba(0, 0, 0, 0.45),
@@ -238,7 +241,10 @@ body {
     inset 0 1px 0 rgba(232, 193, 90, 0.4);
 }
 .card {
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 a.card:hover,
 .card-link:hover {
@@ -269,7 +275,9 @@ a.card:hover,
   border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
   border-radius: 10px;
   background: color-mix(in srgb, var(--bg) 55%, transparent);
-  transition: transform 0.15s ease, border-color 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease;
 }
 .position-row:hover {
   transform: translateZ(18px) scale(1.01);
@@ -301,7 +309,9 @@ a.card:hover,
   background:
     radial-gradient(520px 260px at 50% 0%, rgba(232, 193, 90, 0.16), transparent 65%),
     linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 80%, #000), var(--surface));
-  box-shadow: inset 0 1px 0 rgba(232, 193, 90, 0.25), 0 22px 44px rgba(0, 0, 0, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(232, 193, 90, 0.25),
+    0 22px 44px rgba(0, 0, 0, 0.45);
   padding: 1.25rem 1rem;
   overflow: hidden;
 }
@@ -313,12 +323,23 @@ a.card:hover,
   transform: rotateX(64deg);
   pointer-events: none;
 }
-.stage-shake { animation: stage-shake 0.45s ease; }
+.stage-shake {
+  animation: stage-shake 0.45s ease;
+}
 @keyframes stage-shake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-7px) rotate(-0.4deg); }
-  45% { transform: translateX(6px) rotate(0.4deg); }
-  70% { transform: translateX(-4px); }
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-7px) rotate(-0.4deg);
+  }
+  45% {
+    transform: translateX(6px) rotate(0.4deg);
+  }
+  70% {
+    transform: translateX(-4px);
+  }
 }
 
 /* Playing cards */
@@ -336,8 +357,14 @@ a.card:hover,
   animation: card-deal 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 @keyframes card-deal {
-  from { transform: translate(46px, -64px) rotateY(120deg) rotateZ(14deg) scale(0.7); opacity: 0; }
-  to { transform: translate(0, 0) rotateY(0) rotateZ(0) scale(1); opacity: 1; }
+  from {
+    transform: translate(46px, -64px) rotateY(120deg) rotateZ(14deg) scale(0.7);
+    opacity: 0;
+  }
+  to {
+    transform: translate(0, 0) rotateY(0) rotateZ(0) scale(1);
+    opacity: 1;
+  }
 }
 .playing-card-inner {
   position: relative;
@@ -346,7 +373,9 @@ a.card:hover,
   transform-style: preserve-3d;
   transition: transform 0.6s cubic-bezier(0.3, 0.8, 0.3, 1.15);
 }
-.playing-card.face-down .playing-card-inner { transform: rotateY(180deg); }
+.playing-card.face-down .playing-card-inner {
+  transform: rotateY(180deg);
+}
 .playing-card-face {
   position: absolute;
   inset: 0;
@@ -357,7 +386,9 @@ a.card:hover,
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+  box-shadow:
+    0 14px 26px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.15);
 }
 .playing-card-front {
   background: linear-gradient(155deg, #fffdf4, #efe3c2);
@@ -365,8 +396,12 @@ a.card:hover,
   font-size: 1.5rem;
   line-height: 1.1;
 }
-.playing-card-front.red { color: #b42318; }
-.playing-card-front .suit { font-size: 1.9rem; }
+.playing-card-front.red {
+  color: #b42318;
+}
+.playing-card-front .suit {
+  font-size: 1.9rem;
+}
 .playing-card-back {
   transform: rotateY(180deg);
   background:
@@ -387,8 +422,14 @@ a.card:hover,
   animation: pop-in 0.35s ease both;
 }
 @keyframes pop-in {
-  from { transform: scale(0.6); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 /* Dice cubes */
@@ -399,7 +440,11 @@ a.card:hover,
   gap: 2.2rem;
   min-height: 132px;
 }
-.die-scene { width: 78px; height: 78px; perspective: 640px; }
+.die-scene {
+  width: 78px;
+  height: 78px;
+  perspective: 640px;
+}
 .die {
   position: relative;
   width: 100%;
@@ -420,14 +465,30 @@ a.card:hover,
   border-radius: 14px;
   box-shadow: inset 0 0 18px rgba(138, 106, 20, 0.35);
 }
-.die-face .pips { letter-spacing: 0.05em; font-size: 1.35rem; color: #8a6a14; }
-.die-bounce { animation: die-bounce 1s ease; }
+.die-face .pips {
+  letter-spacing: 0.05em;
+  font-size: 1.35rem;
+  color: #8a6a14;
+}
+.die-bounce {
+  animation: die-bounce 1s ease;
+}
 @keyframes die-bounce {
-  0% { transform: translateY(0); }
-  30% { transform: translateY(-34px); }
-  55% { transform: translateY(0); }
-  72% { transform: translateY(-14px); }
-  100% { transform: translateY(0); }
+  0% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-34px);
+  }
+  55% {
+    transform: translateY(0);
+  }
+  72% {
+    transform: translateY(-14px);
+  }
+  100% {
+    transform: translateY(0);
+  }
 }
 .die-shadow {
   width: 74px;
@@ -460,7 +521,10 @@ a.card:hover,
   aspect-ratio: 1;
   border-radius: 50%;
   border: 6px solid var(--gold);
-  box-shadow: 0 26px 44px rgba(0, 0, 0, 0.55), inset 0 0 34px rgba(0, 0, 0, 0.55), 0 0 26px rgba(232, 193, 90, 0.25);
+  box-shadow:
+    0 26px 44px rgba(0, 0, 0, 0.55),
+    inset 0 0 34px rgba(0, 0, 0, 0.55),
+    0 0 26px rgba(232, 193, 90, 0.25);
   transition: transform 1.7s cubic-bezier(0.12, 0.8, 0.16, 1);
 }
 .wheel-label {
@@ -503,8 +567,13 @@ a.card:hover,
   overflow: hidden;
   border-radius: 14px;
   border: 2px solid var(--gold);
-  background: linear-gradient(180deg, #00000088, transparent 30%, transparent 70%, #00000088), var(--surface-2);
-  box-shadow: inset 0 14px 18px rgba(0, 0, 0, 0.6), inset 0 -14px 18px rgba(0, 0, 0, 0.6), 0 16px 30px rgba(0, 0, 0, 0.45);
+  background:
+    linear-gradient(180deg, #00000088, transparent 30%, transparent 70%, #00000088),
+    var(--surface-2);
+  box-shadow:
+    inset 0 14px 18px rgba(0, 0, 0, 0.6),
+    inset 0 -14px 18px rgba(0, 0, 0, 0.6),
+    0 16px 30px rgba(0, 0, 0, 0.45);
 }
 .slot-strip {
   transition: transform 1.15s cubic-bezier(0.15, 0.75, 0.2, 1.02);
@@ -515,9 +584,15 @@ a.card:hover,
   place-items: center;
   font-size: 2.7rem;
 }
-.slot-win .slot-reel { animation: slot-glow 0.7s ease 2; }
+.slot-win .slot-reel {
+  animation: slot-glow 0.7s ease 2;
+}
 @keyframes slot-glow {
-  50% { box-shadow: 0 0 30px rgba(232, 193, 90, 0.85), inset 0 0 18px rgba(232, 193, 90, 0.5); }
+  50% {
+    box-shadow:
+      0 0 30px rgba(232, 193, 90, 0.85),
+      inset 0 0 18px rgba(232, 193, 90, 0.5);
+  }
 }
 
 /* Guess orb */
@@ -532,21 +607,38 @@ a.card:hover,
   font-weight: 800;
   color: var(--gold-ink);
   background: radial-gradient(circle at 32% 26%, #fff3c4, var(--gold) 48%, #8a6a14 82%);
-  box-shadow: 0 24px 40px rgba(0, 0, 0, 0.55), 0 0 34px rgba(232, 193, 90, 0.35), inset 0 -14px 24px rgba(0, 0, 0, 0.35);
+  box-shadow:
+    0 24px 40px rgba(0, 0, 0, 0.55),
+    0 0 34px rgba(232, 193, 90, 0.35),
+    inset 0 -14px 24px rgba(0, 0, 0, 0.35);
   transform-style: preserve-3d;
 }
-.guess-orb.spinning { animation: orb-spin 0.55s linear infinite; }
-@keyframes orb-spin {
-  from { transform: rotateY(0) translateY(0); }
-  50% { transform: rotateY(180deg) translateY(-10px); }
-  to { transform: rotateY(360deg) translateY(0); }
+.guess-orb.spinning {
+  animation: orb-spin 0.55s linear infinite;
 }
-.guess-orb.reveal { animation: pop-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+@keyframes orb-spin {
+  from {
+    transform: rotateY(0) translateY(0);
+  }
+  50% {
+    transform: rotateY(180deg) translateY(-10px);
+  }
+  to {
+    transform: rotateY(360deg) translateY(0);
+  }
+}
+.guess-orb.reveal {
+  animation: pop-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
 .pick-btn {
   transform-style: preserve-3d;
-  transition: transform 0.15s ease, filter 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease;
 }
-.pick-btn:hover { transform: translateY(-3px) rotateX(14deg); }
+.pick-btn:hover {
+  transform: translateY(-3px) rotateX(14deg);
+}
 
 /* Win / lose effects */
 .fx-layer {
@@ -563,8 +655,14 @@ a.card:hover,
   animation: spark-fly 1.05s ease-out both;
 }
 @keyframes spark-fly {
-  from { transform: translate(0, 0) scale(0.5) rotate(0deg); opacity: 1; }
-  to { transform: translate(var(--dx), var(--dy)) scale(1.25) rotate(160deg); opacity: 0; }
+  from {
+    transform: translate(0, 0) scale(0.5) rotate(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(1.25) rotate(160deg);
+    opacity: 0;
+  }
 }
 .fx-amount {
   position: absolute;
@@ -574,32 +672,477 @@ a.card:hover,
   font-size: 2rem;
   font-weight: 800;
   color: var(--gold);
-  text-shadow: 0 0 18px rgba(232, 193, 90, 0.8), 0 3px 8px #000;
+  text-shadow:
+    0 0 18px rgba(232, 193, 90, 0.8),
+    0 3px 8px #000;
   animation: amount-fly 1.25s ease-out both;
   white-space: nowrap;
 }
 @keyframes amount-fly {
-  from { transform: translate(-50%, 16px) scale(0.7); opacity: 0; }
-  25% { opacity: 1; }
-  to { transform: translate(-50%, -58px) scale(1.12); opacity: 0; }
+  from {
+    transform: translate(-50%, 16px) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -58px) scale(1.12);
+    opacity: 0;
+  }
 }
-.balance-pop { animation: pop-in 0.4s ease both; }
+.balance-pop {
+  animation: pop-in 0.4s ease both;
+}
 .chip-btn {
   border-radius: 50%;
   width: 52px;
   height: 52px;
   padding: 0;
   border: 3px dashed rgba(255, 255, 255, 0.65);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.45), inset 0 -6px 10px rgba(0, 0, 0, 0.3);
+  box-shadow:
+    0 8px 16px rgba(0, 0, 0, 0.45),
+    inset 0 -6px 10px rgba(0, 0, 0, 0.3);
   transform-style: preserve-3d;
 }
-.chip-btn:hover:not(:disabled) { transform: translateY(-3px) rotateX(16deg); }
+.chip-btn:hover:not(:disabled) {
+  transform: translateY(-3px) rotateX(16deg);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .playing-card, .die-bounce, .guess-orb.spinning, .guess-orb.reveal,
-  .fx-spark, .fx-amount, .stage-shake, .slot-win .slot-reel, .hand-total, .balance-pop {
+  .playing-card,
+  .die-bounce,
+  .guess-orb.spinning,
+  .guess-orb.reveal,
+  .fx-spark,
+  .fx-amount,
+  .stage-shake,
+  .slot-win .slot-reel,
+  .hand-total,
+  .balance-pop {
     animation: none !important;
   }
-  .playing-card-inner, .die, .wheel, .slot-strip { transition: none !important; }
-  .wheel-wrap, .slot-machine { transform: none; }
+  .playing-card-inner,
+  .die,
+  .wheel,
+  .slot-strip {
+    transition: none !important;
+  }
+  .wheel-wrap,
+  .slot-machine {
+    transform: none;
+  }
+}
+
+/* Skill games: penalty, target hunt, memory, reaction and dodge. */
+.skill-section {
+  background: linear-gradient(160deg, var(--surface-2), var(--surface) 58%);
+}
+.skill-wallet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.55rem 0.8rem;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+.skill-stage {
+  min-height: 430px;
+}
+.skill-game {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+.skill-game > .muted {
+  max-width: 42rem;
+}
+.skill-scorebar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem 1rem;
+  font-weight: 700;
+}
+.skill-scorebar span {
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--border));
+  border-radius: 999px;
+  padding: 0.12rem 0.7rem;
+  background: rgba(0, 0, 0, 0.28);
+}
+.skill-main-btn {
+  min-width: 150px;
+}
+.skill-result {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--gold);
+  animation: pop-in 0.35s ease both;
+}
+.skill-lists {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+@media (min-width: 760px) {
+  .skill-lists {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.skill-board-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  padding: 0.35rem 0;
+}
+
+/* Penalty goal */
+.goal-3d {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(560px, 94vw);
+  aspect-ratio: 16 / 10;
+  border: 5px solid #f7e7bd;
+  border-bottom-width: 2px;
+  border-radius: 8px 8px 2px 2px;
+  background:
+    linear-gradient(180deg, rgba(232, 193, 90, 0.08), rgba(0, 0, 0, 0.25)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.13) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.13) 0 1px, transparent 1px 26px), #10200f;
+  box-shadow:
+    0 28px 44px rgba(0, 0, 0, 0.55),
+    inset 0 0 44px rgba(0, 0, 0, 0.65);
+  transform: rotateX(7deg);
+  transform-style: preserve-3d;
+  overflow: hidden;
+}
+.goal-zone {
+  position: relative;
+  border: 1px dashed rgba(247, 231, 189, 0.18);
+  background: transparent;
+  cursor: pointer;
+  min-height: 64px;
+}
+.goal-zone.picked {
+  background: radial-gradient(circle, rgba(232, 193, 90, 0.38), transparent 68%);
+}
+.goal-zone:disabled {
+  cursor: default;
+}
+.keeper {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(2rem, 8vw, 3.4rem);
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.6));
+  transition: transform 0.35s ease;
+}
+.keeper.diving {
+  transform: translate(-50%, -50%) rotate(-24deg) scale(1.18);
+}
+.penalty-ball {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  font-size: clamp(1.8rem, 7vw, 3rem);
+  animation: penalty-fly 0.72s cubic-bezier(0.2, 0.8, 0.3, 1.15) both;
+  filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.6));
+}
+.penalty-ball.over {
+  animation-name: penalty-over;
+}
+@keyframes penalty-fly {
+  from {
+    transform: translate(-50%, 150%) scale(1.7) rotate(0deg);
+    opacity: 0.4;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(0.82) rotate(320deg);
+    opacity: 1;
+  }
+}
+@keyframes penalty-over {
+  from {
+    transform: translate(-50%, 150%) scale(1.7);
+    opacity: 0.4;
+  }
+  to {
+    transform: translate(-50%, -190%) scale(0.7) rotate(360deg);
+    opacity: 0;
+  }
+}
+.power-wrap {
+  display: grid;
+  grid-template-columns: auto minmax(150px, 340px) 52px;
+  align-items: center;
+  gap: 0.7rem;
+  font-weight: 700;
+}
+.power-track {
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid var(--gold);
+  background: linear-gradient(90deg, #31572c 0 35%, #e8c15a 55% 85%, #b42318 94% 100%);
+  overflow: hidden;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.55);
+}
+.power-fill {
+  height: 100%;
+  background: rgba(255, 255, 255, 0.72);
+  border-right: 3px solid #fff;
+  transition: width 0.035s linear;
+}
+
+/* Target hunt */
+.target-arena {
+  position: relative;
+  width: min(640px, 94vw);
+  height: 340px;
+  border-radius: 18px;
+  border: 1px solid var(--gold);
+  overflow: hidden;
+  background:
+    radial-gradient(420px 180px at 50% 0%, rgba(232, 193, 90, 0.18), transparent 65%),
+    linear-gradient(180deg, #171204, #050505 72%);
+  box-shadow:
+    inset 0 0 46px rgba(0, 0, 0, 0.72),
+    0 24px 42px rgba(0, 0, 0, 0.5);
+  touch-action: manipulation;
+}
+.arena-floor {
+  position: absolute;
+  inset: auto -12% -42% -12%;
+  height: 58%;
+  background:
+    repeating-linear-gradient(90deg, rgba(232, 193, 90, 0.2) 0 2px, transparent 2px 54px),
+    radial-gradient(closest-side, rgba(232, 193, 90, 0.24), transparent);
+  transform: rotateX(64deg);
+}
+.hunt-target {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: radial-gradient(
+    circle,
+    #fff3c4 0 18%,
+    #b42318 19% 38%,
+    #fff8e2 39% 58%,
+    #171204 59% 100%
+  );
+  font-size: 1.7rem;
+  cursor: pointer;
+  box-shadow:
+    0 16px 28px rgba(0, 0, 0, 0.58),
+    0 0 24px rgba(232, 193, 90, 0.4);
+  animation: target-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
+  touch-action: manipulation;
+}
+@keyframes target-pop {
+  from {
+    transform: translate(-50%, -50%) scale(0.25) rotateY(90deg);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1) rotateY(0);
+    opacity: 1;
+  }
+}
+.arena-idle {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  font-size: 4.5rem;
+  opacity: 0.5;
+  filter: drop-shadow(0 18px 20px rgba(0, 0, 0, 0.6));
+}
+
+/* Memory cards */
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(58px, 92px));
+  gap: 0.65rem;
+  perspective: 900px;
+}
+.memory-card {
+  aspect-ratio: 3 / 4;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  perspective: 700px;
+  padding: 0;
+}
+.memory-card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.48s cubic-bezier(0.3, 0.8, 0.3, 1.15);
+}
+.memory-card.face-up .memory-card-inner {
+  transform: rotateY(180deg);
+}
+.memory-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  backface-visibility: hidden;
+  font-size: clamp(1.7rem, 7vw, 2.6rem);
+  box-shadow:
+    0 16px 28px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(232, 193, 90, 0.45);
+}
+.memory-back {
+  background:
+    repeating-linear-gradient(45deg, rgba(232, 193, 90, 0.3) 0 6px, transparent 6px 12px),
+    linear-gradient(155deg, #2a2108, #0d0b05);
+  color: var(--gold);
+}
+.memory-front {
+  transform: rotateY(180deg);
+  background: linear-gradient(155deg, #fffdf4, #e9d9ac);
+}
+.memory-card.matched .memory-front {
+  background: radial-gradient(circle at 35% 25%, #fff3c4, var(--gold));
+  box-shadow:
+    0 0 26px rgba(232, 193, 90, 0.75),
+    0 16px 28px rgba(0, 0, 0, 0.5);
+}
+
+/* Reaction pad */
+.reaction-pad {
+  width: min(560px, 94vw);
+  min-height: 300px;
+  border-radius: 22px;
+  border: 2px solid var(--border);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.6rem;
+  padding: 1.5rem;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 50% 20%, rgba(232, 193, 90, 0.16), transparent 55%), #100d06;
+  box-shadow:
+    inset 0 0 44px rgba(0, 0, 0, 0.65),
+    0 24px 42px rgba(0, 0, 0, 0.5);
+  transform: rotateX(5deg);
+  touch-action: manipulation;
+}
+.reaction-pad span {
+  font-size: 4.5rem;
+  filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.6));
+}
+.reaction-pad strong {
+  font-size: 1.45rem;
+}
+.reaction-pad.waiting {
+  border-color: #b42318;
+  background: radial-gradient(circle at 50% 20%, rgba(180, 35, 24, 0.35), transparent 60%), #160806;
+}
+.reaction-pad.ready {
+  border-color: #8fe3a8;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(143, 227, 168, 0.5), transparent 62%), #07160b;
+  animation: reaction-flash 0.28s ease both;
+}
+@keyframes reaction-flash {
+  from {
+    transform: rotateX(5deg) scale(0.97);
+  }
+  to {
+    transform: rotateX(5deg) scale(1.015);
+  }
+}
+
+/* Dodge runner */
+.dodge-track {
+  position: relative;
+  width: min(520px, 94vw);
+  height: 360px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-radius: 18px;
+  border: 1px solid var(--gold);
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(232, 193, 90, 0.12), transparent 42%),
+    repeating-linear-gradient(0deg, transparent 0 42px, rgba(232, 193, 90, 0.16) 42px 45px),
+    linear-gradient(90deg, #0d0b05, #1d180b 50%, #0d0b05);
+  box-shadow:
+    inset 0 0 48px rgba(0, 0, 0, 0.72),
+    0 24px 42px rgba(0, 0, 0, 0.5);
+  transform: rotateX(7deg);
+  transform-style: preserve-3d;
+  touch-action: manipulation;
+}
+.dodge-lane {
+  border: 0;
+  border-right: 1px dashed rgba(232, 193, 90, 0.35);
+  background: transparent;
+  cursor: pointer;
+}
+.dodge-lane:last-of-type {
+  border-right: 0;
+}
+.runner-item,
+.runner-hero {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: clamp(2rem, 9vw, 3.2rem);
+  filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.65));
+  pointer-events: none;
+  z-index: 2;
+}
+.crown-item {
+  animation: crown-bob 0.55s ease-in-out infinite alternate;
+}
+@keyframes crown-bob {
+  from {
+    transform: translate(-50%, -58%) rotate(-6deg) scale(0.95);
+  }
+  to {
+    transform: translate(-50%, -42%) rotate(6deg) scale(1.08);
+  }
+}
+.runner-hero {
+  top: 86%;
+  transition: left 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  z-index: 3;
+}
+.dodge-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal-3d,
+  .target-arena,
+  .reaction-pad,
+  .dodge-track {
+    transform: none;
+  }
+  .penalty-ball,
+  .hunt-target,
+  .crown-item,
+  .skill-result {
+    animation: none !important;
+  }
+  .memory-card-inner,
+  .runner-hero,
+  .power-fill {
+    transition: none !important;
+  }
 }

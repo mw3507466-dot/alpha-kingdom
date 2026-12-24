@@ -7,22 +7,58 @@ export function assistantAnswer(question: string, lang: string): string {
   const ar = lang === 'ar';
   const has = (...words: string[]) => words.some((w) => q.includes(w));
 
-  if (has('قسم', 'أقسام', 'اقسام', 'فروع', 'فرع', 'branch', 'guild', 'zero', 'king', 'fire', 'eclipse', 'stellar', 'nova')) {
-    const names = OFFICIAL_GUILDS.map((g) => `${GUILD_FLAGS} ${guildDisplayName(g.name)}`).join('\n');
+  if (
+    has(
+      'قسم',
+      'أقسام',
+      'اقسام',
+      'فروع',
+      'فرع',
+      'branch',
+      'guild',
+      'zero',
+      'king',
+      'fire',
+      'eclipse',
+      'stellar',
+      'nova',
+    )
+  ) {
+    const names = OFFICIAL_GUILDS.map((g) => `${GUILD_FLAGS} ${guildDisplayName(g.name)}`).join(
+      '\n',
+    );
     return ar
       ? `أقسام المملكة الستة:\n${names}\nادخل أي قسم من صفحة الأقسام عشان تشوف أعضاءه وأدمنه وأرقامه.`
       : `The six kingdom branches:\n${names}\nOpen any branch from the Guilds page to see its members, admins and numbers.`;
   }
-  if (has('رتب', 'مؤسس', 'إمبراطور', 'امبراطور', 'رئيس', 'أدمن', 'ادمن', 'rank', 'founder', 'emperor', 'admin')) {
-    const seats = HIERARCHY.map((h, i) => `${i + 1}. ${h.icon} ${ar ? h.name_ar : h.name_en}`).join('\n');
+  if (
+    has(
+      'رتب',
+      'مؤسس',
+      'إمبراطور',
+      'امبراطور',
+      'رئيس',
+      'أدمن',
+      'ادمن',
+      'rank',
+      'founder',
+      'emperor',
+      'admin',
+    )
+  ) {
+    const seats = HIERARCHY.map((h, i) => `${i + 1}. ${h.icon} ${ar ? h.name_ar : h.name_en}`).join(
+      '\n',
+    );
     return ar
       ? `الهيكل الإداري:\n${seats}\nوكل فرع فيه أكتر من أدمن. الرتب العليا ليها تاج خاص وراتب مضاعف، وتفاصيلها في صفحة الرتب.`
       : `The hierarchy:\n${seats}\nEvery branch has several admins. Top seats get a special crown and multiplied salary; see the Ranks page.`;
   }
-  if (has('ألعاب', 'العاب', 'لعبة', 'كازينو', 'نقاط', 'فلوس', 'game', 'casino', 'points', 'money')) {
+  if (
+    has('ألعاب', 'العاب', 'لعبة', 'كازينو', 'نقاط', 'فلوس', 'game', 'casino', 'points', 'money')
+  ) {
     return ar
       ? 'الكازينو في صفحة الألعاب 🎰: بلاك جاك ونرد وتخمين وسلوت وعجلة حظ، برهان نقاط افتراضية بس. وكمان فيه مهام وإنجازات ومتجر ألقاب بالنقاط.'
-      : 'The casino is on the Games page 🎰: blackjack, dice, guess, slots and wheel, virtual points only. There are also tasks, achievements and a titles shop.';
+      : 'The Games page has a casino 🎰 (blackjack, dice, guess, slots and wheel) plus skill games: penalty kicks, target hunt, memory cards, reaction and dodge. Virtual points only, and skill rewards follow your performance with a daily cap.';
   }
   if (has('راتب', 'لقب', 'salary', 'title')) {
     return ar

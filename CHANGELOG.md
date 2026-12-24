@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- Skill games next to the casino: penalty kicks, target hunt, memory cards, reaction and dodge the rocks, all animated in black and gold.
+- Skill rewards follow performance, with five rewarded tries per game a day and a 300 point daily cap, best scores, local leaderboard and result history.
+- Migration `20260101000015_skill_games.sql` settles skill rewards into the wallet with the same daily limits.
+
 ## 0.6.1
 
 - Casino games in animated 3D: flipping cards, rolling dice, spinning wheel and slots.
