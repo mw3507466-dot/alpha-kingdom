@@ -8,7 +8,7 @@ import type { Guild } from '../types/models';
 import { Crown } from 'lucide-react';
 import { isPresidentPassword, rememberPresident } from '../lib/president';
 import AuthBackdrop from '../features/auth/AuthBackdrop';
-import { guildDisplayName, sortGuilds } from '../lib/guilds';
+import { guildDisplayName, guildOptions } from '../lib/guilds';
 
 export default function Register() {
   const { t, i18n } = useTranslation();
@@ -38,10 +38,12 @@ export default function Register() {
     if (!f.terms) return setErr(t('auth.termsRequired'));
     setBusy(true);
     try {
+      // If the availability check itself is unavailable, don't block signup on it.
       const free = await unwrap<boolean>(
         supabase.rpc('is_username_available', { p_username: f.username }),
-      );
+      ).catch(() => true);
       if (!free) return setErr(t('auth.usernameTaken'));
+      const chosen = guildOptions(guilds.data).find((g) => g.id === f.guild);
       const { data, error } = await supabase.auth.signUp({
         email: f.email.trim(),
         password: f.password,
@@ -50,7 +52,11 @@ export default function Register() {
           data: {
             username: f.username,
             anime_nickname: f.nickname.trim(),
-            guild_id: f.guild,
+            // Real id when the branch exists in the database; the slug is always
+            // saved too, so the choice is kept (and linked later) either way.
+            guild_id: chosen && !chosen.id.startsWith('official-') ? chosen.id : '',
+            guild_slug: chosen?.slug ?? '',
+            guild_name: chosen?.name ?? '',
             language: i18n.language,
           },
         },
@@ -147,14 +153,12 @@ export default function Register() {
               onChange={(e) => set('guild', e.target.value)}
             >
               <option value="">{t('auth.chooseGuild')}</option>
-              {guilds.data &&
-                sortGuilds(guilds.data).map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {guildDisplayName(g.name)}
-                  </option>
-                ))}
+              {guildOptions(guilds.data).map((g) => (
+                <option key={g.id} value={g.id}>
+                  {guildDisplayName(g.name)}
+                </option>
+              ))}
             </select>
-            {guilds.error && <p className="error text-sm">{t('errors.generic')}</p>}
           </div>
           <div>
             <label className="label" htmlFor="p">

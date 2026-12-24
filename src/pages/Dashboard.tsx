@@ -5,7 +5,7 @@ import { supabase, unwrap } from '../lib/supabase';
 import { useQuery } from '../hooks/useQuery';
 import { fmtDay, fmtNumber, pickName } from '../lib/format';
 import type { Announcement, Rank } from '../types/models';
-import { GUILD_FLAGS, guildDisplayName } from '../lib/guilds';
+import { GUILD_FLAGS, guildDisplayName, officialGuildName } from '../lib/guilds';
 
 export default function Dashboard() {
   const { t, i18n } = useTranslation();
@@ -55,7 +55,8 @@ export default function Dashboard() {
             <div className="card">
               <p className="muted text-sm">{t('dashboard.guild')}</p>
               <p className="brand text-xl" dir="ltr">
-                {GUILD_FLAGS} {guildDisplayName(d.guild?.name)}
+                {GUILD_FLAGS}{' '}
+                {guildDisplayName(d.guild?.name ?? officialGuildName(profile?.pending_guild_slug))}
               </p>
             </div>
             <div className="card">

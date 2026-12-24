@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- Register: the branch list always shows the six official branches, even when the guilds table is empty or the query fails, and signup no longer stops on a missing branch or an unavailable username check. The chosen branch slug is saved with the account and shown on the dashboard/profile.
+- New migration `20260101000008_register_guild_choice.sql`: keeps the chosen branch on the profile (`pending_guild_slug`) when it does not exist yet, links members automatically when the branch is created, and seeds the six official branches.
+
 ## 0.3.1
 
 - Official branches ZERO, KING, FIRE, ECLIPSE, STELLAR and NOVA are shown everywhere as 『 A.L.F. ♛ ZERO 』 with the Egypt and Morocco flags and the «مملكة العظمة» description (home, branch directory and page, register, members, profile, dashboard, admin).

@@ -29,6 +29,22 @@ export const sortGuilds = <T extends { slug: string; name: string }>(list: T[]):
     return a.name.localeCompare(b.name);
   });
 
+export const officialGuildName = (slug: string | null | undefined) =>
+  OFFICIAL_GUILDS.find((g) => g.slug === slug)?.name ?? '';
+
+// Options for the register form: the six official branches are always there, even
+// when the guilds table is empty or the query fails. A branch that already exists
+// in the database keeps its real id; the rest carry an "official-<slug>" id and
+// the choice is saved in the account metadata until the branch is created.
+export const guildOptions = (fromDb: Guild[] | null | undefined): Guild[] => {
+  const db = fromDb ?? [];
+  const official = OFFICIAL_GUILDS.map(
+    (g) => db.find((d) => d.slug === g.slug) ?? officialGuildCards().find((c) => c.slug === g.slug)!,
+  );
+  const extra = db.filter((d) => !OFFICIAL_GUILDS.some((g) => g.slug === d.slug));
+  return [...official, ...sortGuilds(extra)];
+};
+
 // Shown until the database seed runs, so the branches are never missing from the site.
 export const officialGuildCards = (): Guild[] =>
   OFFICIAL_GUILDS.map((g) => ({

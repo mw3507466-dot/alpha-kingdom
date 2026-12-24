@@ -5,7 +5,7 @@ import { useQuery } from '../hooks/useQuery';
 import { fmtDay, fmtNumber, pickName } from '../lib/format';
 import { useAuth } from '../features/auth/AuthContext';
 import type { Rank } from '../types/models';
-import { guildDisplayName } from '../lib/guilds';
+import { guildDisplayName, officialGuildName } from '../lib/guilds';
 
 interface P {
   id: string;
@@ -16,6 +16,7 @@ interface P {
   bio: string;
   avatar_url: string | null;
   joined_at: string;
+  pending_guild_slug?: string | null;
   guilds: { name: string } | null;
   rank_definitions: Rank | null;
 }
@@ -37,7 +38,7 @@ export default function ProfilePage() {
       supabase
         .from('profiles')
         .select(
-          'id, username, anime_nickname, title, salary, bio, avatar_url, joined_at, guilds(name), rank_definitions(*)',
+          'id, username, anime_nickname, title, salary, bio, avatar_url, joined_at, pending_guild_slug, guilds(name), rank_definitions(*)',
         )
         .ilike('username', like)
         .single(),
@@ -84,7 +85,10 @@ export default function ProfilePage() {
           <h1 className="text-2xl font-semibold">{p.anime_nickname}</h1>
           <p className="muted">@{p.username}</p>
           <p>
-            <span className="brand">{guildDisplayName(p.guilds?.name)}</span> ·{' '}
+            <span className="brand">
+              {guildDisplayName(p.guilds?.name ?? officialGuildName(p.pending_guild_slug))}
+            </span>{' '}
+            ·{' '}
             {pickName(p.rank_definitions, lang)}
           </p>
           {p.title && (

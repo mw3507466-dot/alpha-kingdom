@@ -19,6 +19,7 @@ export interface Profile {
   bio: string;
   avatar_url: string | null;
   guild_id: string | null;
+  pending_guild_slug?: string | null;
   rank_id: string | null;
   title?: string;
   salary?: number;
@@ -99,7 +100,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!isConfigured) return;
     if (uid) {
       setLoading(true);
-      load(uid).catch(() => setProfile(null)); // guard shows an error state instead of a blank page
+      load(uid).catch(() => {
+        // No profile row yet (database not set up): fall back to the signup
+        // metadata so the member still sees their name and chosen branch.
+        const m = session?.user.user_metadata ?? {};
+        if (typeof m.username === 'string' && m.username) {
+          setProfile({
+            id: uid,
+            username: m.username,
+            anime_nickname: typeof m.anime_nickname === 'string' ? m.anime_nickname : m.username,
+            bio: '',
+            avatar_url: null,
+            guild_id: null,
+            pending_guild_slug: typeof m.guild_slug === 'string' ? m.guild_slug : null,
+            rank_id: null,
+            language: m.language === 'en' ? 'en' : 'ar',
+            theme: 'dark',
+            status: 'active',
+            joined_at: session?.user.created_at ?? new Date().toISOString(),
+          });
+        } else setProfile(null);
+      });
     } else {
       setProfile(null);
       setPermissions([]);
@@ -107,6 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAdmiral(false);
       setLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uid, load]);
 
   const isPresident =
