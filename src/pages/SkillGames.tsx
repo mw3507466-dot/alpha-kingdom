@@ -689,7 +689,7 @@ export default function SkillGames({ stats, onFinish }: { stats: SkillStats; onF
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 mt-4">
+      <div className="game-tabs mt-4">
         {SKILL_GAMES.map((key) => (
           <button
             key={key}

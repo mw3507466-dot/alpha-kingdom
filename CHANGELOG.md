@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+
+- Games page fits phone screens: no clipped text, badges or stages on small widths.
+
 ## 0.7.0
 
 - Skill games next to the casino: penalty kicks, target hunt, memory cards, reaction and dodge the rocks, all animated in black and gold.

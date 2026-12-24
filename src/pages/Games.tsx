@@ -385,7 +385,7 @@ export default function Games() {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="game-tabs">
         {GAMES.map((g) => (
           <button
             key={g}

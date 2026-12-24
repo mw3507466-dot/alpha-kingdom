@@ -501,7 +501,7 @@ a.card:hover,
 /* Lucky wheel */
 .wheel-wrap {
   position: relative;
-  width: min(280px, 78vw);
+  width: min(280px, 100%);
   margin: 0 auto;
   transform: rotateX(12deg);
   transform-style: preserve-3d;
@@ -806,7 +806,7 @@ a.card:hover,
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  width: min(560px, 94vw);
+  width: min(560px, 100%);
   aspect-ratio: 16 / 10;
   border: 5px solid #f7e7bd;
   border-bottom-width: 2px;
@@ -878,7 +878,8 @@ a.card:hover,
 }
 .power-wrap {
   display: grid;
-  grid-template-columns: auto minmax(150px, 340px) 52px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  width: min(560px, 100%);
   align-items: center;
   gap: 0.7rem;
   font-weight: 700;
@@ -901,7 +902,7 @@ a.card:hover,
 /* Target hunt */
 .target-arena {
   position: relative;
-  width: min(640px, 94vw);
+  width: min(640px, 100%);
   height: 340px;
   border-radius: 18px;
   border: 1px solid var(--gold);
@@ -967,7 +968,8 @@ a.card:hover,
 /* Memory cards */
 .memory-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(58px, 92px));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(420px, 100%);
   gap: 0.65rem;
   perspective: 900px;
 }
@@ -1021,7 +1023,7 @@ a.card:hover,
 
 /* Reaction pad */
 .reaction-pad {
-  width: min(560px, 94vw);
+  width: min(560px, 100%);
   min-height: 300px;
   border-radius: 22px;
   border: 2px solid var(--border);
@@ -1068,7 +1070,7 @@ a.card:hover,
 /* Dodge runner */
 .dodge-track {
   position: relative;
-  width: min(520px, 94vw);
+  width: min(520px, 100%);
   height: 360px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1144,5 +1146,176 @@ a.card:hover,
   .runner-hero,
   .power-fill {
     transition: none !important;
+  }
+}
+
+/* Phone layout: keep every game inside the screen, no sideways clipping. */
+html,
+body {
+  overflow-x: clip;
+}
+main,
+.card,
+.casino-stage,
+.skill-section {
+  min-width: 0;
+  max-width: 100%;
+}
+.game-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.skill-game {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.skill-game > * {
+  max-width: 100%;
+  min-width: 0;
+}
+.skill-game > .muted,
+.skill-result {
+  width: 100%;
+  overflow-wrap: break-word;
+}
+.skill-scorebar {
+  width: 100%;
+}
+.skill-board-row > span {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.skill-board-row > strong {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 0.9rem;
+  }
+  .casino-stage {
+    padding: 0.9rem 0.6rem;
+  }
+  .skill-stage {
+    min-height: 0;
+  }
+  .game-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .game-tabs .btn {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.5rem 0.35rem;
+    font-size: 0.95rem;
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  .skill-wallet {
+    width: 100%;
+    justify-content: space-between;
+    font-size: 0.92rem;
+  }
+  .skill-game {
+    gap: 0.8rem;
+  }
+  .skill-scorebar {
+    gap: 0.4rem;
+    font-size: 0.9rem;
+  }
+  .skill-scorebar span {
+    padding: 0.1rem 0.55rem;
+    overflow-wrap: break-word;
+  }
+  .skill-main-btn {
+    min-width: min(150px, 100%);
+  }
+  .goal-3d {
+    border-width: 4px;
+    border-bottom-width: 2px;
+  }
+  .goal-zone {
+    min-height: 52px;
+    min-width: 0;
+  }
+  .keeper {
+    font-size: clamp(1.7rem, 9vw, 2.6rem);
+  }
+  .penalty-ball {
+    font-size: clamp(1.5rem, 8vw, 2.4rem);
+  }
+  .power-wrap {
+    gap: 0.45rem;
+    font-size: 0.9rem;
+  }
+  .target-arena {
+    height: min(320px, 88vw);
+  }
+  .memory-grid {
+    gap: 0.45rem;
+  }
+  .reaction-pad {
+    min-height: 250px;
+    padding: 1rem;
+  }
+  .reaction-pad span {
+    font-size: 3.4rem;
+  }
+  .reaction-pad strong {
+    font-size: 1.2rem;
+    overflow-wrap: break-word;
+  }
+  .dodge-track {
+    height: min(350px, 96vw);
+  }
+  .dodge-controls .btn {
+    min-height: 44px;
+  }
+  .hand-3d {
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    min-height: 0;
+  }
+  .playing-card {
+    width: min(72px, 19vw);
+    height: auto;
+    aspect-ratio: 76 / 108;
+  }
+  .dice-row {
+    gap: 1rem;
+    min-height: 0;
+  }
+  .die-scene {
+    width: 76px;
+    height: 76px;
+  }
+  .die-shadow {
+    width: 90%;
+  }
+  .slot-machine {
+    gap: 0.45rem;
+  }
+  .slot-reel {
+    width: min(84px, 25vw);
+  }
+  .chip-btn {
+    width: 48px;
+    height: 48px;
+  }
+  .pick-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.45rem 0.6rem;
+  }
+  .guess-orb {
+    width: min(128px, 38vw);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .skill-board-row {
+    gap: 0.6rem;
   }
 }
