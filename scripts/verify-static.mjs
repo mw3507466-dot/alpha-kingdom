@@ -45,7 +45,10 @@ const tables = new Map();
 for (const m of allSql.matchAll(/create table public\.(\w+)\s*\(([\s\S]*?)\n\);/g)) tables.set(m[1], m[2]);
 const views = new Set([...allSql.matchAll(/create view public\.(\w+)/g)].map((m) => m[1]));
 for (const [f, s] of src) {
-  for (const m of s.matchAll(/(?<!storage)\.from\('(\w+)'\)/g)) if (!tables.has(m[1]) && !views.has(m[1])) fail(`${f}: unknown table ${m[1]}`);
+  for (const m of s.matchAll(/\.from\('(\w+)'\)/g)) {
+    if (/storage\s*$/.test(s.slice(0, m.index))) continue; // storage bucket, not a table
+    if (!tables.has(m[1]) && !views.has(m[1])) fail(`${f}: unknown table ${m[1]}`);
+  }
   for (const m of s.matchAll(/!(\w+)_fkey/g)) {
     const ok = [...tables].some(([t, body]) => m[1].startsWith(t + '_') && new RegExp(`\\b${m[1].slice(t.length + 1)}\\s+\\w+[^,\\n]*references`).test(body));
     if (!ok) fail(`${f}: FK hint ${m[0]} does not match schema`);
