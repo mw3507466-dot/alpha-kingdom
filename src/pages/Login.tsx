@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
@@ -7,11 +7,19 @@ import { Crown } from 'lucide-react';
 import { isPresidentPassword, rememberPresident } from '../lib/president';
 import AuthBackdrop from '../features/auth/AuthBackdrop';
 import { loginEmail } from '../lib/account';
+import { useAuth } from '../features/auth/AuthContext';
 
 export default function Login() {
   const { t } = useTranslation();
   const nav = useNavigate();
   const loc = useLocation();
+  const { session, loading } = useAuth();
+  const from = (loc.state as { from?: string } | null)?.from;
+  const forGuilds = from?.startsWith('/guilds');
+  // Already logged in: no login form, go where they were headed.
+  useEffect(() => {
+    if (!loading && session) nav(from ?? '/dashboard', { replace: true });
+  }, [loading, session, from, nav]);
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [err, setErr] = useState('');
@@ -35,7 +43,7 @@ export default function Login() {
           () => undefined,
         );
       }
-      nav((loc.state as { from?: string } | null)?.from ?? '/dashboard');
+      nav(from ?? '/dashboard');
     } catch (x) {
       setErr(errorText(x, t));
     } finally {
@@ -63,6 +71,11 @@ export default function Login() {
         </div>
         <form onSubmit={submit} className="auth-card space-y-4">
           <h2 className="text-2xl font-semibold">{t('auth.loginTitle')}</h2>
+          {forGuilds && (
+            <p className="ok" role="status">
+              {t('auth.loginForGuilds')}
+            </p>
+          )}
           <div>
             <label className="label" htmlFor="email">
               {t('auth.identifier')}
@@ -105,7 +118,7 @@ export default function Login() {
           </p>
           <p className="text-sm muted">
             {t('auth.noAccount')}{' '}
-            <Link to="/register" className="underline">
+            <Link to="/register" state={loc.state} className="underline">
               {t('nav.register')}
             </Link>
           </p>

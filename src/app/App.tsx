@@ -2,7 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AuthProvider } from '../features/auth/AuthContext';
 import AppLayout from '../layouts/AppLayout';
-import { RequireAdminArea, RequireAuth } from './guards';
+import { RequireAdminArea, RequireAuth, RequireLogin } from './guards';
 import Home from '../pages/Home';
 import Login from '../pages/Login';
 import Register from '../pages/Register';
@@ -43,7 +43,14 @@ export default function App() {
             <Route path="register" element={<Register />} />
             <Route path="forgot-password" element={<ForgotPassword />} />
             <Route path="reset-password" element={<ResetPassword />} />
-            <Route path="guilds" element={<GuildDirectory />} />
+            <Route
+              path="guilds"
+              element={
+                <RequireLogin>
+                  <GuildDirectory />
+                </RequireLogin>
+              }
+            />
             <Route path="ranks" element={<Ranks />} />
             <Route path="games" element={<Games />} />
             <Route path="rewards" element={<Rewards />} />
@@ -51,18 +58,76 @@ export default function App() {
             <Route path="assistant" element={<Assistant />} />
             <Route path="help" element={<HelpCenter />} />
             <Route path="support" element={<Support />} />
-            <Route path="dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
-            <Route path="guilds/:slug" element={<GuildPage />} />
+            <Route
+              path="dashboard"
+              element={
+                <RequireAuth>
+                  <Dashboard />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="guilds/:slug"
+              element={
+                <RequireLogin>
+                  <GuildPage />
+                </RequireLogin>
+              }
+            />
             <Route path="members" element={<Members />} />
-            <Route path="members/:username" element={<RequireAuth><ProfilePage /></RequireAuth>} />
+            <Route
+              path="members/:username"
+              element={
+                <RequireAuth>
+                  <ProfilePage />
+                </RequireAuth>
+              }
+            />
             <Route path="news" element={<News />} />
-            <Route path="wallet" element={<RequireAuth><Wallet /></RequireAuth>} />
-            <Route path="notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
-            <Route path="settings" element={<RequireAuth><Settings /></RequireAuth>} />
-            <Route path="reports" element={<RequireAuth><Reports /></RequireAuth>} />
+            <Route
+              path="wallet"
+              element={
+                <RequireAuth>
+                  <Wallet />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="notifications"
+              element={
+                <RequireAuth>
+                  <Notifications />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="settings"
+              element={
+                <RequireAuth>
+                  <Settings />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="reports"
+              element={
+                <RequireAuth>
+                  <Reports />
+                </RequireAuth>
+              }
+            />
             <Route path="leadership" element={<Leadership />} />
             <Route path="rules" element={<Rules />} />
-            <Route path="admin" element={<RequireAuth><RequireAdminArea><Admin /></RequireAdminArea></RequireAuth>} />
+            <Route
+              path="admin"
+              element={
+                <RequireAuth>
+                  <RequireAdminArea>
+                    <Admin />
+                  </RequireAdminArea>
+                </RequireAuth>
+              }
+            />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

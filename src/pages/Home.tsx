@@ -6,14 +6,19 @@ import { GUILD_FLAGS, guildDisplayName } from '../lib/guilds';
 import { emptyStats, fetchKingdom } from '../lib/guildData';
 import { fmtNumber } from '../lib/format';
 import { Tilt } from './Hierarchy';
+import { useAuth } from '../features/auth/AuthContext';
 
 function groupLinks(): Record<string, string> {
-  try { return JSON.parse(localStorage.getItem('ak-group-links') ?? '{}') as Record<string, string>; }
-  catch { return {}; }
+  try {
+    return JSON.parse(localStorage.getItem('ak-group-links') ?? '{}') as Record<string, string>;
+  } catch {
+    return {};
+  }
 }
 
 export default function Home() {
   const { t, i18n } = useTranslation();
+  const { session, loading } = useAuth();
   const kingdom = useQuery('home-kingdom', fetchKingdom);
   const guilds = kingdom.data?.guilds ?? [];
   return (
@@ -28,12 +33,21 @@ export default function Home() {
           <p className="text-xl mt-4">{t('home.title')}</p>
           <p className="muted max-w-xl mx-auto mt-2">{t('home.subtitle')}</p>
           <div className="mt-6 flex gap-3 justify-center flex-wrap">
-            <Link to="/register" className="btn btn-gold">
-              {t('nav.register')}
-            </Link>
-            <Link to="/login" className="btn btn-ghost">
-              {t('nav.login')}
-            </Link>
+            {!loading && !session && (
+              <>
+                <Link to="/register" className="btn btn-gold">
+                  {t('nav.register')}
+                </Link>
+                <Link to="/login" className="btn btn-ghost">
+                  {t('nav.login')}
+                </Link>
+              </>
+            )}
+            {session && (
+              <Link to="/guilds" className="btn btn-gold">
+                👑 {t('nav.guilds')}
+              </Link>
+            )}
             <Link to="/games" className="btn btn-ghost">
               🎰 {t('nav.games')}
             </Link>
@@ -55,21 +69,25 @@ export default function Home() {
           {guilds.map((g) => {
             const stats = kingdom.data?.statsBySlug.get(g.slug) ?? emptyStats();
             return (
-              <Tilt key={g.slug}><Link to={`/guilds/${g.slug}`} className="card card-link card-3d h-full">
-                <h3 className="brand text-lg" dir="ltr">
-                  {GUILD_FLAGS} {guildDisplayName(g.name)}
-                </h3>
-                <p className="muted text-sm">
-                  {i18n.language === 'ar' ? g.description_ar : g.description_en}
-                </p>
-                <p className="mt-2 text-sm">
-                  {t('guilds.membersCount')}: {fmtNumber(stats.members, i18n.language)} ·{' '}
-                  {t('guilds.activeCount')}: {fmtNumber(stats.active, i18n.language)} ·{' '}
-                  {t('guilds.adminsCount')}: {fmtNumber(stats.admins, i18n.language)} ·{' '}
-                  {t('guilds.pointsCount')}: {fmtNumber(stats.points, i18n.language)}
-                </p>
-                <p className="mt-2 font-semibold">{t('guilds.enter')}</p>
-              </Link></Tilt>
+              <Tilt key={g.slug}>
+                <Link to={`/guilds/${g.slug}`} className="card card-link card-3d h-full">
+                  <h3 className="brand text-lg" dir="ltr">
+                    {GUILD_FLAGS} {guildDisplayName(g.name)}
+                  </h3>
+                  <p className="muted text-sm">
+                    {i18n.language === 'ar' ? g.description_ar : g.description_en}
+                  </p>
+                  <p className="mt-2 text-sm">
+                    {t('guilds.membersCount')}: {fmtNumber(stats.members, i18n.language)} ·{' '}
+                    {t('guilds.activeCount')}: {fmtNumber(stats.active, i18n.language)} ·{' '}
+                    {t('guilds.adminsCount')}: {fmtNumber(stats.admins, i18n.language)} ·{' '}
+                    {t('guilds.pointsCount')}: {fmtNumber(stats.points, i18n.language)}
+                  </p>
+                  <p className="mt-2 font-semibold">
+                    {session ? t('guilds.enter') : `🔒 ${t('guilds.loginToSee')}`}
+                  </p>
+                </Link>
+              </Tilt>
             );
           })}
         </div>
@@ -86,7 +104,13 @@ export default function Home() {
             <h2 className="brand text-xl mb-3">🍀 {t('guilds.groupLinks')}</h2>
             <div className="flex gap-2 flex-wrap">
               {rows.map(([label, url]) => (
-                <a key={label} className="btn btn-gold" href={url} target="_blank" rel="noopener noreferrer">
+                <a
+                  key={label}
+                  className="btn btn-gold"
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {label}
                 </a>
               ))}

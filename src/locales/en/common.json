@@ -96,7 +96,8 @@
     "emailInvalid": "That email does not look right, or leave it empty.",
     "createdLogin": "Account created 👑 Log in with your name and password.",
     "slowDown": "Wait a bit and try again.",
-    "usernameFree": "Name is available ✅"
+    "usernameFree": "Name is available ✅",
+    "loginForGuilds": "Branches are for members only. Log in first and you will go straight back to the branch."
   },
   "home": {
     "title": "A single home for every guild.",

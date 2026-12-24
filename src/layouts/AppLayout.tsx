@@ -9,7 +9,7 @@ import { useQuery } from '../hooks/useQuery';
 
 export default function AppLayout() {
   const { t, i18n } = useTranslation();
-  const { profile, session, can, isAdmiral, isAdmin, isPresident, signOut } = useAuth();
+  const { profile, session, loading, can, isAdmiral, isAdmin, isPresident, signOut } = useAuth();
   const { pathname } = useLocation();
   const nav = useNavigate();
   const lang = i18n.language as Lang;
@@ -65,7 +65,7 @@ export default function AppLayout() {
             >
               {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
             </button>
-            {session ? (
+            {loading ? null : session ? (
               <>
                 <Link
                   to="/notifications"

@@ -3,6 +3,17 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../features/auth/AuthContext';
 
+// Branches are for members only: a plain login is enough, even while the
+// profile row is still being set up.
+export function RequireLogin({ children }: { children: ReactNode }) {
+  const { session, loading } = useAuth();
+  const { t } = useTranslation();
+  const loc = useLocation();
+  if (loading) return <p className="muted">{t('common.loading')}</p>;
+  if (!session) return <Navigate to="/login" state={{ from: loc.pathname }} replace />;
+  return <>{children}</>;
+}
+
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { session, profile, loading, signOut } = useAuth();
   const { t } = useTranslation();

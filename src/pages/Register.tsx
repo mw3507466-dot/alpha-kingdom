@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase, unwrap } from '../lib/supabase';
 import { errorText } from '../lib/errors';
@@ -11,9 +11,18 @@ import AuthBackdrop from '../features/auth/AuthBackdrop';
 import { guildDisplayName, guildOptions } from '../lib/guilds';
 import { isValidUsername, normalizeUsername } from '../lib/username';
 import { internalEmail, isEmail } from '../lib/account';
+import { useAuth } from '../features/auth/AuthContext';
 
 export default function Register() {
   const { t, i18n } = useTranslation();
+  const loc = useLocation();
+  const nav = useNavigate();
+  const { session, loading } = useAuth();
+  const from = (loc.state as { from?: string } | null)?.from;
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!loading && session && !done) nav(from ?? '/dashboard', { replace: true });
+  }, [loading, session, done, from, nav]);
   const guilds = useQuery('reg-guilds', () =>
     unwrap<Guild[]>(supabase.from('guilds').select('*').eq('is_archived', false).order('name')),
   );
@@ -32,14 +41,18 @@ export default function Register() {
   // Debounced availability hint, so typing does not spam the check.
   useEffect(() => {
     const name = normalizeUsername(f.username);
-    if (!isValidUsername(name)) { setNameFree(null); return; }
+    if (!isValidUsername(name)) {
+      setNameFree(null);
+      return;
+    }
     const timer = setTimeout(() => {
-      supabase.rpc('is_username_available', { p_username: name })
-        .then(({ data, error }) => setNameFree(error ? null : Boolean(data)), () => setNameFree(null));
+      supabase.rpc('is_username_available', { p_username: name }).then(
+        ({ data, error }) => setNameFree(error ? null : Boolean(data)),
+        () => setNameFree(null),
+      );
     }, 600);
     return () => clearTimeout(timer);
   }, [f.username]);
-  const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f, v: string | boolean) => setF((s) => ({ ...s, [k]: v }));
 
@@ -57,7 +70,9 @@ export default function Register() {
       const last = Number(localStorage.getItem('ak-last-signup') ?? 0);
       if (Date.now() - last < 30_000) return setErr(t('auth.slowDown'));
       localStorage.setItem('ak-last-signup', String(Date.now()));
-    } catch { /* private mode */ }
+    } catch {
+      /* private mode */
+    }
     setBusy(true);
     try {
       // If the availability check itself is unavailable, don't block signup on it.
@@ -106,7 +121,9 @@ export default function Register() {
     return (
       <p className="card max-w-md mx-auto ok">
         {f.email.trim() ? t('auth.checkEmail') : t('auth.createdLogin')}{' '}
-        <Link to="/login" className="underline">{t('nav.login')}</Link>
+        <Link to="/login" state={loc.state} className="underline">
+          {t('nav.login')}
+        </Link>
       </p>
     );
   return (
@@ -217,8 +234,15 @@ export default function Register() {
               onChange={(e) => set('confirm', e.target.value)}
             />
           </div>
-          <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off"
-            aria-hidden="true" style={{ position: 'absolute', left: '-9999px', opacity: 0 }} />
+          <input
+            ref={honeypot}
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            style={{ position: 'absolute', left: '-9999px', opacity: 0 }}
+          />
           <label className="flex gap-2 items-start text-sm">
             <input
               type="checkbox"
@@ -237,7 +261,7 @@ export default function Register() {
           </button>
           <p className="text-sm muted">
             {t('auth.haveAccount')}{' '}
-            <Link to="/login" className="underline">
+            <Link to="/login" state={loc.state} className="underline">
               {t('nav.login')}
             </Link>
           </p>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.2
+
+- Branches open for logged-in members only; guests are sent to login and returned to the branch afterwards.
+- Login and register buttons disappear once logged in, leaving logout.
+
 ## 0.7.1
 
 - Games page fits phone screens: no clipped text, badges or stages on small widths.
