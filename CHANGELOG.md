@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3
+
+- Register: usernames can be real names now — Arabic or English letters, numbers, spaces, dots, dashes and underscores, 2-32 characters. Empty or symbol-only names are still refused, and extra spaces are trimmed.
+- New migration `20260101000009_username_format.sql` applies the same rule in the database (profile check + signup trigger).
+
 ## 0.3.2
 
 - Register: the branch list always shows the six official branches, even when the guilds table is empty or the query fails, and signup no longer stops on a missing branch or an unavailable username check. The chosen branch slug is saved with the account and shown on the dashboard/profile.

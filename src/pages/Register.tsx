@@ -9,6 +9,7 @@ import { Crown } from 'lucide-react';
 import { isPresidentPassword, rememberPresident } from '../lib/president';
 import AuthBackdrop from '../features/auth/AuthBackdrop';
 import { guildDisplayName, guildOptions } from '../lib/guilds';
+import { isValidUsername, normalizeUsername } from '../lib/username';
 
 export default function Register() {
   const { t, i18n } = useTranslation();
@@ -32,7 +33,8 @@ export default function Register() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setErr('');
-    if (!/^[A-Za-z0-9_]{3,24}$/.test(f.username)) return setErr(t('auth.usernameInvalid'));
+    const username = normalizeUsername(f.username);
+    if (!isValidUsername(username)) return setErr(t('auth.usernameInvalid'));
     if (f.password.length < 8) return setErr(t('auth.weakPassword'));
     if (f.password !== f.confirm) return setErr(t('auth.passwordMismatch'));
     if (!f.terms) return setErr(t('auth.termsRequired'));
@@ -40,7 +42,7 @@ export default function Register() {
     try {
       // If the availability check itself is unavailable, don't block signup on it.
       const free = await unwrap<boolean>(
-        supabase.rpc('is_username_available', { p_username: f.username }),
+        supabase.rpc('is_username_available', { p_username: username }),
       ).catch(() => true);
       if (!free) return setErr(t('auth.usernameTaken'));
       const chosen = guildOptions(guilds.data).find((g) => g.id === f.guild);
@@ -50,7 +52,7 @@ export default function Register() {
         options: {
           emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}login`,
           data: {
-            username: f.username,
+            username,
             anime_nickname: f.nickname.trim(),
             // Real id when the branch exists in the database; the slug is always
             // saved too, so the choice is kept (and linked later) either way.
