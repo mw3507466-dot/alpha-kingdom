@@ -5,8 +5,19 @@ export const MAX_BET = 500;
 export type Card = { rank: string; suit: string; value: number };
 
 const RANKS: [string, number][] = [
-  ['A', 11], ['2', 2], ['3', 3], ['4', 4], ['5', 5], ['6', 6], ['7', 7],
-  ['8', 8], ['9', 9], ['10', 10], ['J', 10], ['Q', 10], ['K', 10],
+  ['A', 11],
+  ['2', 2],
+  ['3', 3],
+  ['4', 4],
+  ['5', 5],
+  ['6', 6],
+  ['7', 7],
+  ['8', 8],
+  ['9', 9],
+  ['10', 10],
+  ['J', 10],
+  ['Q', 10],
+  ['K', 10],
 ];
 const SUITS = ['♠', '♥', '♦', '♣'];
 
@@ -56,8 +67,81 @@ export function slotsPayout(reels: string[], bet: number): number {
   return 0;
 }
 
-export const WHEEL = [0, 2, 0, 3, 0, 2, 5, 0, 2, 0, 3, 10];
+// Wheel of luck odds, in percent. The wheel is drawn with arcs of exactly
+// these sizes, so what members see is what they get. Average return is
+// 0.99 of the bet: the house edge is small but real.
+export const WHEEL_ODDS: { mult: number; weight: number; color: string }[] = [
+  { mult: 0, weight: 72, color: '#3d0a14' },
+  { mult: 2, weight: 14, color: '#0d5c36' },
+  { mult: 3, weight: 7, color: '#0e5a6d' },
+  { mult: 5, weight: 4, color: '#5b2a86' },
+  { mult: 10, weight: 3, color: '#b8860b' },
+];
 
-export function wheelPayout(index: number, bet: number): number {
-  return bet * WHEEL[index % WHEEL.length];
+// Where each multiplier sits on the wheel, degrees clockwise from the top.
+export function wheelArcs() {
+  let start = 0;
+  return WHEEL_ODDS.map((odd) => {
+    const sweep = (odd.weight / 100) * 360;
+    const arc = { ...odd, start, end: start + sweep, center: start + sweep / 2 };
+    start += sweep;
+    return arc;
+  });
 }
+
+export interface WheelSpin {
+  mult: number;
+  angle: number; // landing point on the wheel, degrees clockwise from top
+}
+
+export function spinWheel(rng: () => number = Math.random): WheelSpin {
+  const roll = rng() * 100;
+  let seen = 0;
+  for (const arc of wheelArcs()) {
+    seen += arc.weight;
+    if (roll < seen) {
+      // Land inside the arc, keeping a small margin from its edges.
+      const margin = (arc.end - arc.start) * 0.12;
+      return {
+        mult: arc.mult,
+        angle: arc.start + margin + rng() * (arc.end - arc.start - margin * 2),
+      };
+    }
+  }
+  const last = wheelArcs()[WHEEL_ODDS.length - 1];
+  return { mult: last.mult, angle: last.center };
+}
+
+export function wheelPayout(mult: number, bet: number): number {
+  return bet * mult;
+}
+
+// Win effects grow with the payout: a small win sparkles, a jackpot
+// shakes the stage. Losses stay muted.
+export type WinTier = 'loss' | 'small' | 'medium' | 'big' | 'jackpot';
+
+export function winTier(payout: number, bet: number): WinTier {
+  if (payout <= 0) return 'loss';
+  const ratio = bet > 0 ? payout / bet : 0;
+  if (ratio >= 10) return 'jackpot';
+  if (ratio >= 5) return 'big';
+  if (ratio >= 2) return 'medium';
+  return 'small';
+}
+
+// Skill games pay 0-60 points, so their tiers are absolute.
+export function skillWinTier(reward: number): WinTier {
+  if (reward <= 0) return 'loss';
+  if (reward >= 60) return 'jackpot';
+  if (reward >= 40) return 'big';
+  if (reward >= 20) return 'medium';
+  return 'small';
+}
+
+export const WIN_FX: Record<WinTier, { coins: number; vibrate: number[] }> = {
+  loss: { coins: 0, vibrate: [25] },
+  small: { coins: 8, vibrate: [30] },
+  medium: { coins: 20, vibrate: [60, 40, 60] },
+  big: { coins: 40, vibrate: [90, 50, 90, 50, 140] },
+  jackpot: { coins: 70, vibrate: [120, 60, 120, 60, 200, 60, 300] },
+};

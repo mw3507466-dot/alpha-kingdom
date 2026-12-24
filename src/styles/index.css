@@ -1319,3 +1319,225 @@ main,
     gap: 0.6rem;
   }
 }
+
+/* Casino floor: dim room, warm light over the tables, neon only as an
+   accent. Flashing is saved for wins, never for idle pages. */
+:root,
+[data-theme='dark'] {
+  --bg: #050d09;
+  --surface: #101a13;
+  --surface-2: #241016;
+  --felt: #0b3d26;
+  --burgundy: #4a0e1c;
+  --neon-pink: #ff4d8d;
+  --neon-cyan: #2ee6d6;
+  --neon-purple: #b06bff;
+  --amber: #ffb84d;
+}
+[data-theme='light'] {
+  --felt: #14532d;
+  --burgundy: #6d1226;
+  --neon-pink: #c2185b;
+  --neon-cyan: #0e7c86;
+  --neon-purple: #6a3ec9;
+  --amber: #b45309;
+}
+body {
+  background:
+    radial-gradient(1000px 520px at 50% -12%, rgba(255, 184, 77, 0.2), transparent 62%),
+    radial-gradient(760px 480px at 92% 18%, rgba(74, 14, 28, 0.55), transparent 60%),
+    radial-gradient(760px 520px at 4% 30%, rgba(11, 61, 38, 0.6), transparent 62%),
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(180deg, #07130d, var(--bg) 380px);
+  background-attachment: fixed;
+}
+[data-theme='light'] body {
+  background:
+    radial-gradient(1000px 520px at 50% -12%, rgba(255, 184, 77, 0.28), transparent 62%),
+    linear-gradient(180deg, #fdf3dd, var(--bg) 380px);
+  background-attachment: fixed;
+}
+.card {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--surface) 88%, var(--burgundy)), var(--surface) 58%);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 184, 77, 0.22);
+}
+.brand {
+  text-shadow:
+    0 0 16px rgba(232, 193, 90, 0.45),
+    0 0 34px rgba(255, 77, 141, 0.22);
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 14px rgba(46, 230, 214, 0.28);
+}
+.btn-gold {
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.4),
+    0 0 16px rgba(255, 184, 77, 0.3);
+}
+.auth-shell {
+  background:
+    radial-gradient(720px 360px at 50% -6%, rgba(255, 184, 77, 0.26), transparent 65%),
+    linear-gradient(180deg, #2a0d16, #050d09);
+}
+.casino-stage,
+.skill-stage {
+  background:
+    radial-gradient(560px 280px at 50% -4%, rgba(255, 184, 77, 0.3), transparent 64%),
+    radial-gradient(closest-side at 50% 88%, color-mix(in srgb, var(--felt) 82%, transparent), transparent),
+    linear-gradient(180deg, color-mix(in srgb, var(--burgundy) 55%, #000), #07130d 72%);
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--burgundy));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 184, 77, 0.35),
+    inset 0 -30px 60px rgba(0, 0, 0, 0.55),
+    0 24px 48px rgba(0, 0, 0, 0.5);
+}
+.casino-felt {
+  background: radial-gradient(closest-side, rgba(20, 120, 72, 0.5), transparent);
+}
+.skill-section {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--surface) 85%, var(--felt)), var(--surface) 60%);
+}
+.game-tabs .btn-gold {
+  box-shadow:
+    0 0 18px rgba(255, 77, 141, 0.35),
+    0 6px 18px rgba(0, 0, 0, 0.4);
+}
+.wheel {
+  border-color: var(--gold);
+  box-shadow:
+    0 26px 44px rgba(0, 0, 0, 0.6),
+    inset 0 0 34px rgba(0, 0, 0, 0.55),
+    0 0 30px rgba(255, 184, 77, 0.35);
+}
+.wheel-odds {
+  overflow-wrap: break-word;
+}
+
+/* Win show, sized by the payout tier. */
+.fx-small .fx-spark { font-size: 0.9rem; }
+.fx-medium .fx-spark { font-size: 1.1rem; }
+.fx-big .fx-spark { font-size: 1.35rem; }
+.fx-jackpot .fx-spark { font-size: 1.6rem; }
+.fx-small .fx-amount { font-size: 1.4rem; }
+.fx-medium .fx-amount { font-size: 2rem; }
+.fx-big .fx-amount {
+  font-size: 2.7rem;
+  text-shadow:
+    0 0 26px rgba(255, 184, 77, 0.95),
+    0 0 52px rgba(255, 77, 141, 0.55),
+    0 3px 8px #000;
+}
+.fx-jackpot .fx-amount {
+  font-size: 3.4rem;
+  color: #ffe9a8;
+  text-shadow:
+    0 0 30px rgba(255, 215, 0, 1),
+    0 0 70px rgba(255, 77, 141, 0.8),
+    0 0 110px rgba(46, 230, 214, 0.6),
+    0 3px 8px #000;
+}
+.fx-loss .fx-amount {
+  font-size: 1.25rem;
+  color: var(--muted);
+  text-shadow: 0 2px 6px #000;
+  animation: amount-fade 1.1s ease-out both;
+}
+@keyframes amount-fade {
+  from { transform: translate(-50%, 0); opacity: 0.85; }
+  to { transform: translate(-50%, 26px); opacity: 0; }
+}
+.stage-win-medium {
+  box-shadow:
+    inset 0 0 44px rgba(255, 184, 77, 0.28),
+    0 24px 48px rgba(0, 0, 0, 0.5);
+}
+.stage-win-big {
+  animation: casino-flash 0.55s ease 2;
+}
+.stage-win-jackpot {
+  animation: casino-flash 0.45s ease 4, stage-shake 0.5s ease 2;
+}
+@keyframes casino-flash {
+  0%, 100% {
+    box-shadow:
+      inset 0 0 40px rgba(255, 184, 77, 0.35),
+      0 0 26px rgba(255, 184, 77, 0.45);
+  }
+  33% {
+    box-shadow:
+      inset 0 0 70px rgba(255, 77, 141, 0.5),
+      0 0 44px rgba(255, 77, 141, 0.65);
+  }
+  66% {
+    box-shadow:
+      inset 0 0 70px rgba(46, 230, 214, 0.45),
+      0 0 44px rgba(46, 230, 214, 0.6);
+  }
+}
+
+/* Daily streak banner and the halving countdown. */
+.daily-banner {
+  background:
+    radial-gradient(520px 220px at 85% -10%, rgba(255, 184, 77, 0.24), transparent 65%),
+    linear-gradient(160deg, color-mix(in srgb, var(--surface) 82%, var(--burgundy)), var(--surface) 62%);
+}
+.streak-track {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+}
+.streak-day {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  padding: 0.45rem 0.2rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-align: center;
+  min-width: 0;
+}
+.streak-day strong {
+  color: var(--text);
+  white-space: nowrap;
+}
+.streak-day.done {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  color: var(--gold);
+}
+.streak-day.next {
+  border-color: var(--neon-pink);
+  box-shadow: 0 0 16px rgba(255, 77, 141, 0.4);
+  color: var(--text);
+}
+.halving-line {
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+@media (max-width: 640px) {
+  .streak-track { gap: 0.3rem; }
+  .streak-day { font-size: 0.72rem; padding: 0.4rem 0.1rem; }
+  .fx-jackpot .fx-amount { font-size: 2.6rem; }
+  .fx-big .fx-amount { font-size: 2.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-win-big,
+  .stage-win-jackpot,
+  .fx-loss .fx-amount {
+    animation: none !important;
+  }
+}
+/* The win show floats over the whole screen so skill-game wins below
+   the casino stage celebrate where the player is looking. */
+.fx-layer {
+  position: fixed;
+  z-index: 60;
+}

@@ -6,16 +6,22 @@ import { fmtNumber } from '../lib/format';
 import {
   BETS,
   SLOT_SYMBOLS,
-  WHEEL,
+  WIN_FX,
   blackjackPayout,
   dicePayout,
   drawCard,
   guessPayout,
   handValue,
+  skillWinTier,
   slotsPayout,
+  spinWheel,
+  wheelArcs,
   wheelPayout,
+  winTier,
   type Card,
+  type WinTier,
 } from '../lib/games';
+import { runWeeklyHalving } from '../lib/daily';
 import SkillGames from './SkillGames';
 import {
   emptySkillStats,
@@ -105,24 +111,34 @@ function Die({ value, spins, rolling }: { value: number; spins: number; rolling:
   );
 }
 
-// Gold sparks and a flying amount when a round pays out.
-function WinFx({ amount, fxKey }: { amount: number; fxKey: number }) {
+// Coins, sparks and a flying amount when a round pays out. The bigger
+// the win, the bigger the show; a loss only fades quietly.
+const FX_ICONS: Record<WinTier, string[]> = {
+  loss: [],
+  small: ['✨', '🪙'],
+  medium: ['✨', '🪙', '⭐'],
+  big: ['🪙', '⭐', '💎', '✨'],
+  jackpot: ['👑', '💎', '🪙', '⭐', '🎰'],
+};
+
+function WinFx({ amount, tier, fxKey }: { amount: number; tier: WinTier; fxKey: number }) {
+  const coins = WIN_FX[tier].coins;
   const sparks = useMemo(
     () =>
-      Array.from({ length: 20 }, (_, i) => {
-        const angle = (i / 20) * Math.PI * 2 + ((fxKey + i * 37) % 40) / 100;
-        const dist = 90 + Math.random() * 130;
+      Array.from({ length: coins }, (_, i) => {
+        const angle = (i / Math.max(coins, 1)) * Math.PI * 2 + ((fxKey + i * 37) % 40) / 100;
+        const dist = 70 + Math.random() * (tier === 'jackpot' ? 230 : tier === 'big' ? 180 : 120);
         return {
           dx: `${Math.cos(angle) * dist}px`,
           dy: `${Math.sin(angle) * dist - 40}px`,
-          icon: ['✨', '🪙', '⭐', '👑'][i % 4],
-          delay: `${Math.random() * 160}ms`,
+          icon: FX_ICONS[tier][i % FX_ICONS[tier].length],
+          delay: `${Math.random() * (tier === 'jackpot' ? 420 : 160)}ms`,
         };
       }),
-    [fxKey],
+    [fxKey, coins, tier],
   );
   return (
-    <div className="fx-layer" key={fxKey} aria-hidden="true">
+    <div className={`fx-layer fx-${tier}`} key={fxKey} aria-hidden="true">
       {sparks.map((s, i) => (
         <span
           key={i}
@@ -132,7 +148,7 @@ function WinFx({ amount, fxKey }: { amount: number; fxKey: number }) {
           {s.icon}
         </span>
       ))}
-      <span className="fx-amount">+{amount} 🪙</span>
+      <span className="fx-amount">{amount > 0 ? `+${amount}` : amount} 🪙</span>
     </div>
   );
 }
@@ -163,10 +179,20 @@ export default function Games() {
   const [wheelRot, setWheelRot] = useState(0);
   const [guessShown, setGuessShown] = useState<number | null>(null);
   const [guessSpinning, setGuessSpinning] = useState(false);
-  const [fx, setFx] = useState<{ amount: number; key: number } | null>(null);
+  const [fx, setFx] = useState<{ amount: number; tier: WinTier; key: number } | null>(null);
   const [shake, setShake] = useState(false);
 
   useEffect(() => {
+    if (session) {
+      const run = runWeeklyHalving(session.user.id);
+      if (run.changed)
+        setMsg(
+          t('daily.halved', {
+            before: fmtNumber(run.before, i18n.language),
+            after: fmtNumber(run.after, i18n.language),
+          }),
+        );
+    }
     try {
       const saved = JSON.parse(localStorage.getItem(storeKey) ?? 'null') as {
         balance: number;
@@ -197,6 +223,18 @@ export default function Games() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storeKey]);
 
+  // The win show ends on its own; bigger wins stay up a little longer.
+  useEffect(() => {
+    if (!fx) return;
+    const timer = setTimeout(() => setFx(null), fx.tier === 'jackpot' ? 2600 : 1700);
+    return () => clearTimeout(timer);
+  }, [fx]);
+
+  function celebrate(amount: number, tier: WinTier) {
+    setFx({ amount, tier, key: Date.now() });
+    if (!reducedMotion() && 'vibrate' in navigator) navigator.vibrate(WIN_FX[tier].vibrate);
+  }
+
   function save(nextBalance: number, nextHistory: Result[], nextSkill = skillStats) {
     setBalance(nextBalance);
     setHistory(nextHistory);
@@ -224,8 +262,9 @@ export default function Games() {
           ? t('games.draw')
           : t('games.lost', { amount: bet }),
     );
-    if (payout > bet) setFx({ amount: payout - bet, key: Date.now() });
+    if (payout > bet) celebrate(payout - bet, winTier(payout, bet));
     if (payout === 0) {
+      celebrate(-bet, 'loss');
       setShake(true);
       setTimeout(() => setShake(false), 500);
     }
@@ -257,7 +296,7 @@ export default function Games() {
         ? t('games.skillWon', { amount: finished.reward, score })
         : t('games.skillPractice', { score }),
     );
-    if (finished.reward > 0) setFx({ amount: finished.reward, key: Date.now() });
+    if (finished.reward > 0) celebrate(finished.reward, skillWinTier(finished.reward));
     if (session && finished.reward > 0) {
       void supabase
         .rpc('settle_skill_game', { p_game: game, p_score: score, p_reward: finished.reward })
@@ -353,12 +392,12 @@ export default function Games() {
       sceneMs = 1500;
       setTimeout(() => setSlotWin(payout > bet), reducedMotion() ? 0 : 1350);
     } else if (key === 'wheel') {
-      const index = Math.floor(Math.random() * WHEEL.length);
+      const spin = spinWheel();
       setWheelRot((rot) => {
         const turns = Math.ceil(rot / 360) + 5;
-        return turns * 360 - index * (360 / WHEEL.length);
+        return turns * 360 - spin.angle;
       });
-      payout = wheelPayout(index, bet);
+      payout = wheelPayout(spin.mult, bet);
       sceneMs = 1800;
     }
     await wait(sceneMs);
@@ -366,9 +405,10 @@ export default function Games() {
     setBusy(false);
   }
 
-  const wheelBg = `conic-gradient(${WHEEL.map(
-    (_, i) => `${i % 2 ? '#171204' : '#8a6a14'} ${i * 30}deg ${(i + 1) * 30}deg`,
-  ).join(', ')})`;
+  const arcs = wheelArcs();
+  const wheelBg = `conic-gradient(${arcs
+    .map((arc) => `${arc.color} ${arc.start}deg ${arc.end}deg`)
+    .join(', ')})`;
 
   return (
     <div className="space-y-6">
@@ -416,9 +456,11 @@ export default function Games() {
           ))}
         </div>
 
-        <div className={`casino-stage${shake ? ' stage-shake' : ''}`}>
+        <div
+          className={`casino-stage${shake ? ' stage-shake' : ''}${fx ? ` stage-win-${fx.tier}` : ''}`}
+        >
           <div className="casino-felt" aria-hidden="true" />
-          {fx && <WinFx amount={fx.amount} fxKey={fx.key} />}
+          {fx && <WinFx amount={fx.amount} tier={fx.tier} fxKey={fx.key} />}
 
           {game === 'blackjack' && (
             <div className="space-y-4 text-center">
@@ -562,20 +604,26 @@ export default function Games() {
                   className="wheel"
                   style={{ background: wheelBg, transform: `rotate(${wheelRot}deg)` }}
                 >
-                  {WHEEL.map((mult, i) => (
+                  {arcs.map((arc) => (
                     <span
-                      key={i}
+                      key={arc.mult}
                       className="wheel-label"
                       style={{
-                        transform: `rotate(${i * 30 + 15}deg) translateY(-104px) translateX(-50%)`,
+                        transform: `rotate(${arc.center}deg) translateY(-104px) translateX(-50%)`,
                       }}
                     >
-                      ×{mult}
+                      ×{arc.mult}
                     </span>
                   ))}
                   <span className="wheel-hub">♛</span>
                 </div>
               </div>
+              <p className="muted text-sm wheel-odds">
+                {t('games.wheelOdds')}:{' '}
+                {arcs
+                  .map((arc) => `×${arc.mult} ${fmtNumber(arc.weight, i18n.language)}%`)
+                  .join(' · ')}
+              </p>
               <button
                 className="btn btn-gold"
                 disabled={busy}

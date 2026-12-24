@@ -8,14 +8,15 @@ import App from '../../src/app/App';
 beforeAll(() => {
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () =>
-      new Response(
-        JSON.stringify({
-          code: 'PGRST205',
-          message: "Could not find the table 'public.guilds' in the schema cache",
-        }),
-        { status: 404, headers: { 'Content-Type': 'application/json' } },
-      ),
+    vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            code: 'PGRST205',
+            message: "Could not find the table 'public.guilds' in the schema cache",
+          }),
+          { status: 404, headers: { 'Content-Type': 'application/json' } },
+        ),
     ),
   );
 });
@@ -62,6 +63,13 @@ describe('member flow before the database is set up', () => {
     expect(screen.queryByRole('link', { name: 'إنشاء حساب' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'تسجيل الدخول' })).not.toBeInTheDocument();
 
+    // Daily streak banner claims once and shows the halving countdown.
+    expect(await screen.findByText(/سلسلة الدخول اليومية/)).toBeInTheDocument();
+    expect(screen.getByText(/التنصيف الأسبوعي/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /خد مكافأة النهاردة/ }));
+    expect(await screen.findByText(/خدت مكافأة النهاردة/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /خد مكافأة النهاردة/ })).not.toBeInTheDocument();
+
     // Home and branch counts include the new member, and the branch lists them.
     go('/');
     await waitFor(() => expect(document.body.textContent).toContain('👑 1'));
@@ -97,5 +105,11 @@ describe('member flow before the database is set up', () => {
     go('/games');
     expect(await screen.findByText(/ألعاب المهارة/)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /ضربات جزاء/ }).length).toBeGreaterThan(0);
+
+    // The wheel shows its real odds.
+    fireEvent.click(screen.getByRole('button', { name: /عجلة الحظ/ }));
+    expect(await screen.findByText(/نسب عجلة الحظ/)).toBeInTheDocument();
+    expect(document.body.textContent).toContain('×0 72%');
+    expect(document.body.textContent).toContain('×10 3%');
   }, 30_000);
 });

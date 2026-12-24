@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0
+
+- Daily login streak on Cairo days: 10/15/20/25/30/40/75 points over a 7-day cycle that repeats while the streak grows, claimed from the dashboard and home banner. A missed day restarts the streak, unless a shield covers it; every seventh day earns a shield, up to two held.
+- Weekly halving, softened: every Monday only the balance above 1000 points is halved, once per week on the first visit, with a countdown and an old-to-new notice. Balances up to 1000 are never touched.
+- Wheel of luck odds are now weighted and shown on the wheel: x0 72%, x2 14%, x3 7%, x5 4%, x10 3%, with arcs drawn at exactly those sizes.
+- Casino floor look across the site and games: deep green felt, burgundy surfaces, warm amber light over the tables, dim ambient room, neon pink/cyan/purple accents. Flashing is saved for wins.
+- Win effects scale with the payout in every game: small, medium, big and jackpot tiers with growing coin showers, glow, stage flash and phone vibration; losses fade quietly. Reduced-motion settings turn the flashing and shaking off.
+
 ## 0.7.3
 
 - Registration and login work before the kingdom database is set up: accounts are kept on the device with salted hashed passwords, the chosen branch is saved, and wrong passwords are refused. A connected database is still preferred.

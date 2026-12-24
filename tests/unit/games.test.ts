@@ -55,7 +55,7 @@ describe('casino payouts', () => {
     expect(guessPayout(7, 2, 10)).toBe(0);
     expect(slotsPayout(['👑', '👑', '👑'], 10)).toBe(200);
     expect(slotsPayout(['⭐', '⭐', '🍒'], 10)).toBe(15);
-    expect(wheelPayout(11, 10)).toBe(100);
+    expect(wheelPayout(10, 10)).toBe(100);
     expect(wheelPayout(0, 10)).toBe(0);
   });
 });

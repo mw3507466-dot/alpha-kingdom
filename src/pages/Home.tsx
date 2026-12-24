@@ -7,6 +7,7 @@ import { emptyStats, fetchKingdom } from '../lib/guildData';
 import { fmtNumber } from '../lib/format';
 import { Tilt } from './Hierarchy';
 import { useAuth } from '../features/auth/AuthContext';
+import DailyBanner from './DailyBanner';
 
 function groupLinks(): Record<string, string> {
   try {
@@ -63,6 +64,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      {session && <DailyBanner />}
       <section className="card card-3d text-center">
         <p className="muted text-sm">{t('home.registeredMembers')}</p>
         <p className="brand text-4xl font-bold">

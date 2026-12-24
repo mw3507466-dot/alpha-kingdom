@@ -120,6 +120,23 @@
     "president": "President",
     "admin": "Admin"
   },
+  "daily": {
+    "title": "Daily login streak 🔥",
+    "streakDays": "Your streak: {{count}} days",
+    "claim": "Claim today's {{amount}} 🪙",
+    "claimed": "Today's reward is claimed. Come back tomorrow to keep the streak 🔥",
+    "got": "You earned {{amount}} points from your login streak 🔥",
+    "restarted": "The streak restarted after a missed day, but today's reward is yours",
+    "shieldUsed": "A shield saved your streak 🛡️ one missed day, no progress lost",
+    "shieldEarned": "You earned a shield 🛡️ it protects your streak for one missed day",
+    "shields": "Shields: {{count}}",
+    "day": "Day {{count}}",
+    "halvingTitle": "Weekly halving ⚖️",
+    "halvingNote": "Every Monday, only the balance above 1000 points is halved. Up to 1000 is safe.",
+    "halvingIn": "Next halving in {{count}} days (Monday)",
+    "halvingToday": "Next halving is today, Monday",
+    "halved": "Weekly halving applied: your balance was {{before}} and is now {{after}} 🪙"
+  },
   "guilds": {
     "title": "Guilds",
     "members": "{{count}} members",
@@ -481,7 +498,8 @@
     "crowns": "Crowns",
     "survived": "You survived!",
     "crash": "You hit a rock",
-    "history": "Latest results"
+    "history": "Latest results",
+    "wheelOdds": "Wheel odds"
   },
   "assistant": {
     "title": "Kingdom assistant 🤖",

@@ -8,6 +8,7 @@ import type { Announcement, Rank } from '../types/models';
 import { GUILD_FLAGS, guildDisplayName, officialGuildName } from '../lib/guilds';
 import { fetchKingdom } from '../lib/guildData';
 import { loadProgress } from '../lib/progress';
+import DailyBanner from './DailyBanner';
 
 export default function Dashboard() {
   const { t, i18n } = useTranslation();
@@ -52,6 +53,7 @@ export default function Dashboard() {
         {isPresident && <span className="badge ms-2">👑 {t('dashboard.president')}</span>}
         {!isPresident && isAdmin && <span className="badge ms-2">{t('dashboard.admin')}</span>}
       </h1>
+      <DailyBanner />
       {info.loading && <p className="muted">{t('common.loading')}</p>}
       {d && (
         <>
