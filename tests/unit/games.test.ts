@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import {
   blackjackPayout,
   dicePayout,
+  dieTransform,
   guessPayout,
   handValue,
+  slotStrip,
   slotsPayout,
   wheelPayout,
   type Card,
@@ -18,7 +20,10 @@ import {
   penaltyShot,
   reactionReward,
   targetReward,
+  todayKey,
 } from '../../src/lib/skillGames';
+import { claimDailyReward, runWeeklyHalving } from '../../src/lib/daily';
+import { loadProgress, saveProgress } from '../../src/lib/progress';
 
 const card = (rank: string, value: number): Card => ({ rank, suit: '♠', value });
 
@@ -45,6 +50,14 @@ describe('blackjack', () => {
       ),
     ).toBe(0);
   });
+  it('a natural beats a three-card 21 and only pushes another natural', () => {
+    const natural = [card('A', 11), card('K', 10)];
+    const threeCard21 = [card('7', 7), card('7', 7), card('7', 7)];
+    expect(blackjackPayout(natural, threeCard21, 10)).toBe(25);
+    expect(blackjackPayout(threeCard21, natural, 10)).toBe(0);
+    expect(blackjackPayout(natural, [card('A', 11), card('Q', 10)], 10)).toBe(10);
+    expect(blackjackPayout(threeCard21, threeCard21, 10)).toBe(10);
+  });
 });
 
 describe('casino payouts', () => {
@@ -57,6 +70,106 @@ describe('casino payouts', () => {
     expect(slotsPayout(['⭐', '⭐', '🍒'], 10)).toBe(15);
     expect(wheelPayout(10, 10)).toBe(100);
     expect(wheelPayout(0, 10)).toBe(0);
+  });
+});
+
+describe('dice and slots scenes', () => {
+  it('the die only ever spins whole turns, so the rolled face shows', () => {
+    for (let spins = 0; spins <= 5; spins++) {
+      for (let value = 1; value <= 6; value++) {
+        const [, x, y] = dieTransform(value, spins).match(
+          /rotateX\((-?\d+)deg\) rotateY\((-?\d+)deg\)/,
+        )!;
+        expect(Number(x) % 360).toBe(0);
+        expect(Number(y) % 360).toBe(0);
+      }
+    }
+    expect(dieTransform(6, 1)).toContain('rotateY(720deg) rotateX(0deg) rotateY(180deg)');
+    expect(dieTransform(3, 3)).toContain('rotateY(2160deg) rotateX(0deg) rotateY(-90deg)');
+  });
+
+  it('a slot strip lands on its result and never starts on it', () => {
+    let roll = 0;
+    const strip = slotStrip('👑', () => (roll += 0.37) % 1);
+    expect(strip).toHaveLength(11);
+    expect(strip[strip.length - 1]).toBe('👑');
+    expect(strip[0]).not.toBe('👑');
+  });
+});
+
+describe('one balance for games and progress', () => {
+  beforeEach(() => localStorage.clear());
+
+  const history = [{ game: 'dice', bet: 10, payout: 20, at: '2026-12-24T10:00:00.000Z' }];
+
+  it('progress reads the games balance, not a stale snapshot', () => {
+    localStorage.setItem(
+      'ak-games-u1',
+      JSON.stringify({
+        balance: 350,
+        history,
+        skillStats: { earnedToday: 40 },
+        refillDate: '2026-12-24',
+      }),
+    );
+    localStorage.setItem(
+      'ak-progress-u1',
+      JSON.stringify({
+        balance: 100,
+        claimedTasks: ['first'],
+        claimedAchievements: [],
+        owned: [],
+        title: '',
+      }),
+    );
+    const progress = loadProgress('u1');
+    expect(progress.balance).toBe(350);
+    expect(progress.claimedTasks).toEqual(['first']);
+  });
+
+  it('saving progress moves both balances and keeps game results', () => {
+    localStorage.setItem(
+      'ak-games-u1',
+      JSON.stringify({
+        balance: 350,
+        history,
+        skillStats: { earnedToday: 40 },
+        refillDate: '2026-12-24',
+      }),
+    );
+    saveProgress('u1', { ...loadProgress('u1'), balance: 300 });
+    expect(loadProgress('u1').balance).toBe(300);
+    const games = JSON.parse(localStorage.getItem('ak-games-u1')!);
+    expect(games.balance).toBe(300);
+    expect(games.history).toEqual(history);
+    expect(games.skillStats).toEqual({ earnedToday: 40 });
+    expect(games.refillDate).toBe('2026-12-24');
+    expect(JSON.parse(localStorage.getItem('ak-progress-u1')!).balance).toBe(300);
+  });
+
+  it('a broken balance falls back instead of wiping the stored one', () => {
+    expect(loadProgress('nobody').balance).toBe(100);
+    localStorage.setItem('ak-games-u1', JSON.stringify({ balance: 'oops', history }));
+    localStorage.setItem('ak-progress-u1', JSON.stringify({ balance: 250 }));
+    expect(loadProgress('u1').balance).toBe(250);
+    saveProgress('u1', { ...loadProgress('u1'), balance: Number.NaN });
+    expect(loadProgress('u1').balance).toBe(250);
+    expect(JSON.parse(localStorage.getItem('ak-games-u1')!).history).toEqual(history);
+  });
+
+  it('daily claim and halving move the same balance the games see', () => {
+    localStorage.setItem('ak-games-u1', JSON.stringify({ balance: 350, history }));
+    localStorage.setItem('ak-progress-u1', JSON.stringify({ balance: 100 }));
+    const claim = claimDailyReward('u1', '2026-12-24');
+    expect(claim.reward).toBe(10);
+    expect(loadProgress('u1').balance).toBe(360);
+    expect(JSON.parse(localStorage.getItem('ak-games-u1')!).history).toEqual(history);
+
+    localStorage.setItem('ak-games-u1', JSON.stringify({ balance: 2000, history }));
+    const halving = runWeeklyHalving('u1', '2026-12-28');
+    expect(halving.changed).toBe(true);
+    expect(loadProgress('u1').balance).toBe(1500);
+    expect(JSON.parse(localStorage.getItem('ak-games-u1')!).history).toEqual(history);
   });
 });
 
@@ -119,5 +232,23 @@ describe('skill game rewards', () => {
     );
     expect(tomorrow.reward).toBe(60);
     expect(tomorrow.stats.earnedToday).toBe(60);
+  });
+
+  it('the skill day rolls over at Cairo midnight', () => {
+    // 22:30 UTC is already the next day in Cairo (UTC+2 in winter).
+    expect(todayKey(new Date('2026-12-24T21:59:00Z'))).toBe('2026-12-24');
+    expect(todayKey(new Date('2026-12-24T22:30:00Z'))).toBe('2026-12-25');
+    const spent = {
+      ...emptySkillStats('2026-12-24'),
+      earnedToday: 300,
+      attemptsToday: { penalty: 5 },
+    };
+    const stillToday = finishSkillRun(spent, 'penalty', 500, 60, new Date('2026-12-24T21:59:00Z'));
+    expect(stillToday.reward).toBe(0);
+    expect(stillToday.capped).toBe(true);
+    const nextDay = finishSkillRun(spent, 'penalty', 500, 60, new Date('2026-12-24T22:30:00Z'));
+    expect(nextDay.reward).toBe(60);
+    expect(nextDay.stats.date).toBe('2026-12-25');
+    expect(nextDay.stats.earnedToday).toBe(60);
   });
 });

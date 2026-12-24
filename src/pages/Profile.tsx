@@ -8,6 +8,7 @@ import type { Rank } from '../types/models';
 import { guildDisplayName, officialGuildName } from '../lib/guilds';
 import { localAccounts, nameKey } from '../lib/localAccounts';
 import { loadProgress } from '../lib/progress';
+import { isBranchAdmin, localRankFor, localRolesFor } from '../lib/localAdmin';
 
 interface P {
   id: string;
@@ -41,13 +42,18 @@ export default function ProfilePage() {
             id: local.id,
             username: local.username,
             anime_nickname: local.nickname || local.username,
-            title: local.president ? '👑' : '',
+            title: local.president
+              ? '👑'
+              : isBranchAdmin(local.username, local.guildSlug) ||
+                  localRolesFor(local.username).length > 0
+                ? '🛡️'
+                : '',
             bio: local.bio,
-            avatar_url: null,
+            avatar_url: (local as { avatar?: string }).avatar ?? null,
             joined_at: local.joinedAt,
             pending_guild_slug: local.guildSlug,
             guilds: local.guildSlug ? { name: officialGuildName(local.guildSlug) } : null,
-            rank_definitions: null,
+            rank_definitions: localRankFor(local.username),
           } as P,
           hist: [] as H[],
           wallet: local.id === profile?.id ? { balance: loadProgress(local.id).balance } : null,
@@ -100,10 +106,10 @@ export default function ProfilePage() {
     <div className="space-y-4 max-w-2xl">
       <div className="card flex gap-4 items-center">
         {p.avatar_url ? (
-          <img src={p.avatar_url} alt="" className="w-20 h-20 rounded-full object-cover" />
+          <img src={p.avatar_url} alt="" className="w-20 h-20 shrink-0 rounded-full object-cover" />
         ) : (
-          <div className="w-20 h-20 rounded-full bg-[var(--surface-2)] grid place-items-center brand text-2xl">
-            {p.anime_nickname.slice(0, 1)}
+          <div className="w-20 h-20 shrink-0 rounded-full bg-[var(--surface-2)] grid place-items-center brand text-2xl">
+            {[...p.anime_nickname][0] ?? '👑'}
           </div>
         )}
         <div>

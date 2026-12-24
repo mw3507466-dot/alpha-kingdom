@@ -53,7 +53,15 @@ function Penalty({ onFinish }: { onFinish: Finish }) {
   const [ball, setBall] = useState<{ zone: number; outcome: string } | null>(null);
   const [sweetShots, setSweetShots] = useState(0);
   const powerDir = useRef(1);
+  const shotTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const goals = results.filter((r) => r === 'goal').length;
+
+  useEffect(
+    () => () => {
+      if (shotTimer.current) clearTimeout(shotTimer.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (phase !== 'aim') return;
@@ -73,6 +81,7 @@ function Penalty({ onFinish }: { onFinish: Finish }) {
   }, [phase]);
 
   function start() {
+    if (shotTimer.current) clearTimeout(shotTimer.current);
     once.reset();
     setResults([]);
     setSweetShots(0);
@@ -92,7 +101,7 @@ function Penalty({ onFinish }: { onFinish: Finish }) {
     setBall({ zone, outcome });
     setResults(next);
     setPhase('shot');
-    setTimeout(() => {
+    shotTimer.current = setTimeout(() => {
       if (next.length >= 5) {
         const scored = next.filter((r) => r === 'goal').length;
         once.finish('penalty', scored * 100 + nextSweet * 20, penaltyReward(scored, nextSweet));
@@ -177,14 +186,23 @@ function TargetHunt({ onFinish }: { onFinish: Finish }) {
   const [misses, setMisses] = useState(0);
   const stateRef = useRef({ hits: 0, bestCombo: 0, misses: 0 });
   const nextId = useRef(0);
+  const arenaRef = useRef<HTMLDivElement | null>(null);
 
   function place(currentHits: number) {
     nextId.current += 1;
+    const size = Math.max(46, 78 - currentHits * 1.4);
+    // The spot is the target centre, so keep it a half-target away from
+    // every edge of the real arena instead of guessing percentages.
+    const arena = arenaRef.current;
+    const marginX = arena?.clientWidth ? ((size / 2 + 4) / arena.clientWidth) * 100 : 14;
+    const marginY = arena?.clientHeight ? ((size / 2 + 4) / arena.clientHeight) * 100 : 16;
+    const spanX = Math.max(0, 100 - marginX * 2);
+    const spanY = Math.max(0, 100 - marginY * 2);
     setSpot({
       id: nextId.current,
-      x: 8 + Math.random() * 78,
-      y: 10 + Math.random() * 68,
-      size: Math.max(46, 78 - currentHits * 1.4),
+      x: marginX + Math.random() * spanX,
+      y: marginY + Math.random() * spanY,
+      size,
     });
   }
 
@@ -273,7 +291,7 @@ function TargetHunt({ onFinish }: { onFinish: Finish }) {
           ❌ {t('games.misses')}: {misses}
         </span>
       </div>
-      <div className="target-arena" onClick={miss} role="presentation">
+      <div className="target-arena" ref={arenaRef} onClick={miss} role="presentation">
         <div className="arena-floor" aria-hidden="true" />
         {spot && phase === 'playing' && (
           <button
@@ -312,6 +330,16 @@ function MemoryCards({ onFinish }: { onFinish: Finish }) {
   const [seconds, setSeconds] = useState(0);
   const [locked, setLocked] = useState(false);
   const startedAt = useRef(0);
+  const flipTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const deckRun = useRef(0);
+
+  useEffect(
+    () => () => {
+      deckRun.current += 1;
+      if (flipTimer.current) clearTimeout(flipTimer.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!deck.length || matched.length === MEMORY_ICONS.length) return;
@@ -323,6 +351,9 @@ function MemoryCards({ onFinish }: { onFinish: Finish }) {
   }, [deck.length, matched.length]);
 
   function start() {
+    if (locked) return;
+    deckRun.current += 1;
+    if (flipTimer.current) clearTimeout(flipTimer.current);
     once.reset();
     setDeck(shuffle([...MEMORY_ICONS, ...MEMORY_ICONS]));
     setOpen([]);
@@ -342,7 +373,9 @@ function MemoryCards({ onFinish }: { onFinish: Finish }) {
     setMoves(nextMoves);
     setLocked(true);
     const [a, b] = nextOpen;
-    setTimeout(() => {
+    const run = deckRun.current;
+    flipTimer.current = setTimeout(() => {
+      if (run !== deckRun.current) return;
       if (deck[a] === deck[b]) {
         const nextMatched = [...matched, deck[a]];
         setMatched(nextMatched);
@@ -392,7 +425,7 @@ function MemoryCards({ onFinish }: { onFinish: Finish }) {
           );
         })}
       </div>
-      <button className="btn btn-gold skill-main-btn" onClick={start}>
+      <button className="btn btn-gold skill-main-btn" disabled={locked} onClick={start}>
         {deck.length ? t('games.again') : t('games.start')}
       </button>
     </div>

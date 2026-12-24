@@ -1,18 +1,23 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase, unwrap } from '../lib/supabase';
 import { useQuery } from '../hooks/useQuery';
 import { useAuth } from '../features/auth/AuthContext';
-import { errorText } from '../lib/errors';
+import { errorText, isBackendDown } from '../lib/errors';
 import { findUserId } from '../lib/members';
 import { fmtDate, fmtNumber, pickName } from '../lib/format';
 import type { Guild, Rank } from '../types/models';
 import { GUILD_FLAGS, guildDisplayName, guildOptions } from '../lib/guilds';
-import { localAccounts } from '../lib/localAccounts';
+import { localAccounts, nameKey } from '../lib/localAccounts';
 import { fetchKingdom } from '../lib/guildData';
 import {
-  branchAdmins, clearBranchAdmins, findLocalMember, rankOptions, roleOptions,
-  setBranchAdmin, setLocalRank, setLocalRole,
+  LOCAL_RANKS, activeSanctionsCount, adjustLocalBalance, appendLocalAudit, branchAdmins,
+  branchSlugsFor, clearBranchAdmins, findLocalMember, localAudit, localKickRequests,
+  localRankRequests, localReports, localWarnings, parseAmountInput, payAllLocalSalaries,
+  payLocalSalary, rankOptions, requestKickLocal, reviewLocalKickRequest,
+  reviewLocalRankRequest, roleOptions, sanctionLocalMember, setBranchAdmin,
+  setLocalMemberSalary, setLocalMemberTitle, setLocalRank, setLocalRole,
+  setLocalReportStatus, unbanLocalMember, warnLocalMember,
 } from '../lib/localAdmin';
 import AdminExtras from './AdminExtras';
 
@@ -37,6 +42,7 @@ interface ReportRow {
   description: string;
   status: string;
   created_at: string;
+  reported?: string;
 }
 interface AuditRow {
   id: string;
@@ -72,7 +78,9 @@ const REPORT_STATUSES = ['new', 'under_review', 'accepted', 'rejected', 'closed'
 export default function Admin() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const { can, isPresident, isAdmin, refresh } = useAuth();
+  const { can, isPresident, isAdmin, refresh, profile, roleKeys } = useAuth();
+  const myRoles = roleKeys ?? [];
+  const actor = profile?.username ?? '';
   const [leaderGuild, setLeaderGuild] = useState('');
   const [leaderUser, setLeaderUser] = useState('');
   const [roleUser, setRoleUser] = useState('');
@@ -80,6 +88,7 @@ export default function Admin() {
   const [ok, setOk] = useState(false);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
   const [member, setMember] = useState('');
   const [reason, setReason] = useState('');
   const [amount, setAmount] = useState('');
@@ -87,21 +96,32 @@ export default function Admin() {
   const [memberTitle, setMemberTitle] = useState('');
   const [salary, setSalary] = useState('');
   const [paidCount, setPaidCount] = useState<number | null>(null);
+  const [localTick, setLocalTick] = useState(0);
+  void localTick;
+  const feedbackRef = useRef<HTMLDivElement>(null);
+
+  // Bring the result message to the president instead of leaving it at the
+  // top of a long page while he works in a section far below.
+  useEffect(() => {
+    if (err || ok)
+      feedbackRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+  }, [err, ok]);
+
   const stats = useQuery(`admin-stats:${can('members.view')}`, async (): Promise<Stats | null> => {
     if (!can('members.view')) return null;
     try {
       return await unwrap<Stats>(supabase.rpc('admin_dashboard_stats'));
     } catch {
-      // Database not set up yet: count the members on this device instead
-      // of leaving the cards on "…" forever.
+      // Database not set up yet: count the members on this device and read
+      // the queues from the on-device stores instead of showing fake zeros.
       const kingdom = await fetchKingdom();
       return {
         total_members: kingdom.totals.members,
         active_members: kingdom.totals.active,
-        new_reports: 0,
-        pending_rank_requests: 0,
+        new_reports: localReports().filter((r) => r.status === 'new').length,
+        pending_rank_requests: localRankRequests().filter((r) => r.status === 'pending').length,
         transactions_7d: 0,
-        active_sanctions: 0,
+        active_sanctions: activeSanctionsCount(),
       };
     }
   });
@@ -136,28 +156,34 @@ export default function Admin() {
       return [] as PendingReq[];
     }
   });
-  const reports = useQuery(`admin-reports:${can('reports.view')}`, async () =>
-    can('reports.view')
-      ? unwrap<ReportRow[]>(
-          supabase
-            .from('reports')
-            .select('id, category, description, status, created_at')
-            .order('created_at', { ascending: false })
-            .limit(20),
-        )
-      : [],
-  );
-  const audit = useQuery(`admin-audit:${can('audit.view')}`, async () =>
-    can('audit.view')
-      ? unwrap<AuditRow[]>(
-          supabase
-            .from('administration_audit_logs')
-            .select('id, action, target_type, created_at, details')
-            .order('created_at', { ascending: false })
-            .limit(20),
-        )
-      : [],
-  );
+  const reports = useQuery(`admin-reports:${can('reports.view')}`, async () => {
+    if (!can('reports.view') && !isPresident) return [] as ReportRow[];
+    try {
+      return await unwrap<ReportRow[]>(
+        supabase
+          .from('reports')
+          .select('id, category, description, status, created_at')
+          .order('created_at', { ascending: false })
+          .limit(20),
+      );
+    } catch {
+      return [] as ReportRow[];
+    }
+  });
+  const audit = useQuery(`admin-audit:${can('audit.view')}`, async () => {
+    if (!can('audit.view') && !isPresident) return [] as AuditRow[];
+    try {
+      return await unwrap<AuditRow[]>(
+        supabase
+          .from('administration_audit_logs')
+          .select('id, action, target_type, created_at, details')
+          .order('created_at', { ascending: false })
+          .limit(20),
+      );
+    } catch {
+      return [] as AuditRow[];
+    }
+  });
   const ranks = useQuery('admin-ranks', async () => {
     try {
       return await unwrap<Rank[]>(supabase.from('rank_definitions').select('*').order('level'));
@@ -165,7 +191,6 @@ export default function Admin() {
       return [] as Rank[];
     }
   });
-  // Warnings / kick requests arrive with the president-admin migration; show empty until then.
   const kicks = useQuery(`admin-kicks:${isAdmin}`, async () => {
     if (!isAdmin) return [] as KickReq[];
     try {
@@ -199,45 +224,35 @@ export default function Admin() {
     }
   });
 
-  async function review(id: string, approve: boolean) {
-    setErr('');
-    try {
-      await unwrap<null>(
-        supabase.rpc('review_rank_request', {
-          p_request_id: id,
-          p_approve: approve,
-          p_note: notes[id] ?? '',
-        }),
-      );
-      reqs.reload();
-      stats.reload();
-      audit.reload();
-    } catch (x) {
-      setErr(errorText(x, t));
-    }
-  }
-  async function setStatus(id: string, status: string) {
-    setErr('');
-    try {
-      await unwrap<null>(
-        supabase.rpc('update_report', { p_id: id, p_status: status, p_notes: '' }),
-      );
-      reports.reload();
-      stats.reload();
-      audit.reload();
-    } catch (x) {
-      setErr(errorText(x, t));
-    }
-  }
-  async function run(action: () => Promise<unknown>) {
+  // No guild rows back means the tables are not there yet: every tool then
+  // works on this device. When rows do come back the database is tried
+  // first and the on-device copy only catches a missing-table answer.
+  const localMode = guilds.data !== undefined && guilds.data.length === 0;
+  const isSelf = (username: string) =>
+    !!actor && !!username.trim() && nameKey(username) === nameKey(actor);
+  // Only the founder/president seat hands out vice_founder. A remembered
+  // president may have no role rows loaded, hence the empty-roles case.
+  const canGrantViceFounder =
+    myRoles.includes('president') ||
+    myRoles.includes('founder') ||
+    (isPresident && myRoles.length === 0);
+
+  async function run(action: () => Promise<unknown>, confirmText?: string) {
+    if (busy) return;
+    if (confirmText && !window.confirm(confirmText)) return;
     setErr('');
     setOk(false);
+    setBusy(true);
     try {
       await action();
       setOk(true);
+      setLocalTick((n) => n + 1);
       audit.reload();
+      stats.reload();
     } catch (x) {
       setErr(errorText(x, t));
+    } finally {
+      setBusy(false);
     }
   }
   async function targetId(username: string): Promise<string> {
@@ -245,73 +260,215 @@ export default function Admin() {
     if (!id) throw new Error('user_not_found');
     return id;
   }
+  const backendGone = (x: unknown) =>
+    isBackendDown(x) || (x instanceof Error && x.message === 'user_not_found');
+
+  // One member tool, two homes: the database when it answers, this device
+  // when it does not (or when the member only exists here).
+  const onMember = (
+    local: () => unknown,
+    db: (id: string) => Promise<unknown>,
+    guardSelf = false,
+  ) =>
+    run(async () => {
+      if (guardSelf && isSelf(member)) throw new Error('cannot_modify_self');
+      const localMember = findLocalMember(member);
+      if (localMember && localMode) {
+        await local();
+      } else {
+        try {
+          await db(await targetId(member));
+        } catch (x) {
+          if (localMember && backendGone(x)) await local();
+          else if (!localMember && isBackendDown(x)) throw new Error('local_user_not_found');
+          else throw x;
+        }
+      }
+      kicks.reload();
+      warnings.reload();
+    });
+
+  const review = (id: string, approve: boolean) =>
+    run(async () => {
+      if (!approve && !(notes[id] ?? '').trim()) throw new Error('reason_required');
+      if (localRankRequests().some((r) => r.id === id)) {
+        reviewLocalRankRequest(id, approve, notes[id] ?? '', actor);
+      } else {
+        await unwrap<null>(
+          supabase.rpc('review_rank_request', {
+            p_request_id: id,
+            p_approve: approve,
+            p_note: notes[id] ?? '',
+          }),
+        );
+      }
+      reqs.reload();
+    });
+  const setStatus = (id: string, status: string) =>
+    run(async () => {
+      if (localReports().some((r) => r.id === id)) {
+        setLocalReportStatus(id, status, actor);
+      } else {
+        await unwrap<null>(
+          supabase.rpc('update_report', { p_id: id, p_status: status, p_notes: '' }),
+        );
+      }
+      reports.reload();
+    });
+
   // The six branches always list, even before the database is set up.
-  // A branch with an official-<slug> id lives on this device only.
+  // A branch with an official-<slug> id lives on this device only. The
+  // president sees every branch; another admin only his own, and when his
+  // branch is unknown the section stays hidden rather than wide open.
   const branchChoices = guildOptions(guilds.data);
-  const chosenBranch = branchChoices.find((g) => g.id === leaderGuild);
+  const myBranchSlugs = actor
+    ? [...new Set([...branchSlugsFor(actor), findLocalMember(actor)?.guildSlug ?? ''])].filter(Boolean)
+    : [];
+  const visibleBranches = isPresident
+    ? branchChoices
+    : branchChoices.filter((g) => myBranchSlugs.includes(g.slug));
+  const chosenBranch = visibleBranches.find((g) => g.id === leaderGuild);
   const chosenAdmins = chosenBranch ? branchAdmins(chosenBranch.slug) : [];
-  const [adminsTick, setAdminsTick] = useState(0);
-  void adminsTick;
+
   const assignAdmiral = () =>
     run(async () => {
       if (!chosenBranch) throw new Error('user_not_found');
-      if (chosenBranch.id.startsWith('official-')) {
+      const local = () => {
         if (!findLocalMember(leaderUser)) throw new Error('local_user_not_found');
         setBranchAdmin(chosenBranch.slug, leaderUser, false);
-        setAdminsTick((n) => n + 1);
+        appendLocalAudit('add_branch_admin', leaderUser.trim(), actor);
+      };
+      if (chosenBranch.id.startsWith('official-') || localMode) {
+        local();
         return;
       }
-      await unwrap<null>(
-        supabase.rpc('assign_guild_leader', {
-          p_guild: leaderGuild,
-          p_user: await targetId(leaderUser),
-        }),
-      );
+      try {
+        await unwrap<null>(
+          supabase.rpc('assign_guild_leader', {
+            p_guild: leaderGuild,
+            p_user: await targetId(leaderUser),
+          }),
+        );
+      } catch (x) {
+        if (backendGone(x)) local();
+        else throw x;
+      }
     });
   const removeAdmiral = () =>
+    run(
+      async () => {
+        if (!chosenBranch) throw new Error('user_not_found');
+        const local = () => {
+          clearBranchAdmins(chosenBranch.slug);
+          appendLocalAudit('clear_branch_admins', chosenBranch.slug, actor);
+        };
+        if (chosenBranch.id.startsWith('official-') || localMode) {
+          local();
+          return;
+        }
+        try {
+          await unwrap<null>(supabase.rpc('remove_guild_leader', { p_guild: leaderGuild }));
+        } catch (x) {
+          if (backendGone(x)) local();
+          else throw x;
+        }
+      },
+      `${t('admin.removeAdmiral')} — ${chosenBranch ? guildDisplayName(chosenBranch.name) : ''}`,
+    );
+  const removeBranchAdmin = (name: string) =>
     run(async () => {
       if (!chosenBranch) throw new Error('user_not_found');
-      if (chosenBranch.id.startsWith('official-')) {
-        clearBranchAdmins(chosenBranch.slug);
-        setAdminsTick((n) => n + 1);
+      const local = () => {
+        // A name typed by hand must belong to a member here; a chip that is
+        // already listed can always be taken off again.
+        if (!findLocalMember(name) && !chosenAdmins.some((n) => nameKey(n) === nameKey(name)))
+          throw new Error('local_user_not_found');
+        setBranchAdmin(chosenBranch.slug, name, true);
+        appendLocalAudit('remove_branch_admin', name.trim(), actor);
+      };
+      if (chosenBranch.id.startsWith('official-') || localMode) {
+        local();
         return;
       }
-      await unwrap<null>(supabase.rpc('remove_guild_leader', { p_guild: leaderGuild }));
+      try {
+        await unwrap<null>(
+          supabase.rpc('remove_guild_admin', {
+            p_guild: leaderGuild,
+            p_user: await targetId(name),
+          }),
+        );
+      } catch (x) {
+        if (backendGone(x)) local();
+        else throw x;
+      }
     });
+
   // Roles and ranks: database rows win when they exist; before that the
   // grant is kept on this device and shows in the member lists.
   const changeRole = (remove: boolean) =>
     run(async () => {
-      if ((roles.data?.length ?? 0) > 0) {
+      if (!remove && roleKey === 'vice_founder' && !canGrantViceFounder)
+        throw new Error('forbidden');
+      if (remove && isSelf(roleUser)) throw new Error('cannot_modify_self');
+      const local = async () => {
+        if (!findLocalMember(roleUser)) throw new Error('local_user_not_found');
+        setLocalRole(roleUser, roleKey, remove);
+        appendLocalAudit(remove ? 'revoke_role' : 'grant_role', roleUser.trim(), actor);
+        await refresh();
+      };
+      if ((roles.data?.length ?? 0) === 0 || localMode) {
+        await local();
+        return;
+      }
+      try {
         await unwrap<null>(
           supabase.rpc(remove ? 'revoke_role' : 'grant_role', {
             p_user: await targetId(roleUser),
             p_role_key: roleKey,
           }),
         );
-        return;
+      } catch (x) {
+        if (backendGone(x)) await local();
+        else throw x;
       }
-      if (!findLocalMember(roleUser)) throw new Error('local_user_not_found');
-      setLocalRole(roleUser, roleKey, remove);
-      await refresh();
     });
   const grantRole = () => changeRole(false);
   const revokeRole = () => changeRole(true);
-  const onMember = (fn: (id: string) => Promise<unknown>) =>
-    run(async () => {
-      await fn(await targetId(member));
-      kicks.reload();
-      warnings.reload();
-    });
+
   const makeAdmin = () =>
-    onMember((id) => unwrap<null>(supabase.rpc('grant_role', { p_user: id, p_role_key: 'admin' })));
+    onMember(
+      async () => {
+        setLocalRole(member, 'admin', false);
+        appendLocalAudit('make_admin', member.trim(), actor);
+        await refresh();
+      },
+      (id) => unwrap<null>(supabase.rpc('grant_role', { p_user: id, p_role_key: 'admin' })),
+    );
   const removeAdminRole = () =>
-    onMember((id) =>
-      unwrap<null>(supabase.rpc('revoke_role', { p_user: id, p_role_key: 'admin' })),
+    onMember(
+      async () => {
+        setLocalRole(member, 'admin', true);
+        appendLocalAudit('remove_admin', member.trim(), actor);
+        await refresh();
+      },
+      (id) => unwrap<null>(supabase.rpc('revoke_role', { p_user: id, p_role_key: 'admin' })),
+      true,
     );
   const assignRank = () =>
     run(async () => {
-      if ((ranks.data?.length ?? 0) > 0) {
+      const local = () => {
+        if (!findLocalMember(member)) throw new Error('local_user_not_found');
+        const level = rankOptions(ranks.data).find((r) => r.id === rankId)?.level;
+        const localRank = LOCAL_RANKS.find((r) => r.id === rankId || r.level === level);
+        if (!localRank) throw new Error('invalid_rank');
+        setLocalRank(member, localRank.id);
+        appendLocalAudit('assign_rank', member.trim(), actor);
+      };
+      if ((ranks.data?.length ?? 0) === 0 || localMode) {
+        local();
+        return;
+      }
+      try {
         await unwrap<null>(
           supabase.rpc('admin_assign_rank', {
             p_user: await targetId(member),
@@ -319,126 +476,269 @@ export default function Admin() {
             p_note: reason,
           }),
         );
-        return;
+      } catch (x) {
+        if (backendGone(x)) local();
+        else throw x;
       }
-      if (!findLocalMember(member)) throw new Error('local_user_not_found');
-      setLocalRank(member, rankId);
     });
+  const needReason = () => {
+    if (!reason.trim()) throw new Error('reason_required');
+  };
   const kickNow = () =>
-    onMember((id) =>
-      unwrap<string>(
-        supabase.rpc('ban_member', {
-          p_user: id,
-          p_kind: 'permanent',
-          p_reason: reason || 'kick',
-          p_hours: null,
-        }),
-      ),
+    run(
+      async () => {
+        needReason();
+        if (isSelf(member)) throw new Error('cannot_modify_self');
+        const localMember = findLocalMember(member);
+        if (localMember && localMode) {
+          sanctionLocalMember(member, 'permanent', reason, actor);
+        } else {
+          try {
+            await unwrap<string>(
+              supabase.rpc('ban_member', {
+                p_user: await targetId(member),
+                p_kind: 'permanent',
+                p_reason: reason,
+                p_hours: null,
+              }),
+            );
+          } catch (x) {
+            if (localMember && backendGone(x)) sanctionLocalMember(member, 'permanent', reason, actor);
+            else if (!localMember && isBackendDown(x)) throw new Error('local_user_not_found');
+            else throw x;
+          }
+        }
+        kicks.reload();
+        warnings.reload();
+      },
+      `${t('admin.kick')} — ${member.trim()}`,
     );
-  const unban = () => onMember((id) => unwrap<null>(supabase.rpc('unban_member', { p_user: id })));
+  const unban = () =>
+    onMember(
+      () => unbanLocalMember(member, actor),
+      (id) => unwrap<null>(supabase.rpc('unban_member', { p_user: id })),
+    );
   const mute = () =>
-    onMember((id) =>
-      unwrap<string>(
-        supabase.rpc('ban_member', {
-          p_user: id,
-          p_kind: 'mute',
-          p_reason: reason || 'mute',
-          p_hours: 24,
-        }),
-      ),
+    onMember(
+      () => {
+        needReason();
+        return sanctionLocalMember(member, 'mute', reason, actor);
+      },
+      (id) => {
+        needReason();
+        return unwrap<string>(
+          supabase.rpc('ban_member', { p_user: id, p_kind: 'mute', p_reason: reason, p_hours: 24 }),
+        );
+      },
+      true,
     );
   const tempBan = () =>
-    onMember((id) =>
-      unwrap<string>(
-        supabase.rpc('ban_member', {
-          p_user: id,
-          p_kind: 'temporary',
-          p_reason: reason || 'temp ban',
-          p_hours: 24,
-        }),
-      ),
+    onMember(
+      () => {
+        needReason();
+        return sanctionLocalMember(member, 'temporary', reason, actor);
+      },
+      (id) => {
+        needReason();
+        return unwrap<string>(
+          supabase.rpc('ban_member', {
+            p_user: id,
+            p_kind: 'temporary',
+            p_reason: reason,
+            p_hours: 24,
+          }),
+        );
+      },
+      true,
     );
-  const money = (sign: number) =>
-    onMember((id) =>
-      unwrap<string>(
-        supabase.rpc('admin_adjust_balance', {
-          p_user: id,
-          p_delta: sign * Math.abs(Number(amount) || 0),
-          p_reason: reason || 'admin adjustment',
-        }),
-      ),
-    );
+  const money = (sign: number) => {
+    const value = parseAmountInput(amount);
+    const action = () =>
+      onMember(
+        () => {
+          if (value === null) throw new Error('invalid_amount');
+          return adjustLocalBalance(member, sign * value, actor);
+        },
+        (id) => {
+          if (value === null) throw new Error('invalid_amount');
+          return unwrap<string>(
+            supabase.rpc('admin_adjust_balance', {
+              p_user: id,
+              p_delta: sign * value,
+              p_reason: reason || 'admin adjustment',
+            }),
+          );
+        },
+      );
+    if (sign < 0 && value !== null && !window.confirm(`${t('admin.takeMoney')} — ${member.trim()}`))
+      return Promise.resolve();
+    return action();
+  };
   const warn = () =>
-    onMember((id) => unwrap<string>(supabase.rpc('warn_member', { p_user: id, p_reason: reason })));
+    onMember(
+      () => warnLocalMember(member, reason, actor),
+      (id) => {
+        needReason();
+        return unwrap<string>(supabase.rpc('warn_member', { p_user: id, p_reason: reason }));
+      },
+      true,
+    );
   const requestKick = () =>
-    onMember((id) =>
-      unwrap<string>(supabase.rpc('request_kick', { p_user: id, p_reason: reason })),
+    onMember(
+      () => requestKickLocal(member, reason, actor),
+      (id) => {
+        needReason();
+        return unwrap<string>(supabase.rpc('request_kick', { p_user: id, p_reason: reason }));
+      },
+      true,
     );
   const setTitle = () =>
-    onMember((id) =>
-      unwrap<null>(supabase.rpc('set_member_title', { p_user: id, p_title: memberTitle })),
+    onMember(
+      () => setLocalMemberTitle(member, memberTitle, actor),
+      (id) =>
+        unwrap<null>(supabase.rpc('set_member_title', { p_user: id, p_title: memberTitle.trim() })),
     );
   const setSalaryAmount = () =>
-    onMember((id) =>
-      unwrap<null>(
-        supabase.rpc('set_member_salary', { p_user: id, p_amount: Number(salary) || 0 }),
-      ),
+    onMember(
+      () => {
+        const value = parseAmountInput(salary, true);
+        if (value === null) throw new Error('invalid_amount');
+        return setLocalMemberSalary(member, value, actor);
+      },
+      (id) => {
+        const value = parseAmountInput(salary, true);
+        if (value === null) throw new Error('invalid_amount');
+        return unwrap<null>(supabase.rpc('set_member_salary', { p_user: id, p_amount: value }));
+      },
     );
-  const payOne = () => onMember((id) => unwrap<null>(supabase.rpc('pay_salary', { p_user: id })));
+  const payOne = () =>
+    onMember(
+      () => payLocalSalary(member, actor),
+      (id) => unwrap<null>(supabase.rpc('pay_salary', { p_user: id })),
+    );
   const payAll = () =>
-    run(async () => {
-      const n = await unwrap<number>(supabase.rpc('pay_salaries'));
-      setPaidCount(n);
-    });
+    run(
+      async () => {
+        if (localMode) {
+          setPaidCount(payAllLocalSalaries(actor));
+          return;
+        }
+        try {
+          const n = await unwrap<number>(supabase.rpc('pay_salaries'));
+          setPaidCount(n);
+        } catch (x) {
+          if (!isBackendDown(x)) throw x;
+          setPaidCount(payAllLocalSalaries(actor));
+        }
+      },
+      t('admin.payAllSalaries'),
+    );
   const reviewKick = (id: string, approve: boolean) =>
     run(async () => {
-      await unwrap<null>(
-        supabase.rpc('review_kick_request', {
-          p_id: id,
-          p_approve: approve,
-          p_note: notes[id] ?? '',
-        }),
-      );
+      if (!approve && !(notes[id] ?? '').trim()) throw new Error('reason_required');
+      if (localKickRequests().some((r) => r.id === id)) {
+        reviewLocalKickRequest(id, approve, notes[id] ?? '', actor);
+      } else {
+        await unwrap<null>(
+          supabase.rpc('review_kick_request', {
+            p_id: id,
+            p_approve: approve,
+            p_note: notes[id] ?? '',
+          }),
+        );
+      }
       kicks.reload();
     });
-  const removeBranchAdmin = () =>
-    run(async () => {
-      if (!chosenBranch) throw new Error('user_not_found');
-      if (chosenBranch.id.startsWith('official-')) {
-        setBranchAdmin(chosenBranch.slug, leaderUser, true);
-        setAdminsTick((n) => n + 1);
-        return;
-      }
-      await unwrap<null>(
-        supabase.rpc('remove_guild_admin', {
-          p_guild: leaderGuild,
-          p_user: await targetId(leaderUser),
-        }),
-      );
-    });
+
+  // On-device rows sit next to database rows in every list, so nothing the
+  // president did while the tables were missing disappears from view.
+  const mergedKicks: KickReq[] = [
+    ...localKickRequests()
+      .filter((r) => r.status === 'pending')
+      .map((r) => ({
+        id: r.id,
+        reason: r.reason,
+        created_at: r.created_at,
+        target: { username: r.username, anime_nickname: r.username },
+        requester: { username: r.requestedBy, anime_nickname: r.requestedBy },
+      })),
+    ...(kicks.data ?? []),
+  ];
+  const mergedWarnings: WarningRow[] = [
+    ...localWarnings().map((w) => ({
+      id: w.id,
+      reason: w.reason,
+      created_at: w.created_at,
+      profiles: { username: w.username, anime_nickname: w.username },
+    })),
+    ...(warnings.data ?? []),
+  ].slice(0, 30);
+  const mergedReqs: PendingReq[] = [
+    ...localRankRequests()
+      .filter((r) => r.status === 'pending')
+      .map((r) => ({
+        id: r.id,
+        reason: r.reason,
+        created_at: r.created_at,
+        profiles: { username: r.username, anime_nickname: r.username },
+        rank_definitions: LOCAL_RANKS.find((x) => x.id === r.rank) ?? null,
+      })),
+    ...(reqs.data ?? []),
+  ];
+  const mergedReports: ReportRow[] = [
+    ...localReports().map((r) => ({
+      id: r.id,
+      category: r.category,
+      description: r.description,
+      status: r.status,
+      created_at: r.created_at,
+      reported: r.reported,
+    })),
+    ...(reports.data ?? []),
+  ];
+  const mergedAudit: AuditRow[] = [
+    ...localAudit().map((a) => ({
+      id: a.id,
+      action: a.action,
+      target_type: a.target || null,
+      created_at: a.created_at,
+      details: null,
+    })),
+    ...(audit.data ?? []),
+  ]
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .slice(0, 30);
+
   const s = stats.data ?? undefined;
+  const localNewReports = localReports().filter((r) => r.status === 'new').length;
   const cards: Array<[string, number | undefined]> = [
     ['admin.totalMembers', s?.total_members],
     ['admin.activeMembers', s?.active_members],
-    ['admin.newReports', s?.new_reports],
-    ['admin.pendingRanks', s?.pending_rank_requests],
+    ['admin.newReports', s ? Math.max(s.new_reports, localNewReports) : undefined],
+    ['admin.pendingRanks', s ? Math.max(s.pending_rank_requests, mergedReqs.length) : undefined],
     ['admin.tx7d', s?.transactions_7d],
-    ['admin.sanctions', s?.active_sanctions],
-    ['admin.pendingKicks', kicks.data?.length],
+    ['admin.sanctions', s ? Math.max(s.active_sanctions, activeSanctionsCount()) : undefined],
+    ['admin.pendingKicks', mergedKicks.length],
   ];
+  const amountValid = parseAmountInput(amount) !== null;
+  const salaryValid = parseAmountInput(salary, true) !== null;
+  const selfTarget = isSelf(member);
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{t('admin.title')}</h1>
-      {err && (
-        <p className="error" role="alert">
-          {err}
-        </p>
-      )}
-      {ok && (
-        <p className="ok" role="status">
-          {t('admin.done')}
-        </p>
-      )}
+      <div ref={feedbackRef}>
+        {err && (
+          <p className="error" role="alert">
+            {err}
+          </p>
+        )}
+        {ok && (
+          <p className="ok" role="status">
+            {t('admin.done')}
+          </p>
+        )}
+      </div>
+      {localMode && <p className="muted text-sm">{t('admin.localMode')}</p>}
       <datalist id="ak-local-members">
         {localAccounts().map((a) => (
           <option key={a.id} value={a.username} />
@@ -466,6 +766,7 @@ export default function Admin() {
               placeholder={t('admin.username')}
               aria-label={t('admin.username')}
               list="ak-local-members"
+              maxLength={60}
               value={member}
               onChange={(e) => setMember(e.target.value)}
             />
@@ -473,6 +774,7 @@ export default function Admin() {
               className="input"
               placeholder={t('admin.reason')}
               aria-label={t('admin.reason')}
+              maxLength={500}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             />
@@ -480,7 +782,7 @@ export default function Admin() {
           <div className="flex gap-2 flex-wrap">
             <button
               className="btn btn-gold"
-              disabled={!member.trim() || !reason.trim()}
+              disabled={busy || !member.trim() || !reason.trim() || selfTarget}
               onClick={() => void warn()}
             >
               {t('admin.warn')}
@@ -488,50 +790,56 @@ export default function Admin() {
             {!isPresident && (
               <button
                 className="btn btn-ghost"
-                disabled={!member.trim() || !reason.trim()}
+                disabled={busy || !member.trim() || !reason.trim() || selfTarget}
                 onClick={() => void requestKick()}
               >
                 {t('admin.requestKick')}
               </button>
             )}
-            <button className="btn btn-ghost" disabled={!member.trim()} onClick={() => void mute()}>
-              {t('admin.mute')}
-            </button>
             <button
               className="btn btn-ghost"
-              disabled={!member.trim()}
-              onClick={() => void tempBan()}
+              disabled={busy || !member.trim() || !reason.trim() || selfTarget}
+              onClick={() => void mute()}
             >
-              {t('admin.tempBan')}
+              {t('admin.mute')}
             </button>
+            {isPresident && (
+              <button
+                className="btn btn-ghost"
+                disabled={busy || !member.trim() || !reason.trim() || selfTarget}
+                onClick={() => void tempBan()}
+              >
+                {t('admin.tempBan')}
+              </button>
+            )}
           </div>
           {isPresident && (
             <>
               <div className="flex gap-2 flex-wrap">
                 <button
                   className="btn btn-gold"
-                  disabled={!member.trim()}
+                  disabled={busy || !member.trim()}
                   onClick={() => void makeAdmin()}
                 >
                   {t('admin.makeAdmin')}
                 </button>
                 <button
                   className="btn btn-ghost"
-                  disabled={!member.trim()}
+                  disabled={busy || !member.trim() || selfTarget}
                   onClick={() => void removeAdminRole()}
                 >
                   {t('admin.removeAdmin')}
                 </button>
                 <button
                   className="btn btn-ghost"
-                  disabled={!member.trim()}
+                  disabled={busy || !member.trim() || !reason.trim() || selfTarget}
                   onClick={() => void kickNow()}
                 >
                   {t('admin.kick')}
                 </button>
                 <button
                   className="btn btn-ghost"
-                  disabled={!member.trim()}
+                  disabled={busy || !member.trim()}
                   onClick={() => void unban()}
                 >
                   {t('admin.unban')}
@@ -553,7 +861,7 @@ export default function Admin() {
                 </select>
                 <button
                   className="btn btn-gold"
-                  disabled={!member.trim() || !rankId}
+                  disabled={busy || !member.trim() || !rankId}
                   onClick={() => void assignRank()}
                 >
                   {t('admin.assignRank')}
@@ -563,6 +871,8 @@ export default function Admin() {
                 <input
                   className="input"
                   inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={7}
                   placeholder={t('admin.amount')}
                   aria-label={t('admin.amount')}
                   value={amount}
@@ -570,14 +880,14 @@ export default function Admin() {
                 />
                 <button
                   className="btn btn-gold"
-                  disabled={!member.trim() || !amount}
+                  disabled={busy || !member.trim() || !amountValid}
                   onClick={() => void money(1)}
                 >
                   {t('admin.addMoney')}
                 </button>
                 <button
                   className="btn btn-ghost"
-                  disabled={!member.trim() || !amount}
+                  disabled={busy || !member.trim() || !amountValid}
                   onClick={() => void money(-1)}
                 >
                   {t('admin.takeMoney')}
@@ -588,12 +898,13 @@ export default function Admin() {
                   className="input"
                   placeholder={t('admin.memberTitle')}
                   aria-label={t('admin.memberTitle')}
+                  maxLength={40}
                   value={memberTitle}
                   onChange={(e) => setMemberTitle(e.target.value)}
                 />
                 <button
                   className="btn btn-gold"
-                  disabled={!member.trim()}
+                  disabled={busy || !member.trim()}
                   onClick={() => void setTitle()}
                 >
                   {t('admin.setTitle')}
@@ -603,6 +914,8 @@ export default function Admin() {
                 <input
                   className="input"
                   inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={7}
                   placeholder={t('admin.salary')}
                   aria-label={t('admin.salary')}
                   value={salary}
@@ -610,21 +923,21 @@ export default function Admin() {
                 />
                 <button
                   className="btn btn-gold"
-                  disabled={!member.trim() || salary === ''}
+                  disabled={busy || !member.trim() || !salaryValid}
                   onClick={() => void setSalaryAmount()}
                 >
                   {t('admin.setSalary')}
                 </button>
                 <button
                   className="btn btn-ghost"
-                  disabled={!member.trim()}
+                  disabled={busy || !member.trim()}
                   onClick={() => void payOne()}
                 >
                   {t('admin.paySalary')}
                 </button>
               </div>
               <div className="flex gap-2 items-center flex-wrap">
-                <button className="btn btn-gold" onClick={() => void payAll()}>
+                <button className="btn btn-gold" disabled={busy} onClick={() => void payAll()}>
                   {t('admin.payAllSalaries')}
                 </button>
                 {paidCount !== null && (
@@ -638,9 +951,9 @@ export default function Admin() {
       {isAdmin && (
         <section className="card">
           <h2 className="font-semibold mb-2">{t('admin.kickRequests')}</h2>
-          {kicks.data?.length === 0 && <p className="muted">{t('admin.noKickRequests')}</p>}
+          {mergedKicks.length === 0 && <p className="muted">{t('admin.noKickRequests')}</p>}
           <ul className="space-y-4">
-            {kicks.data?.map((k) => (
+            {mergedKicks.map((k) => (
               <li key={k.id} className="space-y-2">
                 <p>
                   {k.target?.anime_nickname} (@{k.target?.username}){' '}
@@ -654,15 +967,21 @@ export default function Admin() {
                     <input
                       className="input"
                       placeholder={t('admin.reviewNote')}
+                      maxLength={500}
                       value={notes[k.id] ?? ''}
                       onChange={(e) => setNotes((n) => ({ ...n, [k.id]: e.target.value }))}
                     />
-                    <div className="flex gap-2">
-                      <button className="btn btn-gold" onClick={() => void reviewKick(k.id, true)}>
+                    <div className="flex gap-2 flex-wrap">
+                      <button
+                        className="btn btn-gold"
+                        disabled={busy}
+                        onClick={() => void reviewKick(k.id, true)}
+                      >
                         {t('admin.approve')}
                       </button>
                       <button
                         className="btn btn-ghost"
+                        disabled={busy || !(notes[k.id] ?? '').trim()}
                         onClick={() => void reviewKick(k.id, false)}
                       >
                         {t('admin.reject')}
@@ -674,9 +993,9 @@ export default function Admin() {
             ))}
           </ul>
           <h2 className="font-semibold mt-6 mb-2">{t('admin.warnings')}</h2>
-          {warnings.data?.length === 0 && <p className="muted">{t('admin.noWarnings')}</p>}
+          {mergedWarnings.length === 0 && <p className="muted">{t('admin.noWarnings')}</p>}
           <ul className="space-y-1 text-sm">
-            {warnings.data?.map((w) => (
+            {mergedWarnings.map((w) => (
               <li key={w.id}>
                 <span className="muted">{fmtDate(w.created_at, lang)}</span> —{' '}
                 {w.profiles?.anime_nickname} (@{w.profiles?.username}): {w.reason}
@@ -685,36 +1004,47 @@ export default function Admin() {
           </ul>
         </section>
       )}
-      <section className="card">
-        <h2 className="font-semibold mb-2">{t('admin.pendingRanks')}</h2>
-        {reqs.data?.length === 0 && <p className="muted">{t('common.empty')}</p>}
-        <ul className="space-y-4">
-          {reqs.data?.map((r) => (
-            <li key={r.id} className="space-y-2">
-              <p>
-                {r.profiles?.anime_nickname} (@{r.profiles?.username}) →{' '}
-                <strong>{pickName(r.rank_definitions, lang)}</strong>
-              </p>
-              <p className="muted text-sm">{r.reason}</p>
-              <input
-                className="input"
-                placeholder={t('admin.reviewNote')}
-                value={notes[r.id] ?? ''}
-                onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))}
-              />
-              <div className="flex gap-2">
-                <button className="btn btn-gold" onClick={() => void review(r.id, true)}>
-                  {t('admin.approve')}
-                </button>
-                <button className="btn btn-ghost" onClick={() => void review(r.id, false)}>
-                  {t('admin.reject')}
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-      {(can('guilds.manage_members') || isAdmin) && (
+      {(can('ranks.approve_requests') || isPresident) && (
+        <section className="card">
+          <h2 className="font-semibold mb-2">{t('admin.pendingRanks')}</h2>
+          {mergedReqs.length === 0 && <p className="muted">{t('common.empty')}</p>}
+          <ul className="space-y-4">
+            {mergedReqs.map((r) => (
+              <li key={r.id} className="space-y-2">
+                <p>
+                  {r.profiles?.anime_nickname} (@{r.profiles?.username}) →{' '}
+                  <strong>{pickName(r.rank_definitions, lang)}</strong>
+                </p>
+                <p className="muted text-sm">{r.reason}</p>
+                <input
+                  className="input"
+                  placeholder={t('admin.reviewNote')}
+                  maxLength={500}
+                  value={notes[r.id] ?? ''}
+                  onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))}
+                />
+                <div className="flex gap-2 flex-wrap">
+                  <button
+                    className="btn btn-gold"
+                    disabled={busy}
+                    onClick={() => void review(r.id, true)}
+                  >
+                    {t('admin.approve')}
+                  </button>
+                  <button
+                    className="btn btn-ghost"
+                    disabled={busy || !(notes[r.id] ?? '').trim()}
+                    onClick={() => void review(r.id, false)}
+                  >
+                    {t('admin.reject')}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {(can('guilds.manage_members') || isAdmin) && visibleBranches.length > 0 && (
         <section className="card space-y-3">
           <h2 className="font-semibold">{t('admin.branchAdmins')}</h2>
           <select
@@ -724,7 +1054,7 @@ export default function Admin() {
             onChange={(e) => setLeaderGuild(e.target.value)}
           >
             <option value="">{t('admin.guild')}</option>
-            {branchChoices.map((g) => (
+            {visibleBranches.map((g) => (
               <option key={g.id} value={g.id}>
                 {GUILD_FLAGS} {guildDisplayName(g.name)}
               </option>
@@ -738,11 +1068,9 @@ export default function Admin() {
                   <button
                     type="button"
                     className="ms-1"
+                    disabled={busy}
                     aria-label={`${t('admin.removeBranchAdmin')} ${name}`}
-                    onClick={() => {
-                      setBranchAdmin(chosenBranch.slug, name, true);
-                      setAdminsTick((n) => n + 1);
-                    }}
+                    onClick={() => void removeBranchAdmin(name)}
                   >
                     ✕
                   </button>
@@ -755,27 +1083,28 @@ export default function Admin() {
             placeholder={t('admin.username')}
             aria-label={t('admin.username')}
             list="ak-local-members"
+            maxLength={60}
             value={leaderUser}
             onChange={(e) => setLeaderUser(e.target.value)}
           />
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
             <button
               className="btn btn-gold"
-              disabled={!leaderGuild || !leaderUser.trim()}
+              disabled={busy || !leaderGuild || !leaderUser.trim()}
               onClick={() => void assignAdmiral()}
             >
               {t('admin.addBranchAdmin')}
             </button>
             <button
               className="btn btn-ghost"
-              disabled={!leaderGuild || !leaderUser.trim()}
-              onClick={() => void removeBranchAdmin()}
+              disabled={busy || !leaderGuild || !leaderUser.trim()}
+              onClick={() => void removeBranchAdmin(leaderUser)}
             >
               {t('admin.removeBranchAdmin')}
             </button>
             <button
               className="btn btn-ghost"
-              disabled={!leaderGuild}
+              disabled={busy || !leaderGuild}
               onClick={() => void removeAdmiral()}
             >
               {t('admin.removeAdmiral')}
@@ -791,6 +1120,7 @@ export default function Admin() {
             placeholder={t('admin.username')}
             aria-label={t('admin.username')}
             list="ak-local-members"
+            maxLength={60}
             value={roleUser}
             onChange={(e) => setRoleUser(e.target.value)}
           />
@@ -801,23 +1131,26 @@ export default function Admin() {
             onChange={(e) => setRoleKey(e.target.value)}
           >
             <option value="">{t('admin.role')}</option>
-            {roleOptions(roles.data).filter((r) => r.key !== 'founder' && r.key !== 'president').map((r) => (
-              <option key={r.id} value={r.key}>
-                {pickName(r, lang)}
-              </option>
-            ))}
+            {roleOptions(roles.data)
+              .filter((r) => r.key !== 'founder' && r.key !== 'president')
+              .filter((r) => r.key !== 'vice_founder' || canGrantViceFounder)
+              .map((r) => (
+                <option key={r.id} value={r.key}>
+                  {pickName(r, lang)}
+                </option>
+              ))}
           </select>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
             <button
               className="btn btn-gold"
-              disabled={!roleKey || !roleUser.trim()}
+              disabled={busy || !roleKey || !roleUser.trim()}
               onClick={() => void grantRole()}
             >
               {t('admin.grant')}
             </button>
             <button
               className="btn btn-ghost"
-              disabled={!roleKey || !roleUser.trim()}
+              disabled={busy || !roleKey || !roleUser.trim() || isSelf(roleUser)}
               onClick={() => void revokeRole()}
             >
               {t('admin.revoke')}
@@ -825,21 +1158,23 @@ export default function Admin() {
           </div>
         </section>
       )}
-      {can('reports.view') && (
+      {(can('reports.view') || isPresident) && (
         <section className="card">
           <h2 className="font-semibold mb-2">{t('admin.reports')}</h2>
-          {reports.data?.length === 0 && <p className="muted">{t('common.empty')}</p>}
+          {mergedReports.length === 0 && <p className="muted">{t('common.empty')}</p>}
           <ul className="space-y-3">
-            {reports.data?.map((r) => (
+            {mergedReports.map((r) => (
               <li key={r.id}>
                 <p className="text-sm muted">
-                  {fmtDate(r.created_at, lang)} · {r.category}
+                  {fmtDate(r.created_at, lang)} · {t(`reports.categories.${r.category}`, r.category)}
+                  {r.reported ? ` · @${r.reported}` : ''}
                 </p>
                 <p className="whitespace-pre-wrap">{r.description}</p>
-                {can('reports.manage') && (
+                {(can('reports.manage') || isPresident) && (
                   <select
                     className="input mt-1"
                     aria-label={t('admin.setStatus')}
+                    disabled={busy}
                     value={r.status}
                     onChange={(e) => void setStatus(r.id, e.target.value)}
                   >
@@ -856,11 +1191,12 @@ export default function Admin() {
         </section>
       )}
       <AdminExtras />
-      {can('audit.view') && (
+      {(can('audit.view') || isPresident) && (
         <section className="card">
           <h2 className="font-semibold mb-2">{t('admin.audit')}</h2>
+          {mergedAudit.length === 0 && <p className="muted">{t('common.empty')}</p>}
           <ul className="space-y-1 text-sm">
-            {audit.data?.map((a) => (
+            {mergedAudit.map((a) => (
               <li key={a.id}>
                 <span className="muted">{fmtDate(a.created_at, lang)}</span> — {a.action}{' '}
                 {a.target_type ?? ''}

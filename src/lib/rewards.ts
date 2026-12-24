@@ -1,4 +1,5 @@
 // Achievements, tasks, events and the shop catalogue (virtual points).
+import { addDays, cairoDay, mondayOf } from './daily';
 export interface Achievement { key: string; icon: string; ar: string; en: string; reward: number; titleAr?: string; titleEn?: string }
 export const ACHIEVEMENTS: Achievement[] = [
   { key: 'first_game', icon: '🎰', ar: 'أول لعبة في الكازينو', en: 'First casino game', reward: 20 },
@@ -34,9 +35,15 @@ export const SHOP: ShopItem[] = [
   { key: 'vip_week', icon: '💎', ar: 'لقب VIP لمدة أسبوع', en: 'VIP title for a week', price: 500, titleAr: '💎 VIP', titleEn: '💎 VIP' },
 ];
 
+// Task periods turn over on Cairo time, like the daily streak: a daily
+// task resets at Cairo midnight and a weekly one on Monday.
 export function periodKey(period: 'daily' | 'weekly', now = new Date()): string {
-  if (period === 'daily') return now.toISOString().slice(0, 10);
-  const start = new Date(now);
-  start.setDate(now.getDate() - now.getDay());
-  return `w-${start.toISOString().slice(0, 10)}`;
+  const today = cairoDay(now);
+  return period === 'daily' ? today : `w-${mondayOf(today)}`;
+}
+
+// The Monday-to-Sunday span the weekly events on show belong to.
+export function eventWeek(now = new Date()): { from: string; to: string } {
+  const from = mondayOf(cairoDay(now));
+  return { from, to: addDays(from, 6) };
 }

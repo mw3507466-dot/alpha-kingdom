@@ -2,31 +2,62 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase, unwrap } from '../lib/supabase';
 import { useQuery } from '../hooks/useQuery';
+import { mergeContacts, readLocalContacts, type LocalContact } from '../lib/localContent';
 import type { Contact } from '../types/models';
 
 export function ContactList() {
   const { t, i18n } = useTranslation();
   const [copied, setCopied] = useState('');
-  const q = useQuery('contacts', () => unwrap<Contact[]>(supabase.from('support_contacts').select('*').order('sort_order')));
-  async function copy(c: Contact) {
+  const [copyFailed, setCopyFailed] = useState('');
+  const q = useQuery('contacts', () =>
+    unwrap<Contact[]>(
+      supabase.from('support_contacts').select('*').order('sort_order'),
+    ).catch(() => [] as Contact[]),
+  );
+  // Contacts the admin panel saved on this device fill in while the
+  // database table is not there; database contacts win when they exist.
+  const contacts = mergeContacts(q.data ?? [], readLocalContacts());
+
+  async function copy(c: LocalContact) {
+    setCopyFailed('');
     try {
       await navigator.clipboard.writeText(c.value);
       setCopied(c.id);
       setTimeout(() => setCopied(''), 1500);
     } catch {
-      /* clipboard unavailable: the value is visible and selectable */
+      // Say so instead of failing quietly; the value stays selectable.
+      setCopyFailed(c.id);
     }
   }
+  if (contacts.length === 0)
+    return q.loading ? (
+      <p className="muted">{t('common.loading')}</p>
+    ) : (
+      <p className="muted">{t('common.empty')}</p>
+    );
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      {q.data?.map((c) => (
+      {contacts.map((c) => (
         <div key={c.id} className="card">
           <p className="muted text-sm">{i18n.language === 'ar' ? c.label_ar : c.label_en}</p>
-          <p className="text-lg select-all" dir="ltr">{c.value}</p>
+          <p className="text-lg select-all" dir="ltr">
+            {c.value}
+          </p>
           <div className="flex gap-2 mt-2 flex-wrap">
-            <button className="btn btn-ghost" onClick={() => void copy(c)}>{copied === c.id ? t('common.copied') : t('common.copy')}</button>
-            {c.url && <a className="btn btn-gold" href={c.url} target="_blank" rel="noopener noreferrer">{t('support.openWhatsapp')}</a>}
+            <button className="btn btn-ghost" onClick={() => void copy(c)}>
+              {copied === c.id ? t('common.copied') : t('common.copy')}
+            </button>
+            {c.url && (
+              <a className="btn btn-gold" href={c.url} target="_blank" rel="noopener noreferrer">
+                {t('support.openWhatsapp')}
+              </a>
+            )}
           </div>
+          {copyFailed === c.id && (
+            <p className="error text-sm mt-2" role="alert">
+              {t('errors.generic')}
+            </p>
+          )}
         </div>
       ))}
     </div>

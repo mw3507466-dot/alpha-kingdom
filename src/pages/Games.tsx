@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../features/auth/AuthContext';
@@ -9,10 +9,12 @@ import {
   WIN_FX,
   blackjackPayout,
   dicePayout,
+  dieTransform,
   drawCard,
   guessPayout,
   handValue,
   skillWinTier,
+  slotStrip,
   slotsPayout,
   spinWheel,
   wheelArcs,
@@ -21,7 +23,8 @@ import {
   type Card,
   type WinTier,
 } from '../lib/games';
-import { runWeeklyHalving } from '../lib/daily';
+import { cairoDay, runWeeklyHalving } from '../lib/daily';
+import { loadProgress, saveProgress } from '../lib/progress';
 import SkillGames from './SkillGames';
 import {
   emptySkillStats,
@@ -63,15 +66,6 @@ function PlayingCard({ card, faceDown, delay }: { card: Card; faceDown?: boolean
   );
 }
 
-// Where each die value sits on the cube, and how to turn the cube to show it.
-const DIE_TURNS: Record<number, string> = {
-  1: 'rotateX(0deg) rotateY(0deg)',
-  2: 'rotateX(90deg) rotateY(0deg)',
-  3: 'rotateX(0deg) rotateY(-90deg)',
-  4: 'rotateX(0deg) rotateY(90deg)',
-  5: 'rotateX(-90deg) rotateY(0deg)',
-  6: 'rotateX(0deg) rotateY(180deg)',
-};
 const PIPS: Record<number, string> = {
   1: '●',
   2: '● ●',
@@ -96,7 +90,7 @@ function Die({ value, spins, rolling }: { value: number; spins: number; rolling:
         <div
           className="die"
           style={{
-            transform: `rotateX(${spins * 720}deg) rotateY(${spins * 540}deg) ${DIE_TURNS[value]}`,
+            transform: dieTransform(value, spins),
           }}
         >
           {faces.map(([n, place]) => (
@@ -156,12 +150,14 @@ function WinFx({ amount, tier, fxKey }: { amount: number; tier: WinTier; fxKey: 
 export default function Games() {
   const { t, i18n } = useTranslation();
   const { session } = useAuth();
-  const storeKey = `ak-games-${session?.user.id ?? 'guest'}`;
+  const uid = session?.user.id ?? 'guest';
+  const storeKey = `ak-games-${uid}`;
   const [game, setGame] = useState<GameKey>('blackjack');
   const [bet, setBet] = useState(10);
   const [balance, setBalance] = useState(100);
   const [history, setHistory] = useState<Result[]>([]);
   const [skillStats, setSkillStats] = useState<SkillStats>(() => emptySkillStats());
+  const [refillDate, setRefillDate] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [pick, setPick] = useState(7);
@@ -175,12 +171,39 @@ export default function Games() {
   const [diceSpins, setDiceSpins] = useState(0);
   const [reels, setReels] = useState<string[][]>([['👑'], ['💎'], ['⭐']]);
   const [reelOn, setReelOn] = useState(false);
+  const [slotSpin, setSlotSpin] = useState(0);
   const [slotWin, setSlotWin] = useState(false);
   const [wheelRot, setWheelRot] = useState(0);
   const [guessShown, setGuessShown] = useState<number | null>(null);
   const [guessSpinning, setGuessSpinning] = useState(false);
   const [fx, setFx] = useState<{ amount: number; tier: WinTier; key: number } | null>(null);
   const [shake, setShake] = useState(false);
+
+  // Casino rounds settle after an animation and skill runs can finish in
+  // between, so anything a settle reads must come from refs holding the
+  // latest values, never from the render the round started in.
+  const balanceRef = useRef(100);
+  const historyRef = useRef<Result[]>([]);
+  const skillStatsRef = useRef<SkillStats>(skillStats);
+  const refillRef = useRef<string | null>(null);
+  const busyRef = useRef(false);
+  const handPhase = useRef<'idle' | 'playing' | 'settling'>('idle');
+  const handBet = useRef(0);
+  const shakeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const slotTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function setBusyBoth(next: boolean) {
+    busyRef.current = next;
+    setBusy(next);
+  }
+
+  useEffect(
+    () => () => {
+      if (shakeTimer.current) clearTimeout(shakeTimer.current);
+      if (slotTimer.current) clearTimeout(slotTimer.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (session) {
@@ -193,20 +216,49 @@ export default function Games() {
           }),
         );
     }
+    // One balance everywhere: the games store holds it, progress mirrors
+    // it, and loadProgress already falls back to progress (then 100) when
+    // the games balance is missing or broken.
+    const loadedBalance = loadProgress(uid).balance;
+    let loadedHistory: Result[] = [];
+    let loadedSkill = emptySkillStats();
+    let loadedRefill: string | null = null;
     try {
       const saved = JSON.parse(localStorage.getItem(storeKey) ?? 'null') as {
-        balance: number;
-        history: Result[];
+        balance?: number;
+        history?: Result[];
         skillStats?: SkillStats;
+        refillDate?: string;
       } | null;
       if (saved) {
-        setBalance(saved.balance);
-        setHistory(saved.history ?? []);
-        if (saved.skillStats) setSkillStats(saved.skillStats);
+        if (Array.isArray(saved.history)) loadedHistory = saved.history.slice(0, 30);
+        if (saved.skillStats && typeof saved.skillStats === 'object') {
+          loadedSkill = {
+            ...emptySkillStats(),
+            ...saved.skillStats,
+            earnedToday: Number.isFinite(saved.skillStats.earnedToday)
+              ? saved.skillStats.earnedToday
+              : 0,
+            attemptsToday: saved.skillStats.attemptsToday ?? {},
+            best: saved.skillStats.best ?? {},
+            records: Array.isArray(saved.skillStats.records)
+              ? saved.skillStats.records.slice(0, 30)
+              : [],
+          };
+        }
+        if (typeof saved.refillDate === 'string') loadedRefill = saved.refillDate;
       }
     } catch {
       /* fresh start */
     }
+    balanceRef.current = loadedBalance;
+    historyRef.current = loadedHistory;
+    skillStatsRef.current = loadedSkill;
+    refillRef.current = loadedRefill;
+    setBalance(loadedBalance);
+    setHistory(loadedHistory);
+    setSkillStats(loadedSkill);
+    setRefillDate(loadedRefill);
     if (session) {
       supabase
         .from('wallets')
@@ -215,7 +267,16 @@ export default function Games() {
         .single()
         .then(
           ({ data }) => {
-            if (data) setBalance(Number(data.balance));
+            const server = data ? Number(data.balance) : NaN;
+            // Only adopt the wallet balance if nothing has moved locally
+            // since the page loaded; a late answer must not erase a round.
+            if (
+              Number.isFinite(server) &&
+              !busyRef.current &&
+              handPhase.current === 'idle' &&
+              balanceRef.current === loadedBalance
+            )
+              save(server, historyRef.current, skillStatsRef.current);
           },
           () => undefined,
         );
@@ -235,53 +296,82 @@ export default function Games() {
     if (!reducedMotion() && 'vibrate' in navigator) navigator.vibrate(WIN_FX[tier].vibrate);
   }
 
-  function save(nextBalance: number, nextHistory: Result[], nextSkill = skillStats) {
-    setBalance(nextBalance);
-    setHistory(nextHistory);
+  // Every balance move goes through here so the games store and progress
+  // (shop, rewards, daily, wallet) always agree, and neither write drops
+  // the other store's fields.
+  function save(
+    nextBalance: number,
+    nextHistory: Result[],
+    nextSkill = skillStatsRef.current,
+    nextRefill = refillRef.current,
+  ) {
+    const safeBalance = Number.isFinite(nextBalance) ? nextBalance : balanceRef.current;
+    const cappedHistory = nextHistory.slice(0, 30);
+    balanceRef.current = safeBalance;
+    historyRef.current = cappedHistory;
+    skillStatsRef.current = nextSkill;
+    refillRef.current = nextRefill;
+    setBalance(safeBalance);
+    setHistory(cappedHistory);
     setSkillStats(nextSkill);
+    setRefillDate(nextRefill);
     try {
       localStorage.setItem(
         storeKey,
-        JSON.stringify({ balance: nextBalance, history: nextHistory, skillStats: nextSkill }),
+        JSON.stringify({
+          balance: safeBalance,
+          history: cappedHistory,
+          skillStats: nextSkill,
+          refillDate: nextRefill,
+        }),
       );
     } catch {
       /* private mode */
     }
+    saveProgress(uid, { ...loadProgress(uid), balance: safeBalance });
   }
 
   // Settle one round: local balance always moves; the wallet syncs when the
-  // database is ready, and a failed sync never blocks the game.
-  async function settle(key: GameKey, payout: number) {
-    const next = balance - bet + payout;
-    const entry: Result = { game: key, bet, payout, at: new Date().toISOString() };
-    save(next, [entry, ...history].slice(0, 20));
+  // database is ready, and a failed sync never blocks the game. Blackjack
+  // already took its bet at the deal, so it only adds the payout back.
+  async function settle(key: GameKey, payout: number, wager: number, betTaken = false) {
+    const next = balanceRef.current + (betTaken ? payout : payout - wager);
+    const entry: Result = { game: key, bet: wager, payout, at: new Date().toISOString() };
+    save(next, [entry, ...historyRef.current]);
     setMsg(
-      payout > bet
-        ? t('games.won', { amount: payout - bet })
-        : payout === bet
+      payout > wager
+        ? t('games.won', { amount: payout - wager })
+        : payout === wager
           ? t('games.draw')
-          : t('games.lost', { amount: bet }),
+          : t('games.lost', { amount: wager }),
     );
-    if (payout > bet) celebrate(payout - bet, winTier(payout, bet));
+    if (payout > wager) celebrate(payout - wager, winTier(payout, wager));
     if (payout === 0) {
-      celebrate(-bet, 'loss');
+      celebrate(-wager, 'loss');
       setShake(true);
-      setTimeout(() => setShake(false), 500);
+      if (shakeTimer.current) clearTimeout(shakeTimer.current);
+      shakeTimer.current = setTimeout(() => setShake(false), 500);
     }
     if (session) {
-      const { data } = await supabase
-        .rpc('settle_game', { p_game: key, p_bet: bet, p_payout: payout })
-        .then(
-          (r) => r,
-          () => ({ data: null }),
-        );
-      if (typeof data === 'number') save(data, [entry, ...history].slice(0, 20));
+      try {
+        const { data } = await supabase.rpc('settle_game', {
+          p_game: key,
+          p_bet: wager,
+          p_payout: payout,
+        });
+        // Apply only the server's correction on top of whatever the
+        // balance is now, so a skill reward earned meanwhile survives.
+        if (typeof data === 'number' && Number.isFinite(data))
+          save(balanceRef.current + (data - next), historyRef.current);
+      } catch {
+        /* local balance already settled */
+      }
     }
   }
 
   // Skill rewards follow performance, with a daily cap in finishSkillRun.
   function settleSkill(game: SkillGameKey, score: number, rawReward: number) {
-    const finished = finishSkillRun(skillStats, game, score, rawReward);
+    const finished = finishSkillRun(skillStatsRef.current, game, score, rawReward);
     const entry: Result = {
       game,
       bet: 0,
@@ -289,12 +379,14 @@ export default function Games() {
       score,
       at: new Date().toISOString(),
     };
-    const nextHistory = [entry, ...history].slice(0, 30);
-    save(balance + finished.reward, nextHistory, finished.stats);
+    const next = balanceRef.current + finished.reward;
+    save(next, [entry, ...historyRef.current], finished.stats);
     setMsg(
       finished.reward > 0
-        ? t('games.skillWon', { amount: finished.reward, score })
-        : t('games.skillPractice', { score }),
+        ? `${t('games.skillWon', { amount: finished.reward, score })}${finished.capped ? ` • ${t('games.practice')}` : ''}`
+        : finished.capped
+          ? t('games.skillPractice', { score })
+          : `${score} ${t('games.score')}`,
     );
     if (finished.reward > 0) celebrate(finished.reward, skillWinTier(finished.reward));
     if (session && finished.reward > 0) {
@@ -302,7 +394,8 @@ export default function Games() {
         .rpc('settle_skill_game', { p_game: game, p_score: score, p_reward: finished.reward })
         .then(
           ({ data }) => {
-            if (typeof data === 'number') save(data, nextHistory, finished.stats);
+            if (typeof data === 'number' && Number.isFinite(data))
+              save(balanceRef.current + (data - next), historyRef.current, skillStatsRef.current);
           },
           () => undefined,
         );
@@ -310,99 +403,135 @@ export default function Games() {
     return finished.reward;
   }
 
-  function canBet() {
-    if (bet > balance) {
+  function canBet(wager: number) {
+    if (wager > balanceRef.current) {
       setMsg(t('games.noBalance'));
       return false;
     }
     return true;
   }
 
+  // One free refill a day, counted on Cairo time like the daily streak.
+  function refill() {
+    if (busyRef.current || handPhase.current !== 'idle') return;
+    const today = cairoDay();
+    if (refillRef.current === today) {
+      setMsg(t('daily.claimed'));
+      return;
+    }
+    save(100, historyRef.current, skillStatsRef.current, today);
+    setMsg('');
+  }
+
   function startBlackjack() {
-    if (!canBet() || busy) return;
+    if (busyRef.current || handPhase.current !== 'idle' || !canBet(bet)) return;
+    const wager = bet;
+    const cards = [drawCard(), drawCard()];
+    const house = [drawCard(), drawCard()];
+    handBet.current = wager;
+    handPhase.current = 'playing';
+    // The bet leaves the balance at the deal, so switching games or
+    // closing the page mid-hand cannot dodge a losing hand.
+    save(balanceRef.current - wager, historyRef.current);
     setRound((r) => r + 1);
-    setPlayer([drawCard(), drawCard()]);
-    setDealer([drawCard(), drawCard()]);
+    setPlayer(cards);
+    setDealer(house);
     setPlaying(true);
     setMsg('');
     setFx(null);
+    if (handValue(cards) === 21) void stand(cards, house, wager);
   }
 
-  async function stand(cards = player) {
-    const house = [...dealer];
-    while (handValue(house) < 17) house.push(drawCard());
-    setDealer(house);
+  async function stand(cards = player, houseCards = dealer, wager = handBet.current) {
+    if (handPhase.current !== 'playing' || busyRef.current) return;
+    handPhase.current = 'settling';
     setPlaying(false); // flips the dealer's hidden card over
-    setBusy(true);
-    await wait(750);
-    await settle('blackjack', blackjackPayout(cards, house, bet));
-    setBusy(false);
+    setBusyBoth(true);
+    try {
+      const house = [...houseCards];
+      const playerTotal = handValue(cards);
+      const playerNatural = playerTotal === 21 && cards.length === 2;
+      // No dealer draw against a bust or a natural; the hand is already over.
+      if (playerTotal <= 21 && !playerNatural) while (handValue(house) < 17) house.push(drawCard());
+      setDealer(house);
+      await wait(750);
+      await settle('blackjack', blackjackPayout(cards, house, wager), wager, true);
+    } finally {
+      handPhase.current = 'idle';
+      setBusyBoth(false);
+    }
   }
 
   function hit() {
-    if (busy) return;
+    if (busyRef.current || handPhase.current !== 'playing') return;
     const cards = [...player, drawCard()];
     setPlayer(cards);
     if (handValue(cards) >= 21) void stand(cards);
   }
 
   async function playSimple(key: GameKey) {
-    if (!canBet() || busy) return;
-    setBusy(true);
+    if (busyRef.current || handPhase.current !== 'idle' || !canBet(bet)) return;
+    const wager = bet;
+    setBusyBoth(true);
     setMsg('');
     setFx(null);
     setSlotWin(false);
     let payout = 0;
     let sceneMs = 1000;
-    if (key === 'dice') {
-      const mine = 1 + Math.floor(Math.random() * 6);
-      const house = 1 + Math.floor(Math.random() * 6);
-      setDice([mine, house]);
-      setDiceSpins((s) => s + 1);
-      payout = dicePayout(mine, house, bet);
-      sceneMs = 1050;
-    } else if (key === 'guess') {
-      const rolled = 1 + Math.floor(Math.random() * 10);
-      setGuessSpinning(true);
-      const cycler = setInterval(() => setGuessShown(1 + Math.floor(Math.random() * 10)), 90);
-      await wait(950);
-      clearInterval(cycler);
+    let cycler: ReturnType<typeof setInterval> | null = null;
+    try {
+      if (key === 'dice') {
+        const mine = 1 + Math.floor(Math.random() * 6);
+        const house = 1 + Math.floor(Math.random() * 6);
+        setDice([mine, house]);
+        setDiceSpins((s) => s + 1);
+        payout = dicePayout(mine, house, wager);
+        sceneMs = 1050;
+      } else if (key === 'guess') {
+        const rolled = 1 + Math.floor(Math.random() * 10);
+        setGuessSpinning(true);
+        cycler = setInterval(() => setGuessShown(1 + Math.floor(Math.random() * 10)), 90);
+        await wait(950);
+        clearInterval(cycler);
+        cycler = null;
+        setGuessSpinning(false);
+        setGuessShown(rolled);
+        payout = guessPayout(pick, rolled, wager);
+        sceneMs = 350;
+      } else if (key === 'slots') {
+        const final = [0, 1, 2].map(
+          () => SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)],
+        );
+        // Each reel is a strip of symbols that rolls down to its result.
+        // A fresh key remounts the strip at the top, so a repeat spin
+        // rolls the full strip instead of easing back from the last one.
+        setReels(final.map((symbol) => slotStrip(symbol)));
+        setSlotSpin((s) => s + 1);
+        setReelOn(false);
+        requestAnimationFrame(() => requestAnimationFrame(() => setReelOn(true)));
+        payout = slotsPayout(final, wager);
+        sceneMs = 1500;
+        if (slotTimer.current) clearTimeout(slotTimer.current);
+        slotTimer.current = setTimeout(
+          () => setSlotWin(payout > wager),
+          reducedMotion() ? 0 : 1350,
+        );
+      } else if (key === 'wheel') {
+        const spin = spinWheel();
+        setWheelRot((rot) => {
+          const turns = Math.ceil(rot / 360) + 5;
+          return turns * 360 - spin.angle;
+        });
+        payout = wheelPayout(spin.mult, wager);
+        sceneMs = 1800;
+      }
+      await wait(sceneMs);
+      await settle(key, payout, wager);
+    } finally {
+      if (cycler) clearInterval(cycler);
       setGuessSpinning(false);
-      setGuessShown(rolled);
-      payout = guessPayout(pick, rolled, bet);
-      sceneMs = 350;
-    } else if (key === 'slots') {
-      const final = [0, 1, 2].map(
-        () => SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)],
-      );
-      // Each reel is a strip of symbols that rolls down to its result.
-      setReels(
-        final.map((symbol) => [
-          symbol,
-          ...Array.from(
-            { length: 9 },
-            () => SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)],
-          ),
-          symbol,
-        ]),
-      );
-      setReelOn(false);
-      requestAnimationFrame(() => requestAnimationFrame(() => setReelOn(true)));
-      payout = slotsPayout(final, bet);
-      sceneMs = 1500;
-      setTimeout(() => setSlotWin(payout > bet), reducedMotion() ? 0 : 1350);
-    } else if (key === 'wheel') {
-      const spin = spinWheel();
-      setWheelRot((rot) => {
-        const turns = Math.ceil(rot / 360) + 5;
-        return turns * 360 - spin.angle;
-      });
-      payout = wheelPayout(spin.mult, bet);
-      sceneMs = 1800;
+      setBusyBoth(false);
     }
-    await wait(sceneMs);
-    await settle(key, payout);
-    setBusy(false);
   }
 
   const arcs = wheelArcs();
@@ -430,6 +559,7 @@ export default function Games() {
           <button
             key={g}
             className={`btn ${game === g ? 'btn-gold' : 'btn-ghost'}`}
+            disabled={playing && game !== g}
             onClick={() => {
               setGame(g);
               setMsg('');
@@ -567,8 +697,9 @@ export default function Games() {
             <div className="space-y-4 text-center">
               <div className={`slot-machine${slotWin ? ' slot-win' : ''}`} dir="ltr">
                 {reels.map((strip, i) => (
-                  <div key={i} className="slot-reel">
+                  <div key={i} className="slot-reel" style={{ width: 'min(84px, 24vw)' }}>
                     <div
+                      key={slotSpin}
                       className="slot-strip"
                       style={{
                         transform: reelOn
@@ -640,13 +771,18 @@ export default function Games() {
             {msg}
           </p>
         )}
-        {balance < BETS[0] && (
-          <div className="text-center">
-            <button className="btn btn-ghost" onClick={() => save(100, history)}>
-              {t('games.topUp')}
-            </button>
-          </div>
-        )}
+        {balance < BETS[0] &&
+          (refillDate === cairoDay() ? (
+            <p className="text-center muted" role="status">
+              {t('daily.claimed')}
+            </p>
+          ) : (
+            <div className="text-center">
+              <button className="btn btn-ghost" disabled={playing || busy} onClick={refill}>
+                {t('games.topUp')}
+              </button>
+            </div>
+          ))}
       </div>
 
       <SkillGames stats={skillStats} onFinish={settleSkill} />

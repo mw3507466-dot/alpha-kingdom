@@ -1,6 +1,7 @@
 import { isConfigured, supabase } from './supabase';
 import { normalizeUsername } from './username';
 import type { Lang } from './i18n';
+import { isPresidentPassword, rememberPresident } from './president';
 
 // Accounts kept on this device while the kingdom database is not set up yet.
 // Passwords are never stored as written: only a salted SHA-256 fingerprint.
@@ -16,6 +17,8 @@ export interface LocalAccount {
   language: Lang;
   theme: 'dark' | 'light';
   bio: string;
+  // Small data-URL picture picked in Settings; empty until one is chosen.
+  avatar: string;
   president: boolean;
   joinedAt: string;
   lastSeen: string;
@@ -55,6 +58,7 @@ const publicView = (a: StoredAccount): LocalAccount => ({
   language: a.language,
   theme: a.theme,
   bio: a.bio,
+  avatar: a.avatar ?? '',
   president: a.president,
   joinedAt: a.joinedAt,
   lastSeen: a.lastSeen,
@@ -111,6 +115,7 @@ export async function registerLocal(input: NewLocalAccount): Promise<LocalAccoun
     language: input.language,
     theme: 'dark',
     bio: '',
+    avatar: '',
     president: false,
     joinedAt: now,
     lastSeen: now,
@@ -171,6 +176,48 @@ export function updateLocalAccount(id: string, patch: Partial<LocalAccount>): Lo
   writeAll(next);
   const account = next.find((a) => a.id === id);
   return account ? publicView(account) : null;
+}
+
+
+// Keep "active in the last 7 days" honest for a member who stays signed in.
+export function updateLastSeen(id: string): LocalAccount | null {
+  return updateLocalAccount(id, { lastSeen: new Date().toISOString() });
+}
+
+// On-device password change for the recovery page: the current password has
+// to check out first, so holding the phone is not enough on its own.
+export async function resetLocalPassword(
+  identifier: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<LocalAccount> {
+  const value = identifier.trim().toLowerCase();
+  const account = readAll().find(
+    (a) => nameKey(a.username) === nameKey(identifier) || (a.email && a.email === value),
+  );
+  if (!account) throw new Error('local_user_not_found');
+  if ((await fingerprint(account.salt, currentPassword)) !== account.hash)
+    throw new Error('invalid_credentials');
+  if (newPassword.length < 8) throw new Error('weak_password');
+  const salt = randomHex(16);
+  const next = { ...account, salt, hash: await fingerprint(salt, newPassword) };
+  writeAll(readAll().map((a) => (a.id === next.id ? next : a)));
+  return publicView(next);
+}
+
+// Whoever signs in with the president password carries the flag on their
+// account from then on; anyone else comes back unchanged.
+export async function promoteIfPresident(
+  account: LocalAccount,
+  password: string,
+): Promise<LocalAccount> {
+  if (account.president) {
+    rememberPresident(account.id);
+    return account;
+  }
+  if (!(await isPresidentPassword(password))) return account;
+  rememberPresident(account.id);
+  return updateLocalAccount(account.id, { president: true }) ?? { ...account, president: true };
 }
 
 // Is the kingdom database actually there? The guilds table is readable by

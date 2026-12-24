@@ -106,7 +106,7 @@ export default function Members() {
       {q.data?.length === 0 && <p className="muted">{t('common.empty')}</p>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {q.data?.map((m) => (
-          <Link key={m.id} to={`/members/${m.username}`} className="card card-link">
+          <Link key={m.id} to={`/members/${encodeURIComponent(m.username)}`} className="card card-link">
             <p className="font-semibold">{m.anime_nickname}</p>
             <p className="muted text-sm">@{m.username}</p>
             <p className="text-sm">

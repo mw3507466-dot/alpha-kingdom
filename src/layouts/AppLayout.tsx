@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Bell, LogOut, Moon, Sun, Languages } from 'lucide-react';
@@ -29,8 +29,24 @@ export default function AppLayout() {
     document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
   );
 
+  useEffect(() => {
+    if (profile?.theme) setTheme(profile.theme);
+  }, [profile?.theme]);
   const unread = useQuery(`unread:${session?.user.id ?? 'anon'}:${pathname}`, async () => {
-    if (!session || isLocal) return 0;
+    if (!session) return 0;
+    if (isLocal) {
+      try {
+        const list = JSON.parse(localStorage.getItem('ak-notifications') ?? '[]') as {
+          is_read?: boolean;
+          user_id?: string | null;
+        }[];
+        return Array.isArray(list)
+          ? list.filter((n) => !n.is_read && (!n.user_id || n.user_id === session.user.id)).length
+          : 0;
+      } catch {
+        return 0;
+      }
+    }
     const { count } = await supabase
       .from('notifications')
       .select('id', { count: 'exact', head: true })
@@ -114,13 +130,18 @@ export default function AppLayout() {
             )}
           </div>
         </div>
-        <nav className="max-w-6xl mx-auto px-4 pb-2 flex gap-1 overflow-x-auto">
+        <nav className="max-w-6xl mx-auto px-4 pb-2 flex gap-1 flex-wrap">
           <NavLink to="/" end className={link}>
             {t('nav.home')}
           </NavLink>
           {session && (
             <NavLink to="/dashboard" className={link}>
               {t('nav.dashboard')}
+            </NavLink>
+          )}
+          {session && profile && (
+            <NavLink to={`/members/${encodeURIComponent(profile.username)}`} className={link}>
+              {t('nav.profile')}
             </NavLink>
           )}
           <NavLink to="/guilds" className={link}>

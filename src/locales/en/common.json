@@ -239,7 +239,9 @@
   "support": {
     "title": "Technical support and official contacts",
     "note": "Contact is always started by you. This website cannot read, monitor, or send WhatsApp messages and has no access to WhatsApp groups.",
-    "openWhatsapp": "Open WhatsApp chat"
+    "openWhatsapp": "Open WhatsApp chat",
+    "empty": "No contacts added yet. The president can add them from the admin panel.",
+    "copyFailed": "Copy failed. Copy the value from the screen yourself."
   },
   "help": {
     "title": "Help Center",
@@ -273,7 +275,8 @@
       "title_granted": "Your title is now: {{title}}",
       "role_granted": "You were appointed to an admin role.",
       "news_published": "New kingdom news."
-    }
+    },
+    "empty": "No notifications yet."
   },
   "settings": {
     "title": "Account settings",
@@ -361,7 +364,10 @@
     "position": "Position",
     "holderName": "Holder name",
     "addHolder": "Add holder",
-    "removeHolder": "Remove"
+    "removeHolder": "Remove",
+    "localMode": "The database is not set up yet, so every change here is saved on this device only until it is ready.",
+    "noGuild": "No branch",
+    "addContact": "Add contact"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -393,7 +399,9 @@
     "no_salary": "This member has no salary set.",
     "local_user_not_found": "That name is not registered on this device yet. Create an account first or check the name.",
     "username_taken": "That username is already taken.",
-    "email_taken": "That email is already registered; log in with it."
+    "email_taken": "That email is already registered; log in with it.",
+    "backend_down": "The database is not set up yet, so work is saved on this device only.",
+    "invalid_url": "That link is not valid. Use a WhatsApp link starting with https://chat.whatsapp.com/ or https://wa.me/"
   },
   "reports": {
     "title": "Submit a report",
@@ -523,7 +531,9 @@
     "done": "Done ✅",
     "locked": "Locked",
     "claimed": "You received {{amount}} points 👑",
-    "prize": "Prize {{amount}} points"
+    "prize": "Prize {{amount}} points",
+    "loginNeeded": "Log in first to claim, so the points are saved to your account 👑",
+    "taskNotDone": "You have not finished this task yet. Do it first, then claim the reward."
   },
   "shop": {
     "title": "Kingdom shop 🛍️",
@@ -531,6 +541,10 @@
     "buy": "Buy",
     "equip": "Use title",
     "bought": "Congrats! The title is yours 👑",
-    "equipped": "Title equipped ✅"
+    "equipped": "Title equipped ✅",
+    "loginNeeded": "Log in first to buy, so the title is saved to your account 👑"
+  },
+  "recovery": {
+    "localNote": "Email password recovery needs the database. Until it is ready, change your password on this device with your current password."
   }
 }

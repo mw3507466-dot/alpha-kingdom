@@ -81,7 +81,7 @@ function MemberCard({ m }: { m: GuildMember }) {
         </span>
       )}
       <div className="min-w-0">
-        <Link className="underline font-semibold" to={`/members/${m.username}`}>
+        <Link className="underline font-semibold" to={`/members/${encodeURIComponent(m.username)}`}>
           {name}
         </Link>
         <p className="muted text-sm">

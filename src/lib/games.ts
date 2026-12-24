@@ -36,15 +36,37 @@ export function handValue(cards: Card[]): number {
   return total;
 }
 
-// Returns the payout (stake back + winnings), 0 on a loss.
+// Returns the payout (stake back + winnings), 0 on a loss. A natural
+// (21 in two cards) beats a 21 built from three or more cards, and only
+// pushes against another natural.
 export function blackjackPayout(player: Card[], dealer: Card[], bet: number): number {
   const p = handValue(player);
   const d = handValue(dealer);
   if (p > 21) return 0;
-  if (p === 21 && player.length === 2 && d !== 21) return Math.floor(bet * 2.5);
+  const playerNatural = p === 21 && player.length === 2;
+  const dealerNatural = d === 21 && dealer.length === 2;
+  if (playerNatural) return dealerNatural ? bet : Math.floor(bet * 2.5);
+  if (dealerNatural) return 0;
   if (d > 21 || p > d) return bet * 2;
   if (p === d) return bet;
   return 0;
+}
+
+// Where each die value sits on the cube, and how to turn the cube to show
+// it. The spin added on top must be whole turns on both axes: a half turn
+// would leave the opposite face showing instead of the rolled one.
+const DIE_TURNS: Record<number, string> = {
+  1: 'rotateX(0deg) rotateY(0deg)',
+  2: 'rotateX(90deg) rotateY(0deg)',
+  3: 'rotateX(0deg) rotateY(-90deg)',
+  4: 'rotateX(0deg) rotateY(90deg)',
+  5: 'rotateX(-90deg) rotateY(0deg)',
+  6: 'rotateX(0deg) rotateY(180deg)',
+};
+
+export function dieTransform(value: number, spins: number): string {
+  const turn = DIE_TURNS[value] ?? DIE_TURNS[1];
+  return `rotateX(${spins * 720}deg) rotateY(${spins * 720}deg) ${turn}`;
 }
 
 export function dicePayout(player: number, house: number, bet: number): number {
@@ -58,6 +80,16 @@ export function guessPayout(pick: number, rolled: number, bet: number): number {
 }
 
 export const SLOT_SYMBOLS = ['👑', '💎', '⭐', '🍒', '🔔', '7️⃣'];
+
+// One reel strip: random symbols rolling past, with the result last so the
+// strip lands on it. The first cell is never the result, otherwise a repeat
+// spin would look like the reel barely moved.
+export function slotStrip(symbol: string, rng: () => number = Math.random): string[] {
+  const pick = () => SLOT_SYMBOLS[Math.floor(rng() * SLOT_SYMBOLS.length)];
+  let first = pick();
+  while (first === symbol) first = pick();
+  return [first, ...Array.from({ length: 9 }, pick), symbol];
+}
 
 export function slotsPayout(reels: string[], bet: number): number {
   if (reels[0] === reels[1] && reels[1] === reels[2])

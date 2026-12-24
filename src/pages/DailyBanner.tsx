@@ -16,7 +16,7 @@ import {
 
 // Daily streak claim, shield count and the weekly halving countdown.
 // The halving runs on the first visit of the week and says so plainly.
-export default function DailyBanner() {
+export default function DailyBanner({ onClaim }: { onClaim?: (reward: number) => void } = {}) {
   const { t, i18n } = useTranslation();
   const { session } = useAuth();
   const uid = session?.user.id ?? '';
@@ -54,10 +54,16 @@ export default function DailyBanner() {
   function claim() {
     const result = claimDailyReward(uid);
     setState(loadDaily(uid));
-    if (result.shieldUsed) setNotice(t('daily.shieldUsed'));
-    else if (result.restarted) setNotice(t('daily.restarted'));
-    else if (result.shieldEarned) setNotice(t('daily.shieldEarned'));
-    else setNotice(t('daily.got', { amount: fmtNumber(result.reward, i18n.language) }));
+    // The reward amount is always in the notice; shield news rides along.
+    const parts = [t('daily.got', { amount: fmtNumber(result.reward, i18n.language) })];
+    if (result.shieldUsed) parts.push(t('daily.shieldUsed'));
+    else if (result.restarted) parts.push(t('daily.restarted'));
+    if (result.shieldEarned) parts.push(t('daily.shieldEarned'));
+    setNotice(parts.join(' · '));
+    if (!result.alreadyClaimed) {
+      onClaim?.(result.reward);
+      window.dispatchEvent(new CustomEvent('ak-balance-changed', { detail: result.reward }));
+    }
   }
 
   return (
@@ -85,7 +91,7 @@ export default function DailyBanner() {
             className={`streak-day${i + 1 < cycleDay || (claimedToday && i + 1 === cycleDay) ? ' done' : ''}${!claimedToday && i + 1 === cycleDay ? ' next' : ''}`}
           >
             <small>{t('daily.day', { count: i + 1 })}</small>
-            <strong>{fmtNumber(reward, i18n.language)} 🪙</strong>
+            <strong>{fmtNumber(reward, i18n.language)} <span className="streak-coin">🪙</span></strong>
           </span>
         ))}
       </div>

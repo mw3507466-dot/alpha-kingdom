@@ -1615,3 +1615,34 @@ body {
     max-width: 100%;
   }
 }
+
+/* Long decorated names and text wrap instead of clipping off-screen. */
+.card,
+.badge,
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
+}
+.badge {
+  max-width: 100%;
+}
+.input {
+  min-width: 0;
+}
+
+/* Streak cells stay inside their column on small phones: the coin goes,
+   the reward number stays. */
+.streak-day strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 640px) {
+  .streak-day .streak-coin {
+    display: none;
+  }
+  .streak-day strong {
+    font-size: 0.78rem;
+  }
+}

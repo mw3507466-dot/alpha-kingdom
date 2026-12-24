@@ -1,40 +1,103 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase, unwrap } from '../lib/supabase';
 import { useQuery } from '../hooks/useQuery';
+import { useAuth } from '../features/auth/AuthContext';
 import { fmtDate, fmtNumber } from '../lib/format';
+import {
+  listLocalNotifications,
+  markAllLocalRead,
+  markLocalRead,
+  type LocalNotification,
+} from '../lib/localContent';
 import type { NotificationRow } from '../types/models';
 
 export default function Notifications() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const q = useQuery('notifs', () => unwrap<NotificationRow[]>(supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(100)));
+  const { session } = useAuth();
+  const uid = session?.user.id ?? '';
+  const [localTick, setLocalTick] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const q = useQuery(`notifs:${uid}`, () =>
+    unwrap<NotificationRow[]>(
+      supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(100),
+    ).catch(() => [] as NotificationRow[]),
+  );
+
+  // Database rows win; notifications raised on this device (a published
+  // announcement, a transfer that landed) show alongside them.
+  void localTick;
+  const seen = new Set((q.data ?? []).map((n) => n.id));
+  const items: LocalNotification[] = [
+    ...((q.data ?? []) as LocalNotification[]),
+    ...listLocalNotifications(uid).filter((n) => !seen.has(n.id)),
+  ].sort((a, b) => b.created_at.localeCompare(a.created_at));
+
   async function markAll() {
-    await supabase.from('notifications').update({ is_read: true }).eq('is_read', false);
+    if (busy) return;
+    setBusy(true);
+    markAllLocalRead(uid);
+    setLocalTick((n) => n + 1);
+    await supabase
+      .from('notifications')
+      .update({ is_read: true })
+      .eq('is_read', false)
+      .then(
+        () => undefined,
+        () => undefined,
+      );
+    setBusy(false);
     q.reload();
   }
-  async function markOne(id: string) {
-    await supabase.from('notifications').update({ is_read: true }).eq('id', id);
+  async function markOne(n: LocalNotification) {
+    if (n.id.startsWith('local-notif-')) {
+      markLocalRead(n.id);
+      setLocalTick((x) => x + 1);
+      return;
+    }
+    await supabase
+      .from('notifications')
+      .update({ is_read: true })
+      .eq('id', n.id)
+      .then(
+        () => undefined,
+        () => undefined,
+      );
     q.reload();
   }
   function text(n: NotificationRow): string {
-    const params = { ...n.params, ...(typeof n.params.amount === 'number' ? { amount: fmtNumber(n.params.amount, lang) } : {}),
-      ...(typeof n.params.delta === 'number' ? { delta: fmtNumber(n.params.delta, lang) } : {}) };
+    const params = {
+      ...n.params,
+      ...(typeof n.params.amount === 'number'
+        ? { amount: fmtNumber(n.params.amount, lang) }
+        : {}),
+      ...(typeof n.params.delta === 'number' ? { delta: fmtNumber(n.params.delta, lang) } : {}),
+    };
     const key = `notifications.types.${n.type}`;
-    return i18n.exists(key) ? t(key, params) : t('notifications.types.unknown');
+    const line = i18n.exists(key) ? t(key, params) : t('notifications.types.unknown');
+    const title = typeof n.params.title === 'string' ? n.params.title : '';
+    return title && !line.includes(title) ? `${line} ${title}` : line;
   }
   return (
     <div className="space-y-4 max-w-2xl">
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-semibold">{t('notifications.title')}</h1>
-        <button className="btn btn-ghost" onClick={() => void markAll()}>{t('notifications.markAll')}</button>
+        <button className="btn btn-ghost" disabled={busy} onClick={() => void markAll()}>
+          {t('notifications.markAll')}
+        </button>
       </div>
-      {q.data?.length === 0 && <p className="muted">{t('common.empty')}</p>}
+      {items.length === 0 && !q.loading && <p className="muted">{t('common.empty')}</p>}
       <ul className="space-y-2">
-        {q.data?.map((n) => (
+        {items.map((n) => (
           <li key={n.id} className={`card ${n.is_read ? 'opacity-70' : 'border-[var(--gold)]'}`}>
             <p>{text(n)}</p>
             <p className="muted text-sm">{fmtDate(n.created_at, lang)}</p>
-            {!n.is_read && <button className="btn btn-ghost mt-2" onClick={() => void markOne(n.id)}>{t('notifications.markRead')}</button>}
+            {!n.is_read && (
+              <button className="btn btn-ghost mt-2" onClick={() => void markOne(n)}>
+                {t('notifications.markRead')}
+              </button>
+            )}
           </li>
         ))}
       </ul>

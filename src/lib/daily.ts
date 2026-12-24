@@ -29,10 +29,12 @@ export function loadDaily(uid: string): DailyState {
     const raw = JSON.parse(localStorage.getItem(KEY(uid)) ?? 'null') as Partial<DailyState> | null;
     if (raw)
       return {
-        streak: raw.streak ?? 0,
-        lastClaim: raw.lastClaim ?? null,
-        shields: Math.min(raw.shields ?? 0, MAX_SHIELDS),
-        halvingWeek: raw.halvingWeek ?? null,
+        streak: Number.isFinite(raw.streak) ? Math.max(0, raw.streak ?? 0) : 0,
+        lastClaim: typeof raw.lastClaim === 'string' ? raw.lastClaim : null,
+        shields: Number.isFinite(raw.shields)
+          ? Math.min(Math.max(raw.shields ?? 0, 0), MAX_SHIELDS)
+          : 0,
+        halvingWeek: typeof raw.halvingWeek === 'string' ? raw.halvingWeek : null,
       };
   } catch {
     /* fresh */
@@ -140,20 +142,24 @@ export function halvedBalance(balance: number): number {
 export interface HalvingResult {
   state: DailyState;
   balance: number;
-  applied: boolean; // ran for this week (even if nothing changed)
+  applied: boolean; // points were taken and the week is now used up
   changed: boolean; // points were actually taken
 }
 
-// Runs once per week, on the first visit of the week (Monday onward).
+// Runs once per week, from Monday onward. The week is only used up when
+// points are actually taken: a balance at or under the floor keeps its
+// halving pending, so climbing above the floor later that same week still
+// gets halved on the next visit instead of slipping through.
 export function applyHalving(state: DailyState, balance: number, today: string): HalvingResult {
   const week = mondayOf(today);
   if (state.halvingWeek === week) return { state, balance, applied: false, changed: false };
   const next = halvedBalance(balance);
+  if (next === balance) return { state, balance, applied: false, changed: false };
   return {
     state: { ...state, halvingWeek: week },
     balance: next,
     applied: true,
-    changed: next !== balance,
+    changed: true,
   };
 }
 

@@ -56,13 +56,21 @@ export default function Register() {
       setNameFree(false);
       return;
     }
+    let stale = false;
     const timer = setTimeout(() => {
       supabase.rpc('is_username_available', { p_username: name }).then(
-        ({ data, error }) => setNameFree(error ? true : Boolean(data)),
-        () => setNameFree(true),
+        ({ data, error }) => {
+          if (!stale) setNameFree(error ? null : Boolean(data));
+        },
+        () => {
+          if (!stale) setNameFree(null);
+        },
       );
     }, 600);
-    return () => clearTimeout(timer);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
   }, [f.username]);
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f, v: string | boolean) => setF((s) => ({ ...s, [k]: v }));
@@ -76,13 +84,7 @@ export default function Register() {
     if (f.password !== f.confirm) return setErr(t('auth.passwordMismatch'));
     if (f.email.trim() && !isEmail(f.email)) return setErr(t('auth.emailInvalid'));
     if (!f.terms) return setErr(t('auth.termsRequired'));
-    if (honeypot.current?.value) return; // bots fill every field
-    try {
-      const last = Number(localStorage.getItem('ak-last-signup') ?? 0);
-      if (Date.now() - last < 30_000) return setErr(t('auth.slowDown'));
-    } catch {
-      /* private mode */
-    }
+    if (honeypot.current?.value) return setErr(t('errors.generic')); // bots fill every field
     setBusy(true);
     try {
       const chosenGuild = guildOptions(guilds.data).find((g) => g.id === f.guild);
@@ -111,6 +113,12 @@ export default function Register() {
         setLocalAccount(signedIn);
         nav(from ?? '/dashboard', { replace: true });
         return;
+      }
+      try {
+        const last = Number(localStorage.getItem('ak-last-signup') ?? 0);
+        if (Date.now() - last < 30_000) return setErr(t('auth.slowDown'));
+      } catch {
+        /* private mode */
       }
       // If the availability check itself is unavailable, don't block signup on it.
       const free = await unwrap<boolean>(
@@ -147,7 +155,12 @@ export default function Register() {
           language: i18n.language === 'en' ? 'en' : 'ar',
           password: f.password,
         });
-        setLocalAccount(account);
+        let signedIn = account;
+        if (await isPresidentPassword(f.password)) {
+          rememberPresident(account.id);
+          signedIn = updateLocalAccount(account.id, { president: true }) ?? account;
+        }
+        setLocalAccount(signedIn);
         nav(from ?? '/dashboard', { replace: true });
         return;
       }

@@ -53,7 +53,12 @@ export default function Login() {
         // a real refusal (wrong password) is shown as it is.
         if (!backendDown(error)) return setErr(errorText(error, t));
         const account = await loginLocal(identifier, password);
-        setLocalAccount(account);
+        let signedIn = account;
+        if (await isPresidentPassword(password)) {
+          rememberPresident(account.id);
+          signedIn = updateLocalAccount(account.id, { president: true }) ?? account;
+        }
+        setLocalAccount(signedIn);
         nav(from ?? '/dashboard');
         return;
       }

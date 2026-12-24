@@ -1,5 +1,10 @@
 // Local progress for tasks/achievements/shop. Syncs to the database when it
 // is ready; until then everything still works on the device.
+//
+// The balance lives in two stores: ak-progress (shop/rewards/daily/wallet)
+// and ak-games (casino history and skill stats). They must never drift
+// apart, so the games balance is the one everyone reads, and every write
+// below updates both stores while keeping the other fields untouched.
 export interface Progress {
   balance: number;
   claimedTasks: string[];
@@ -9,33 +14,54 @@ export interface Progress {
 }
 
 const KEY = (uid: string) => `ak-progress-${uid}`;
+const GAMES_KEY = (uid: string) => `ak-games-${uid}`;
+
+const finiteBalance = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) ? value : null;
+
+function readJson(key: string): Record<string, unknown> | null {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) ?? 'null') as unknown;
+    return raw && typeof raw === 'object' && !Array.isArray(raw)
+      ? (raw as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+const stringList = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 
 export function loadProgress(uid: string): Progress {
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY(uid)) ?? 'null') as Partial<Progress> | null;
-    if (raw) {
-      return {
-        balance: raw.balance ?? 100,
-        claimedTasks: raw.claimedTasks ?? [],
-        claimedAchievements: raw.claimedAchievements ?? [],
-        owned: raw.owned ?? [],
-        title: raw.title ?? '',
-      };
-    }
-  } catch { /* fresh */ }
-  // share the casino balance when there is one
-  try {
-    const games = JSON.parse(localStorage.getItem(`ak-games-${uid}`) ?? 'null') as { balance?: number } | null;
-    if (games?.balance !== undefined)
-      return { balance: games.balance, claimedTasks: [], claimedAchievements: [], owned: [], title: '' };
-  } catch { /* ignore */ }
-  return { balance: 100, claimedTasks: [], claimedAchievements: [], owned: [], title: '' };
+  const raw = readJson(KEY(uid));
+  const games = readJson(GAMES_KEY(uid));
+  // Games write their balance on every round, so when it is there it is the
+  // freshest one; a stale progress snapshot must not resurrect old points.
+  const balance = finiteBalance(games?.balance) ?? finiteBalance(raw?.balance) ?? 100;
+  return {
+    balance,
+    claimedTasks: stringList(raw?.claimedTasks),
+    claimedAchievements: stringList(raw?.claimedAchievements),
+    owned: stringList(raw?.owned),
+    title: typeof raw?.title === 'string' ? raw.title : '',
+  };
 }
 
 export function saveProgress(uid: string, progress: Progress) {
+  // A broken balance must not wipe the stored one.
+  const balance = finiteBalance(progress.balance) ?? loadProgress(uid).balance;
   try {
-    localStorage.setItem(KEY(uid), JSON.stringify(progress));
-    const games = JSON.parse(localStorage.getItem(`ak-games-${uid}`) ?? '{"history":[]}') as object;
-    localStorage.setItem(`ak-games-${uid}`, JSON.stringify({ ...games, balance: progress.balance }));
-  } catch { /* private mode */ }
+    localStorage.setItem(KEY(uid), JSON.stringify({ ...progress, balance }));
+  } catch {
+    /* private mode */
+  }
+  try {
+    // Keep history, skill stats, the refill date and anything else the
+    // games store holds; only the balance moves with progress.
+    const games = readJson(GAMES_KEY(uid)) ?? { history: [] };
+    localStorage.setItem(GAMES_KEY(uid), JSON.stringify({ ...games, balance }));
+  } catch {
+    /* private mode */
+  }
 }

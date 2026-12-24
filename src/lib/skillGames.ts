@@ -1,4 +1,6 @@
 // Skill games: the better you play, the more virtual points you earn.
+import { cairoDay } from './daily';
+
 export type SkillGameKey = 'penalty' | 'target' | 'memory' | 'reaction' | 'dodge';
 
 export const SKILL_GAMES: SkillGameKey[] = ['penalty', 'target', 'memory', 'reaction', 'dodge'];
@@ -29,10 +31,10 @@ export const emptySkillStats = (date = todayKey()): SkillStats => ({
   records: [],
 });
 
+// The skill day rolls over at Cairo midnight, same as the daily streak,
+// whatever timezone the phone is in.
 export function todayKey(now = new Date()): string {
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${now.getFullYear()}-${month}-${day}`;
+  return cairoDay(now);
 }
 
 const clamp = (value: number, min: number, max: number) =>

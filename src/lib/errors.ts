@@ -29,12 +29,24 @@ const MAP: Array<[string, string]> = [
   ['kick_request_pending', 'kick_request_pending'],
   ['salary_not_due', 'salary_not_due'],
   ['no_salary', 'no_salary'],
+  ['request_pending', 'request_pending'],
+  ['already_warned', 'already_warned'],
   ['forbidden', 'forbidden'],
   ['row-level security', 'forbidden'],
 ];
 
+// The kingdom tables are not set up yet (or the network is gone): callers
+// use this to fall back to the on-device stores instead of showing an error.
+export function isBackendDown(e: unknown): boolean {
+  const msg = e instanceof Error ? e.message : String(e ?? '');
+  return /PGRST20[25]|42P01|42883|could not find the (table|function)|does not exist|schema cache|failed to fetch|network|load failed/i.test(
+    msg,
+  );
+}
+
 export function errorText(e: unknown, t: TFunction): string {
   const msg = e instanceof Error ? e.message : String(e);
+  if (isBackendDown(e)) return t('errors.backend_down');
   const hit = MAP.find(([needle]) => msg.includes(needle));
   return t(`errors.${hit ? hit[1] : 'generic'}`);
 }

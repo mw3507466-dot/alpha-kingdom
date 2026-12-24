@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AuthProvider } from '../features/auth/AuthContext';
 import AppLayout from '../layouts/AppLayout';
@@ -29,7 +29,14 @@ import Shop from '../pages/Shop';
 
 function NotFound() {
   const { t } = useTranslation();
-  return <p className="muted">{t('common.notFound')}</p>;
+  return (
+    <div className="space-y-3">
+      <p className="muted">{t('common.notFound')}</p>
+      <Link to="/" className="btn btn-gold">
+        {t('nav.home')}
+      </Link>
+    </div>
+  );
 }
 
 export default function App() {

@@ -50,20 +50,20 @@ export function assistantAnswer(question: string, lang: string): string {
       '\n',
     );
     return ar
-      ? `الهيكل الإداري:\n${seats}\nوكل فرع فيه أكتر من أدمن. الرتب العليا ليها تاج خاص وراتب مضاعف، وتفاصيلها في صفحة الرتب.`
-      : `The hierarchy:\n${seats}\nEvery branch has several admins. Top seats get a special crown and multiplied salary; see the Ranks page.`;
+      ? `الهيكل الإداري:\n${seats}\nوكل فرع فيه أكتر من أدمن، والرئيس هو اللي يعيّن شاغلي المناصب. تفاصيل الرتب في صفحة الرتب.`
+      : `The hierarchy:\n${seats}\nEvery branch has several admins, and the president appoints who holds each seat. Rank details are on the Ranks page.`;
   }
   if (
     has('ألعاب', 'العاب', 'لعبة', 'كازينو', 'نقاط', 'فلوس', 'game', 'casino', 'points', 'money')
   ) {
     return ar
-      ? 'الكازينو في صفحة الألعاب 🎰: بلاك جاك ونرد وتخمين وسلوت وعجلة حظ، برهان نقاط افتراضية بس. وكمان فيه مهام وإنجازات ومتجر ألقاب بالنقاط.'
+      ? 'الكازينو في صفحة الألعاب 🎰: بلاك جاك ونرد وتخمين وسلوت وعجلة حظ، وكمان ألعاب مهارة مكسبها على قد أدائك بحد يومي. كله بنقاط افتراضية بس، وفيه مهام وإنجازات ومتجر ألقاب.'
       : 'The Games page has a casino 🎰 (blackjack, dice, guess, slots and wheel) plus skill games: penalty kicks, target hunt, memory cards, reaction and dodge. Virtual points only, and skill rewards follow your performance with a daily cap.';
   }
   if (has('راتب', 'لقب', 'salary', 'title')) {
     return ar
-      ? 'الرواتب أسبوعية وبيعينها الرئيس، والمؤسس بياخد ٣ أضعاف والإمبراطور الضعف. الألقاب بتتمنح من الإدارة أو تشتريها من المتجر بالنقاط.'
-      : 'Salaries are weekly, set by the president; founder gets triple, emperor double. Titles are granted by admins or bought in the shop with points.';
+      ? 'الرواتب نقاط افتراضية بيحددها الرئيس لو فعّلها لعضو، ومش مضمونة ولا بتتصرف لوحدها. الألقاب بتتمنح من الإدارة أو تشتريها من المتجر بالنقاط.'
+      : 'Salaries are virtual points the president sets for a member when he enables them; they are not guaranteed and never pay out on their own. Titles are granted by admins or bought in the shop with points.';
   }
   if (has('قانون', 'قواعد', 'إنذار', 'انذار', 'طرد', 'rule', 'warn', 'kick', 'ban')) {
     return ar
@@ -72,8 +72,8 @@ export function assistantAnswer(question: string, lang: string): string {
   }
   if (has('واتساب', 'جروب', 'انضم', 'whatsapp', 'join', 'group')) {
     return ar
-      ? 'روابط انضمام الأقسام على واتساب موجودة في صفحة كل قسم وفي الدعم الفني. الموقع نفسه ميديرش جروبات واتساب، هو بيعرض الروابط بس.'
-      : 'WhatsApp join links for each branch are on the branch page and Support. The site only shows the links; it does not manage WhatsApp groups.';
+      ? 'لو الإدارة حطت روابط انضمام للأقسام هتلاقيها في صفحة كل قسم وفي الدعم الفني. الموقع نفسه ميديرش جروبات واتساب ولا يقدر يضيفك لجروب، هو بيعرض الروابط اللي الإدارة حطتها بس.'
+      : 'If the admins have added branch join links, they show on the branch page and in Support. The site does not manage WhatsApp groups and cannot add you to one; it only shows links the admins put there.';
   }
   if (has('سجل', 'حساب', 'دخول', 'register', 'login', 'account', 'email', 'بريد')) {
     return ar
@@ -86,6 +86,6 @@ export function assistantAnswer(question: string, lang: string): string {
       : 'Welcome to Alpha Kingdom 👑 Ask me about branches, ranks, games or rules.';
   }
   return ar
-    ? 'أقدر أجاوبك عن الأقسام الستة، الهيكل الإداري والرتب، الألعاب والنقاط، الرواتب والألقاب، القوانين، وروابط واتساب. جرّب تسأل عن واحدة منهم.'
-    : 'I can answer about the six branches, hierarchy and ranks, games and points, salaries and titles, rules, and WhatsApp links. Try one of those.';
+    ? 'أقدر أجاوبك عن الأقسام الستة، الهيكل الإداري والرتب، الألعاب والنقاط، الألقاب، والقوانين. جرّب تسأل عن واحدة منهم.'
+    : 'I can answer about the six branches, hierarchy and ranks, games and points, titles, and rules. Try one of those.';
 }

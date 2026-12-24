@@ -143,11 +143,18 @@ describe('weekly halving', () => {
     expect(nextWeek.balance).toBe(1500);
   });
 
-  it('small balances are marked done without losing points', () => {
+  it('small balances do not use up the week', () => {
     const result = applyHalving(emptyDaily(), 450, '2026-12-28');
-    expect(result.applied).toBe(true);
+    expect(result.applied).toBe(false);
     expect(result.changed).toBe(false);
     expect(result.balance).toBe(450);
+    expect(result.state.halvingWeek).toBeNull();
+    // Climbing above the floor later that same week still gets halved.
+    const later = applyHalving(result.state, 2000, '2026-12-31');
+    expect(later.applied).toBe(true);
+    expect(later.changed).toBe(true);
+    expect(later.balance).toBe(1500);
+    expect(later.state.halvingWeek).toBe('2026-12-28');
   });
 
   it('countdown points at the next Monday', () => {

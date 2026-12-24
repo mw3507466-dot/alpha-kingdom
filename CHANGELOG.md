@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.2
+
+- Full review pass: every page, button and game checked in the mode members actually use before the database is set up, and the dead ends fixed instead of left blank.
+- Admin panel works on the device: warn, mute, ban, kick, unban, make/remove admin, add/take points, titles, salaries and paying them, kick and rank request review, report status, contacts, archive, audit log and sanctions all save locally with validation, confirmations and a busy state. Branch admins only manage their own branch; the top seat cannot be handed out by anyone but the president.
+- News, notifications, help, rules, support contacts and leadership now have on-device content instead of empty pages. Wallet transfers work between members registered on the device with a visible history. Password change works on the device. Avatar photos save on the device.
+- Games: one balance everywhere (casino, skill games, daily streak, halving, shop, rewards and wallet can no longer erase each other's results), blackjack bet is taken at deal and other games lock during a hand, dice show the face they pay, slots roll properly every spin, memory restart and penalty tab-switch can no longer pay an abandoned run, skill day follows Cairo time, free refill once a day.
+- Navigation wraps on phones so every page is reachable, member links work with decorated names, long names wrap instead of clipping, and a leftover session from the old database no longer disables the on-device account.
+
 ## 0.8.1
 
 - Admin panel lists work before the database is set up: the branch select lists the six sections with their flags, the administrative-positions select lists the seats, and the rank select lists the ladder, instead of showing only the placeholder. Adding or removing a branch admin, granting or revoking a position, assigning a rank and moving a member to another branch now save on the device and show in the member lists, with member-name suggestions from the accounts registered here. Database rows still win once connected.

@@ -35,9 +35,9 @@ export default function Assistant() {
         ))}
       </div>
       <form className="flex gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); ask(input); }}>
-        <input className="input" value={input} onChange={(e) => setInput(e.target.value)}
+        <input className="input flex-1 min-w-0" value={input} onChange={(e) => setInput(e.target.value)}
           placeholder={t('assistant.placeholder')} aria-label={t('assistant.placeholder')} />
-        <button className="btn btn-gold">{t('assistant.send')}</button>
+        <button className="btn btn-gold shrink-0">{t('assistant.send')}</button>
       </form>
     </div>
   );

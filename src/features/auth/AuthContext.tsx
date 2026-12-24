@@ -11,7 +11,10 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase, unwrap, isConfigured } from '../../lib/supabase';
 import { applyLanguage, applyTheme, type Lang } from '../../lib/i18n';
 import { rememberedPresident } from '../../lib/president';
-import { currentLocalAccount, endLocalSession, type LocalAccount } from '../../lib/localAccounts';
+import {
+  currentLocalAccount, databaseReady, endLocalSession, nameKey, updateLocalAccount,
+  type LocalAccount,
+} from '../../lib/localAccounts';
 import { isTopSeat, permissionsFor, roleLevel, topRoleName } from '../../lib/roles';
 import { isBranchAdmin, localRolesFor } from '../../lib/localAdmin';
 
@@ -61,11 +64,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [localAccount, setLocalAccount] = useState<LocalAccount | null>(() =>
     currentLocalAccount(),
   );
+  // A leftover session from a database without the kingdom tables must not
+  // disable the on-device account: probe once and ignore it when not ready.
+  const [dbReady, setDbReady] = useState<boolean | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void databaseReady().then((ready) => alive && setDbReady(ready));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const usableServerSession = dbReady === false ? null : serverSession;
   // A real database session always wins; the on-device account fills in
   // until the database is set up, in the same shape the pages already use.
   const session: Session | null = useMemo(
     () =>
-      serverSession ??
+      usableServerSession ??
       (localAccount
         ? ({
             access_token: 'on-device',
@@ -85,9 +99,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             },
           } as unknown as Session)
         : null),
-    [serverSession, localAccount],
+    [usableServerSession, localAccount],
   );
-  const isLocal = !serverSession && Boolean(localAccount);
+  const isLocal = !usableServerSession && Boolean(localAccount);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [permissions, setPermissions] = useState<string[]>([]);
   const [isAdmiral, setIsAdmiral] = useState(false);
@@ -143,7 +157,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isConfigured) return;
-    if (uid && serverSession) {
+    if (uid && usableServerSession) {
       setLoading(true);
       load(uid).catch(() => {
         // No profile row yet (database not set up): fall back to the signup
@@ -173,24 +187,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAdmiral(false);
       setLoading(false);
     }
-  }, [uid, load, localAccount, serverSession, session]);
+  }, [uid, load, localAccount, usableServerSession, session]);
 
   // On-device account: the profile comes from the local registry, so the
   // dashboard, branches, games and president tools all see a real member.
   useEffect(() => {
-    if (serverSession || !localAccount) return;
+    if (usableServerSession || !localAccount) return;
+    // Keep "active in the last 7 days" honest for members who stay logged in.
+    if (Date.now() - new Date(localAccount.lastSeen).getTime() > 3600_000) {
+      const touched = updateLocalAccount(localAccount.id, {
+        lastSeen: new Date().toISOString(),
+      });
+      if (touched) setLocalAccount(touched);
+    }
+    // A ban/mute the president set on this device restricts the account.
+    let status = 'active';
+    try {
+      const map = JSON.parse(localStorage.getItem('ak-member-admin') ?? '{}') as Record<
+        string,
+        { status?: string; bannedUntil?: string; mutedUntil?: string }
+      >;
+      const entry = map[nameKey(localAccount.username)];
+      const until = entry?.bannedUntil ? new Date(entry.bannedUntil).getTime() : 0;
+      if (entry?.status === 'banned' || entry?.status === 'kicked')
+        status = until && until < Date.now() ? 'active' : 'banned';
+    } catch { /* ignore */ }
     setProfile({
       id: localAccount.id,
       username: localAccount.username,
       anime_nickname: localAccount.nickname || localAccount.username,
       bio: localAccount.bio,
-      avatar_url: null,
+      avatar_url: (localAccount as { avatar?: string }).avatar ?? null,
       guild_id: null,
       pending_guild_slug: localAccount.guildSlug,
       rank_id: null,
       language: localAccount.language,
       theme: localAccount.theme,
-      status: 'active',
+      status,
       joined_at: localAccount.joinedAt,
     });
     setPermissions([]);
@@ -202,7 +235,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLoading(false);
     applyLanguage(localAccount.language);
     applyTheme(localAccount.theme);
-  }, [serverSession, localAccount]);
+  }, [usableServerSession, localAccount]);
 
   // One hierarchy: founder > vice founder > emperor > vice emperor > admiral.
   // "president" is the old name for the top seat and keeps founder-level access.

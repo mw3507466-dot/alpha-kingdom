@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { supabase, unwrap } from '../lib/supabase';
 import { useQuery } from '../hooks/useQuery';
 import { useAuth } from '../features/auth/AuthContext';
-import { errorText } from '../lib/errors';
+import { errorText, isBackendDown } from '../lib/errors';
 import { fmtDay, pickName } from '../lib/format';
 import type { Rank } from '../types/models';
-import { LOCAL_RANKS, localRankFor } from '../lib/localAdmin';
+import { LOCAL_RANKS, addLocalRankRequest, localRankFor, localRankRequests } from '../lib/localAdmin';
+import { nameKey } from '../lib/localAccounts';
 
 interface Req { id: string; status: string; reason: string; review_note: string | null; created_at: string; rank_definitions: Rank | null }
 
@@ -32,31 +33,66 @@ export default function Ranks() {
   const [target, setTarget] = useState('');
   const [reason, setReason] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [localTick, setLocalTick] = useState(0);
+  void localTick;
   const dbRanks = ranks.data ?? [];
   const shown = (dbRanks.length > 0 ? dbRanks : LOCAL_RANKS).slice().sort((a, b) => a.level - b.level);
   const current =
     shown.find((r) => r.id === profile?.rank_id) ??
     (profile ? localRankFor(profile.username) : null);
   const higher = shown.filter((r) => r.level > (current?.level ?? 0));
+  // Requests kept on this device show next to the database ones, with the
+  // president's decision once he reviews them in the panel.
+  const myLocal: Req[] = profile
+    ? localRankRequests()
+        .filter((r) => nameKey(r.username) === nameKey(profile.username))
+        .map((r) => ({
+          id: r.id,
+          status: r.status,
+          reason: r.reason,
+          review_note: r.note || null,
+          created_at: r.created_at,
+          rank_definitions: LOCAL_RANKS.find((x) => x.id === r.rank) ?? null,
+        }))
+    : [];
+  const myRequests = [...myLocal, ...(mine.data ?? [])].sort((a, b) =>
+    b.created_at.localeCompare(a.created_at),
+  );
+  const hasPending = myRequests.some((r) => r.status === 'pending');
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setMsg(null);
+    if (hasPending) {
+      setMsg({ ok: false, text: t('errors.request_pending') });
+      return;
+    }
+    setBusy(true);
     try {
       if (target.startsWith('local-rank-')) {
         // No database yet: keep the request on this device for the president.
-        const key = 'ak-rank-requests';
-        const list = JSON.parse(localStorage.getItem(key) ?? '[]') as unknown[];
-        list.push({ username: profile?.username ?? '', rank: target, reason, at: new Date().toISOString() });
-        localStorage.setItem(key, JSON.stringify(list));
+        addLocalRankRequest(profile?.username ?? '', target, reason);
       } else {
-        await unwrap<string>(supabase.rpc('request_rank', { p_rank_id: target, p_reason: reason }));
+        try {
+          await unwrap<string>(supabase.rpc('request_rank', { p_rank_id: target, p_reason: reason }));
+        } catch (x) {
+          if (!isBackendDown(x)) throw x;
+          const level = shown.find((r) => r.id === target)?.level;
+          const localRank = LOCAL_RANKS.find((r) => r.level === level);
+          if (!localRank) throw x;
+          addLocalRankRequest(profile?.username ?? '', localRank.id, reason);
+        }
       }
       setMsg({ ok: true, text: t('ranks.sent') });
       setReason('');
+      setTarget('');
+      setLocalTick((n) => n + 1);
       mine.reload();
     } catch (x) {
       setMsg({ ok: false, text: errorText(x, t) });
+    } finally {
+      setBusy(false);
     }
   }
   return (
@@ -65,7 +101,12 @@ export default function Ranks() {
       <p className="muted">{t('ranks.intro')}</p>
       <ol className="grid gap-2 sm:grid-cols-2">
         {shown.map((r) => (
-          <li key={r.id} className={`card ${r.id === profile?.rank_id ? 'border-[var(--gold)]' : ''}`}>{r.level}. {pickName(r, lang)}</li>
+          <li key={r.id} className={`card ${current && r.level === current.level ? 'border-[var(--gold)]' : ''}`}>
+            {r.level}. {pickName(r, lang)}
+            {current && r.level === current.level && (
+              <span className="badge ms-2">{t('dashboard.rank')}</span>
+            )}
+          </li>
         ))}
       </ol>
       <section className="grid gap-3 sm:grid-cols-2">
@@ -98,17 +139,18 @@ export default function Ranks() {
                 </select></div>
               <div><label className="label" htmlFor="rs">{t('ranks.reason')}</label>
                 <textarea id="rs" className="input" required minLength={5} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></div>
+              {hasPending && <p className="muted text-sm">{t('errors.request_pending')}</p>}
               {msg && <p className={msg.ok ? 'ok' : 'error'} role="alert">{msg.text}</p>}
-              <button className="btn btn-gold">{t('ranks.send')}</button>
+              <button className="btn btn-gold" disabled={busy || hasPending}>{t('ranks.send')}</button>
             </>
           )}
         </form>
       )}
-      {session && (mine.data?.length ?? 0) > 0 && (
+      {session && myRequests.length > 0 && (
         <section className="card">
           <h2 className="font-semibold mb-2">{t('ranks.myRequests')}</h2>
           <ul className="space-y-2">
-            {mine.data?.map((r) => (
+            {myRequests.map((r) => (
               <li key={r.id}>{pickName(r.rank_definitions, lang)} — <span className="badge">{t(`status.${r.status}`)}</span>
                 <span className="muted text-sm"> {fmtDay(r.created_at, lang)}</span>
                 {r.review_note && <p className="muted text-sm">{r.review_note}</p>}</li>
