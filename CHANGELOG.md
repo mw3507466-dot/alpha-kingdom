@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4
+
+- Register: usernames can keep their group decorations now — symbols like 『 ♛ 』, emoji and flags are accepted, 2-40 characters. Only empty names and control characters are refused.
+- New migration `20260101000010_username_decorations.sql` applies the same rule in the database.
+
 ## 0.3.3
 
 - Register: usernames can be real names now — Arabic or English letters, numbers, spaces, dots, dashes and underscores, 2-32 characters. Empty or symbol-only names are still refused, and extra spaces are trimmed.
