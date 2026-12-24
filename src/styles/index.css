@@ -291,3 +291,315 @@ a.card:hover,
     transform: none;
   }
 }
+
+/* Casino 3D: cards, dice, wheel, slots and win effects. CSS only. */
+.casino-stage {
+  position: relative;
+  perspective: 1100px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(520px 260px at 50% 0%, rgba(232, 193, 90, 0.16), transparent 65%),
+    linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 80%, #000), var(--surface));
+  box-shadow: inset 0 1px 0 rgba(232, 193, 90, 0.25), 0 22px 44px rgba(0, 0, 0, 0.45);
+  padding: 1.25rem 1rem;
+  overflow: hidden;
+}
+.casino-felt {
+  position: absolute;
+  inset: auto -10% -46% -10%;
+  height: 62%;
+  background: radial-gradient(closest-side, rgba(232, 193, 90, 0.2), transparent);
+  transform: rotateX(64deg);
+  pointer-events: none;
+}
+.stage-shake { animation: stage-shake 0.45s ease; }
+@keyframes stage-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px) rotate(-0.4deg); }
+  45% { transform: translateX(6px) rotate(0.4deg); }
+  70% { transform: translateX(-4px); }
+}
+
+/* Playing cards */
+.hand-3d {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 118px;
+  transform-style: preserve-3d;
+}
+.playing-card {
+  width: 76px;
+  height: 108px;
+  perspective: 700px;
+  animation: card-deal 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes card-deal {
+  from { transform: translate(46px, -64px) rotateY(120deg) rotateZ(14deg) scale(0.7); opacity: 0; }
+  to { transform: translate(0, 0) rotateY(0) rotateZ(0) scale(1); opacity: 1; }
+}
+.playing-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.3, 0.8, 0.3, 1.15);
+}
+.playing-card.face-down .playing-card-inner { transform: rotateY(180deg); }
+.playing-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.playing-card-front {
+  background: linear-gradient(155deg, #fffdf4, #efe3c2);
+  color: #1c1607;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+.playing-card-front.red { color: #b42318; }
+.playing-card-front .suit { font-size: 1.9rem; }
+.playing-card-back {
+  transform: rotateY(180deg);
+  background:
+    repeating-linear-gradient(45deg, rgba(232, 193, 90, 0.35) 0 6px, transparent 6px 12px),
+    linear-gradient(155deg, #2a2108, #0d0b05);
+  color: var(--gold);
+  font-size: 1.6rem;
+  border: 1px solid var(--gold);
+}
+.hand-total {
+  display: inline-block;
+  margin-top: 0.35rem;
+  padding: 0.05rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-weight: 700;
+  animation: pop-in 0.35s ease both;
+}
+@keyframes pop-in {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Dice cubes */
+.dice-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2.2rem;
+  min-height: 132px;
+}
+.die-scene { width: 78px; height: 78px; perspective: 640px; }
+.die {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(0.15, 0.85, 0.25, 1.05);
+}
+.die-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #1c1607;
+  background: linear-gradient(150deg, #fff8e2, #e9d9ac);
+  border: 1px solid #b99b45;
+  border-radius: 14px;
+  box-shadow: inset 0 0 18px rgba(138, 106, 20, 0.35);
+}
+.die-face .pips { letter-spacing: 0.05em; font-size: 1.35rem; color: #8a6a14; }
+.die-bounce { animation: die-bounce 1s ease; }
+@keyframes die-bounce {
+  0% { transform: translateY(0); }
+  30% { transform: translateY(-34px); }
+  55% { transform: translateY(0); }
+  72% { transform: translateY(-14px); }
+  100% { transform: translateY(0); }
+}
+.die-shadow {
+  width: 74px;
+  height: 14px;
+  margin: 10px auto 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
+}
+
+/* Lucky wheel */
+.wheel-wrap {
+  position: relative;
+  width: min(280px, 78vw);
+  margin: 0 auto;
+  transform: rotateX(12deg);
+  transform-style: preserve-3d;
+}
+.wheel-pointer {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  font-size: 1.7rem;
+  color: var(--gold);
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+.wheel {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 6px solid var(--gold);
+  box-shadow: 0 26px 44px rgba(0, 0, 0, 0.55), inset 0 0 34px rgba(0, 0, 0, 0.55), 0 0 26px rgba(232, 193, 90, 0.25);
+  transition: transform 1.7s cubic-bezier(0.12, 0.8, 0.16, 1);
+}
+.wheel-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #f7e7bd;
+  text-shadow: 0 1px 4px #000;
+  transform-origin: 0 0;
+}
+.wheel-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  background: radial-gradient(circle at 35% 30%, #ffe9a8, var(--gold) 55%, #8a6a14);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+  z-index: 1;
+}
+
+/* Slot reels */
+.slot-machine {
+  display: flex;
+  justify-content: center;
+  gap: 0.7rem;
+  transform: rotateX(8deg);
+  transform-style: preserve-3d;
+}
+.slot-reel {
+  width: 84px;
+  height: 96px;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 2px solid var(--gold);
+  background: linear-gradient(180deg, #00000088, transparent 30%, transparent 70%, #00000088), var(--surface-2);
+  box-shadow: inset 0 14px 18px rgba(0, 0, 0, 0.6), inset 0 -14px 18px rgba(0, 0, 0, 0.6), 0 16px 30px rgba(0, 0, 0, 0.45);
+}
+.slot-strip {
+  transition: transform 1.15s cubic-bezier(0.15, 0.75, 0.2, 1.02);
+}
+.slot-cell {
+  height: 96px;
+  display: grid;
+  place-items: center;
+  font-size: 2.7rem;
+}
+.slot-win .slot-reel { animation: slot-glow 0.7s ease 2; }
+@keyframes slot-glow {
+  50% { box-shadow: 0 0 30px rgba(232, 193, 90, 0.85), inset 0 0 18px rgba(232, 193, 90, 0.5); }
+}
+
+/* Guess orb */
+.guess-orb {
+  width: 128px;
+  height: 128px;
+  margin: 0 auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--gold-ink);
+  background: radial-gradient(circle at 32% 26%, #fff3c4, var(--gold) 48%, #8a6a14 82%);
+  box-shadow: 0 24px 40px rgba(0, 0, 0, 0.55), 0 0 34px rgba(232, 193, 90, 0.35), inset 0 -14px 24px rgba(0, 0, 0, 0.35);
+  transform-style: preserve-3d;
+}
+.guess-orb.spinning { animation: orb-spin 0.55s linear infinite; }
+@keyframes orb-spin {
+  from { transform: rotateY(0) translateY(0); }
+  50% { transform: rotateY(180deg) translateY(-10px); }
+  to { transform: rotateY(360deg) translateY(0); }
+}
+.guess-orb.reveal { animation: pop-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+.pick-btn {
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.pick-btn:hover { transform: translateY(-3px) rotateX(14deg); }
+
+/* Win / lose effects */
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.fx-spark {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  font-size: 1.05rem;
+  animation: spark-fly 1.05s ease-out both;
+}
+@keyframes spark-fly {
+  from { transform: translate(0, 0) scale(0.5) rotate(0deg); opacity: 1; }
+  to { transform: translate(var(--dx), var(--dy)) scale(1.25) rotate(160deg); opacity: 0; }
+}
+.fx-amount {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  transform: translateX(-50%);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--gold);
+  text-shadow: 0 0 18px rgba(232, 193, 90, 0.8), 0 3px 8px #000;
+  animation: amount-fly 1.25s ease-out both;
+  white-space: nowrap;
+}
+@keyframes amount-fly {
+  from { transform: translate(-50%, 16px) scale(0.7); opacity: 0; }
+  25% { opacity: 1; }
+  to { transform: translate(-50%, -58px) scale(1.12); opacity: 0; }
+}
+.balance-pop { animation: pop-in 0.4s ease both; }
+.chip-btn {
+  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 3px dashed rgba(255, 255, 255, 0.65);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.45), inset 0 -6px 10px rgba(0, 0, 0, 0.3);
+  transform-style: preserve-3d;
+}
+.chip-btn:hover:not(:disabled) { transform: translateY(-3px) rotateX(16deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .playing-card, .die-bounce, .guess-orb.spinning, .guess-orb.reveal,
+  .fx-spark, .fx-amount, .stage-shake, .slot-win .slot-reel, .hand-total, .balance-pop {
+    animation: none !important;
+  }
+  .playing-card-inner, .die, .wheel, .slot-strip { transition: none !important; }
+  .wheel-wrap, .slot-machine { transform: none; }
+}

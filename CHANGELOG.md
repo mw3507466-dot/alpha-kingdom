@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+- Casino games in animated 3D: flipping cards, rolling dice, spinning wheel and slots.
+
 ## 0.6.0
 
 - Full rank structure inside every branch, president appoints holders.
