@@ -208,3 +208,86 @@ mark {
   border-color: var(--gold);
   color: var(--gold);
 }
+
+/* Depth pass: layered gold glow behind everything, cards that lean in 3D. */
+body {
+  background:
+    radial-gradient(900px 480px at 85% -10%, rgba(232, 193, 90, 0.14), transparent 60%),
+    radial-gradient(700px 420px at 8% 12%, rgba(232, 193, 90, 0.08), transparent 55%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 88%, #2a2108), var(--bg) 340px);
+  background-attachment: fixed;
+}
+.tilt {
+  perspective: 900px;
+}
+.card-3d {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+  background: linear-gradient(160deg, var(--surface-2), var(--surface) 55%);
+  box-shadow:
+    0 18px 38px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(232, 193, 90, 0.25);
+  will-change: transform;
+}
+.card-3d:hover {
+  border-color: var(--gold);
+  box-shadow:
+    0 26px 52px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(232, 193, 90, 0.22),
+    inset 0 1px 0 rgba(232, 193, 90, 0.4);
+}
+.card {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+a.card:hover,
+.card-link:hover {
+  transform: translateY(-3px);
+}
+.brand {
+  text-shadow: 0 0 18px rgba(232, 193, 90, 0.35);
+}
+.gold-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0.75rem;
+  color: var(--gold);
+  font-size: 0.85rem;
+}
+.gold-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.position-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.position-row:hover {
+  transform: translateZ(18px) scale(1.01);
+  border-color: var(--gold);
+}
+.holder-badge {
+  background: color-mix(in srgb, var(--gold) 16%, transparent);
+  font-weight: 600;
+}
+.badge-open {
+  border-style: dashed;
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-3d,
+  .position-row:hover,
+  a.card:hover,
+  .card-link:hover {
+    transform: none;
+  }
+}

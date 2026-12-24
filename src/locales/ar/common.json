@@ -145,7 +145,13 @@
     "totalAdmins": "الأدمن",
     "totalPoints": "كل النقاط",
     "noResults": "مفيش حد بالاسم ده في القسم",
-    "joinWhatsapp": "انضم لجروب القسم على واتساب"
+    "joinWhatsapp": "انضم لجروب القسم على واتساب",
+    "hierarchyTitle": "هيكل الرتب",
+    "hierarchyNote": "المناصب دي موجودة في كل قسم، والرئيس هو اللي يعيّن شاغليها.",
+    "positionOpen": "「 متاح 」",
+    "announcements": "📭 منصة الإعلانات",
+    "newspaper": "📰 صحيفة المملكة",
+    "groupLinks": "روابط المجموعات"
   },
   "members": {
     "title": "دليل الأعضاء",
@@ -330,7 +336,13 @@
     "memberGuild": "نقل عضو لقسم",
     "move": "انقل",
     "guildArchive": "أرشفة الأقسام",
-    "unarchive": "فك الأرشفة"
+    "unarchive": "فك الأرشفة",
+    "positions": "مناصب المملكة",
+    "positionsNote": "الرئيس بس يقدر يضيف أو يشيل شاغلي المناصب في كل قسم.",
+    "position": "المنصب",
+    "holderName": "اسم الشاغل",
+    "addHolder": "ضيف للمنصب",
+    "removeHolder": "شيل"
   },
   "errors": {
     "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",

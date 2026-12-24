@@ -5,6 +5,12 @@ import AuthBackdrop from '../features/auth/AuthBackdrop';
 import { GUILD_FLAGS, guildDisplayName } from '../lib/guilds';
 import { emptyStats, fetchKingdom } from '../lib/guildData';
 import { fmtNumber } from '../lib/format';
+import { Tilt } from './Hierarchy';
+
+function groupLinks(): Record<string, string> {
+  try { return JSON.parse(localStorage.getItem('ak-group-links') ?? '{}') as Record<string, string>; }
+  catch { return {}; }
+}
 
 export default function Home() {
   const { t, i18n } = useTranslation();
@@ -49,7 +55,7 @@ export default function Home() {
           {guilds.map((g) => {
             const stats = kingdom.data?.statsBySlug.get(g.slug) ?? emptyStats();
             return (
-              <Link key={g.slug} to={`/guilds/${g.slug}`} className="card card-link">
+              <Tilt key={g.slug}><Link to={`/guilds/${g.slug}`} className="card card-link card-3d h-full">
                 <h3 className="brand text-lg" dir="ltr">
                   {GUILD_FLAGS} {guildDisplayName(g.name)}
                 </h3>
@@ -63,11 +69,31 @@ export default function Home() {
                   {t('guilds.pointsCount')}: {fmtNumber(stats.points, i18n.language)}
                 </p>
                 <p className="mt-2 font-semibold">{t('guilds.enter')}</p>
-              </Link>
+              </Link></Tilt>
             );
           })}
         </div>
       </section>
+      {(() => {
+        const links = groupLinks();
+        const rows: [string, string][] = [
+          [t('guilds.announcements'), links.announcements ?? ''],
+          [t('guilds.newspaper'), links.newspaper ?? ''],
+        ].filter(([, url]) => url) as [string, string][];
+        if (!rows.length) return null;
+        return (
+          <section className="card card-3d">
+            <h2 className="brand text-xl mb-3">🍀 {t('guilds.groupLinks')}</h2>
+            <div className="flex gap-2 flex-wrap">
+              {rows.map(([label, url]) => (
+                <a key={label} className="btn btn-gold" href={url} target="_blank" rel="noopener noreferrer">
+                  {label}
+                </a>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
     </div>
   );
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+
+- Full rank structure inside every branch, president appoints holders.
+- Deeper black and gold look with 3D cards.
+
 ## 0.5.0
 
 - One hierarchy everywhere: Founder, Vice Founder, Emperor, Vice Emperor, Guild Admiral. Permissions follow the seat in the UI and the database; "president" stays as the old name for the top seat.

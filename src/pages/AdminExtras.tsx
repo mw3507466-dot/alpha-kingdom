@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase, unwrap } from '../lib/supabase';
 import { useQuery } from '../hooks/useQuery';
@@ -8,17 +8,26 @@ import { fmtDate } from '../lib/format';
 import type { Contact, Guild } from '../types/models';
 import { guildDisplayName, guildOptions } from '../lib/guilds';
 import { findUserId } from '../lib/members';
+import {
+  POSITION_GROUPS, fetchDbHolders, holdersFor, localHolders, positionByKey, setHolder,
+  type PositionHolders,
+} from '../lib/hierarchy';
+import { OFFICIAL_GUILDS } from '../lib/guilds';
 
 // Contacts, WhatsApp join links, the unified sanctions log and guild editing.
 export default function AdminExtras() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const { can } = useAuth();
+  const { can, isPresident } = useAuth();
   const [err, setErr] = useState('');
   const [ok, setOk] = useState(false);
   const [draft, setDraft] = useState<Record<string, Partial<Contact>>>({});
   const [links, setLinks] = useState<Record<string, string>>(() => {
     try { return JSON.parse(localStorage.getItem('ak-whatsapp-links') ?? '{}') as Record<string, string>; }
+    catch { return {}; }
+  });
+  const [groupLinks, setGroupLinks] = useState<Record<string, string>>(() => {
+    try { return JSON.parse(localStorage.getItem('ak-group-links') ?? '{}') as Record<string, string>; }
     catch { return {}; }
   });
   const [memberName, setMemberName] = useState('');
@@ -91,11 +100,69 @@ export default function AdminExtras() {
     guilds.reload();
   });
 
+  const [posGuild, setPosGuild] = useState('zero');
+  const [posKey, setPosKey] = useState('founder');
+  const [posName, setPosName] = useState('');
+  const [posLocal, setPosLocal] = useState<PositionHolders>(localHolders);
+  const [posDb, setPosDb] = useState<PositionHolders>({});
+  useEffect(() => { void fetchDbHolders().then(setPosDb); }, []);
+  const pos = positionByKey(posKey);
+  const posHolders = pos ? holdersFor(posGuild, pos, posLocal, posDb) : [];
+  const addHolder = () => run(async () => {
+    if (!pos || !posName.trim()) return;
+    setPosLocal(await setHolder(posGuild, pos, posName.trim(), false));
+    setPosName('');
+  });
+  const removeHolder = (name: string) => run(async () => {
+    if (pos) setPosLocal(await setHolder(posGuild, pos, name, true));
+  });
+
   if (!can('members.view')) return null;
   return (
     <>
       {err && <p className="error" role="alert">{err}</p>}
       {ok && <p className="ok" role="status">{t('admin.done')}</p>}
+
+      {isPresident && (
+        <section className="card card-3d space-y-3">
+          <h2 className="font-semibold">👑 {t('admin.positions')}</h2>
+          <p className="muted text-sm">{t('admin.positionsNote')}</p>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <select className="input" aria-label={t('admin.guild')} value={posGuild}
+              onChange={(e) => setPosGuild(e.target.value)}>
+              {OFFICIAL_GUILDS.map((g) => (
+                <option key={g.slug} value={g.slug}>{guildDisplayName(g.name)}</option>
+              ))}
+            </select>
+            <select className="input" aria-label={t('admin.position')} value={posKey}
+              onChange={(e) => setPosKey(e.target.value)}>
+              {POSITION_GROUPS.map((group) => (
+                <optgroup key={group.key} label={lang === 'ar' ? group.name_ar : group.name_en}>
+                  {group.positions.map((p) => (
+                    <option key={p.key} value={p.key}>
+                      {p.icon} {lang === 'ar' ? p.name_ar : p.name_en}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+            <input className="input" placeholder={t('admin.holderName')} aria-label={t('admin.holderName')}
+              value={posName} onChange={(e) => setPosName(e.target.value)} />
+          </div>
+          <div className="flex gap-2 flex-wrap items-center">
+            <button className="btn btn-gold" disabled={!posName.trim()}
+              onClick={() => void addHolder()}>{t('admin.addHolder')}</button>
+            {posHolders.length === 0 && <span className="badge badge-open">{t('guilds.positionOpen')}</span>}
+            {posHolders.map((name) => (
+              <span key={name} className="badge holder-badge">
+                「 {name} 」
+                <button type="button" className="ms-1" aria-label={`${t('admin.removeHolder')} ${name}`}
+                  onClick={() => void removeHolder(name)}>✕</button>
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="card space-y-3">
         <h2 className="font-semibold">{t('admin.sanctionsLog')}</h2>
@@ -110,6 +177,17 @@ export default function AdminExtras() {
       <section className="card space-y-3">
         <h2 className="font-semibold">{t('admin.whatsappLinks')}</h2>
         <p className="muted text-sm">{t('admin.whatsappNote')}</p>
+        {(['announcements', 'newspaper'] as const).map((key) => (
+          <div key={key} className="flex gap-2 flex-wrap items-center">
+            <span className="brand min-w-40">{t(`guilds.${key}`)}</span>
+            <input className="input flex-1 min-w-52" dir="ltr" placeholder="https://chat.whatsapp.com/..."
+              aria-label={t(`guilds.${key}`)} value={groupLinks[key] ?? ''}
+              onChange={(e) => setGroupLinks((l) => ({ ...l, [key]: e.target.value }))} />
+            <button className="btn btn-gold" onClick={() => run(async () => {
+              try { localStorage.setItem('ak-group-links', JSON.stringify(groupLinks)); } catch { /* ignore */ }
+            })}>{t('common.save')}</button>
+          </div>
+        ))}
         {guildOptions(guilds.data).map((g) => (
           <div key={g.slug} className="flex gap-2 flex-wrap items-center">
             <span className="brand min-w-40" dir="ltr">{guildDisplayName(g.name)}</span>

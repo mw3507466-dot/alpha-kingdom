@@ -145,7 +145,13 @@
     "totalAdmins": "Admins",
     "totalPoints": "All points",
     "noResults": "Nobody with that name in this branch",
-    "joinWhatsapp": "Join the branch WhatsApp group"
+    "joinWhatsapp": "Join the branch WhatsApp group",
+    "hierarchyTitle": "Rank Structure",
+    "hierarchyNote": "These seats exist in every branch, and only the president appoints their holders.",
+    "positionOpen": "「 Open 」",
+    "announcements": "📭 Announcements Platform",
+    "newspaper": "📰 Kingdom Newspaper",
+    "groupLinks": "Group Links"
   },
   "members": {
     "title": "Member directory",
@@ -330,7 +336,13 @@
     "memberGuild": "Move member to a branch",
     "move": "Move",
     "guildArchive": "Archive branches",
-    "unarchive": "Unarchive"
+    "unarchive": "Unarchive",
+    "positions": "Kingdom Positions",
+    "positionsNote": "Only the president can add or remove position holders in each branch.",
+    "position": "Position",
+    "holderName": "Holder name",
+    "addHolder": "Add holder",
+    "removeHolder": "Remove"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",

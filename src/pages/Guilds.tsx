@@ -6,6 +6,7 @@ import { fmtNumber, pickName } from '../lib/format';
 import { useAuth } from '../features/auth/AuthContext';
 import { GUILD_FLAGS, guildDisplayName } from '../lib/guilds';
 import { emptyStats, fetchKingdom, type GuildMember, type GuildStats } from '../lib/guildData';
+import { HierarchySection, Tilt } from './Hierarchy';
 
 function StatsRow({ stats }: { stats: GuildStats }) {
   const { t, i18n } = useTranslation();
@@ -48,7 +49,8 @@ export function GuildDirectory() {
       )}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {guilds.map((g) => (
-          <Link key={g.slug} to={`/guilds/${g.slug}`} className="card card-link">
+          <Tilt key={g.slug}>
+          <Link to={`/guilds/${g.slug}`} className="card card-link card-3d h-full">
             <h2 className="brand text-xl" dir="ltr">
               {GUILD_FLAGS} {guildDisplayName(g.name)}
             </h2>
@@ -58,6 +60,7 @@ export function GuildDirectory() {
             <StatsRow stats={q.data?.statsBySlug.get(g.slug) ?? emptyStats()} />
             <p className="mt-3 font-semibold">{t('guilds.enter')}</p>
           </Link>
+          </Tilt>
         ))}
       </div>
     </div>
@@ -141,6 +144,7 @@ export function GuildPage() {
         <StatsRow stats={stats} />
         <p className="muted text-sm mt-2">{t('guilds.branchNote')}</p>
       </section>
+      <HierarchySection slug={slug} />
       <section>
         <h2 className="font-semibold mb-2">
           {t('guilds.memberList')} ({fmtNumber(members.length, lang)})
