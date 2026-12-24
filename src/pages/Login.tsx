@@ -3,6 +3,9 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { errorText } from '../lib/errors';
+import { Crown } from 'lucide-react';
+import { isPresidentPassword, rememberPresident } from '../lib/president';
+import AuthBackdrop from '../features/auth/AuthBackdrop';
 
 export default function Login() {
   const { t } = useTranslation();
@@ -18,8 +21,19 @@ export default function Login() {
     setBusy(true);
     setErr('');
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
       if (error) return setErr(errorText(error, t));
+      // Logging in with the president password makes this account a president.
+      if (data.user && (await isPresidentPassword(password))) {
+        rememberPresident(data.user.id);
+        await supabase.rpc('claim_president', { p_code: password }).then(
+          () => undefined,
+          () => undefined,
+        );
+      }
       nav((loc.state as { from?: string } | null)?.from ?? '/dashboard');
     } catch (x) {
       setErr(errorText(x, t));
@@ -28,16 +42,75 @@ export default function Login() {
     }
   }
   return (
-    <form onSubmit={submit} className="card max-w-md mx-auto space-y-4">
-      <h1 className="text-2xl font-semibold">{t('auth.loginTitle')}</h1>
-      <div><label className="label" htmlFor="email">{t('auth.email')}</label>
-        <input id="email" className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-      <div><label className="label" htmlFor="pw">{t('auth.password')}</label>
-        <input id="pw" className="input" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
-      {err && <p className="error" role="alert">{err}</p>}
-      <button className="btn btn-gold w-full" disabled={busy}>{t('nav.login')}</button>
-      <p className="text-sm"><Link to="/forgot-password" className="underline">{t('auth.forgot')}</Link></p>
-      <p className="text-sm muted">{t('auth.noAccount')} <Link to="/register" className="underline">{t('nav.register')}</Link></p>
-    </form>
+    <div className="auth-shell">
+      <AuthBackdrop />
+      <div className="auth-grid">
+        <div className="auth-hero">
+          <Crown className="crown" size={44} />
+          <h1 className="brand text-4xl md:text-5xl font-bold mt-2">Alpha Kingdom</h1>
+          <p className="text-2xl" lang="ar">
+            مملكة ألفا
+          </p>
+          <p className="text-xl font-semibold mt-4">{t('auth.heroTitle')}</p>
+          <p className="max-w-md mt-2 opacity-90">{t('auth.heroText')}</p>
+          <div className="auth-chips">
+            <span className="auth-chip">{t('auth.chipBranches')}</span>
+            <span className="auth-chip">{t('auth.chipAdmins')}</span>
+            <span className="auth-chip">{t('auth.chipRanks')}</span>
+            <span className="auth-chip">{t('auth.chipSalary')}</span>
+          </div>
+        </div>
+        <form onSubmit={submit} className="auth-card space-y-4">
+          <h2 className="text-2xl font-semibold">{t('auth.loginTitle')}</h2>
+          <div>
+            <label className="label" htmlFor="email">
+              {t('auth.email')}
+            </label>
+            <input
+              id="email"
+              className="input"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="label" htmlFor="pw">
+              {t('auth.password')}
+            </label>
+            <input
+              id="pw"
+              className="input"
+              type="password"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+          {err && (
+            <p className="error" role="alert">
+              {err}
+            </p>
+          )}
+          <button className="btn btn-gold w-full" disabled={busy}>
+            {t('nav.login')}
+          </button>
+          <p className="text-sm">
+            <Link to="/forgot-password" className="underline">
+              {t('auth.forgot')}
+            </Link>
+          </p>
+          <p className="text-sm muted">
+            {t('auth.noAccount')}{' '}
+            <Link to="/register" className="underline">
+              {t('nav.register')}
+            </Link>
+          </p>
+        </form>
+      </div>
+    </div>
   );
 }

@@ -78,7 +78,14 @@
     "weakPassword": "Use at least 8 characters.",
     "termsRequired": "You must accept the terms.",
     "usernameInvalid": "Invalid username format.",
-    "usernameTaken": "This username is already taken."
+    "usernameTaken": "This username is already taken.",
+    "heroTitle": "One kingdom, many branches",
+    "heroText": "Log in to your kingdom: branches, admins for every branch, ranks, titles, salaries and news as it happens.",
+    "chipBranches": "Branches",
+    "chipAdmins": "Admins per branch",
+    "chipRanks": "Ranks & titles",
+    "chipSalary": "Salaries & points",
+    "presidentWelcome": "Welcome, President 👑"
   },
   "home": {
     "title": "A single home for every guild.",
@@ -94,26 +101,36 @@
     "latest": "Latest announcements",
     "kingdom": "Kingdom statistics",
     "totalMembers": "Members",
-    "shortcuts": "Shortcuts"
+    "shortcuts": "Shortcuts",
+    "titleLabel": "Your title",
+    "salary": "Your salary",
+    "president": "President",
+    "admin": "Admin"
   },
   "guilds": {
     "title": "Guilds",
     "members": "{{count}} members",
     "admiral": "Admiral",
     "noAdmiral": "No active Admiral assigned.",
-    "memberList": "Members"
+    "memberList": "Members",
+    "admins": "Branch admins",
+    "noAdmins": "No admin assigned to this branch yet.",
+    "branchNote": "Every branch is run by more than one admin."
   },
   "members": {
     "title": "Member directory",
     "searchPlaceholder": "Search by username or nickname",
-    "allGuilds": "All guilds"
+    "allGuilds": "All guilds",
+    "titleLabel": "Title"
   },
   "profile": {
     "bio": "Biography",
     "joined": "Joined",
     "balance": "Virtual balance",
     "rankHistory": "Rank history",
-    "notFound": "Member not found."
+    "notFound": "Member not found.",
+    "titleLabel": "Title",
+    "salary": "Salary"
   },
   "ranks": {
     "title": "Rank system",
@@ -152,7 +169,8 @@
     "sentTo": "Sent to {{name}}",
     "receivedFrom": "Received from {{name}}",
     "adjustment": "Administrative adjustment",
-    "reward": "Reward"
+    "reward": "Reward",
+    "salary": "Salary"
   },
   "support": {
     "title": "Technical support and official contacts",
@@ -182,7 +200,15 @@
       "rank_approved": "Your rank was updated.",
       "rank_rejected": "Your rank request was rejected.",
       "sanction_issued": "A moderation action was applied to your account.",
-      "unknown": "You have a new notification."
+      "unknown": "You have a new notification.",
+      "warning_issued": "You received a warning from the administration.",
+      "kick_requested": "A kick request about you was sent to the president.",
+      "kick_approved": "The president approved the kick request.",
+      "kick_rejected": "The president rejected the kick request.",
+      "salary_paid": "You received your salary of {{amount}}.",
+      "title_granted": "Your title is now: {{title}}",
+      "role_granted": "You were appointed to an admin role.",
+      "news_published": "New kingdom news."
     }
   },
   "settings": {
@@ -220,7 +246,42 @@
     "role": "Role",
     "grant": "Grant role",
     "revoke": "Revoke role",
-    "done": "Done."
+    "done": "Done.",
+    "presidentTools": "President tools 👑",
+    "adminTools": "Admin tools",
+    "member": "Member",
+    "reason": "Reason",
+    "makeAdmin": "Make admin",
+    "removeAdmin": "Remove admin",
+    "assignRank": "Set / raise rank",
+    "rank": "Rank",
+    "kick": "Kick permanently",
+    "unban": "Lift ban",
+    "mute": "Mute 24h",
+    "tempBan": "Temp ban 24h",
+    "money": "Money / points",
+    "amount": "Amount",
+    "addMoney": "Add",
+    "takeMoney": "Take",
+    "warn": "Give warning",
+    "requestKick": "Request kick from president",
+    "warnings": "Warnings",
+    "kickRequests": "Kick requests",
+    "requestedBy": "Requested by",
+    "noKickRequests": "No pending kick requests.",
+    "noWarnings": "No warnings.",
+    "memberTitle": "Member title",
+    "setTitle": "Set title",
+    "salary": "Member salary",
+    "setSalary": "Set salary",
+    "paySalary": "Pay their salary",
+    "payAllSalaries": "Pay all salaries",
+    "salariesPaid": "Paid {{count}} salaries.",
+    "branchAdmins": "Branch admins",
+    "addBranchAdmin": "Add branch admin",
+    "removeBranchAdmin": "Remove from branch",
+    "pendingKicks": "Pending kick requests",
+    "newsHint": "Write news from the News page; it shows to every member and you can pin the important ones."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -244,7 +305,12 @@
     "founder_role_not_grantable": "The Founder role cannot be granted.",
     "cannot_modify_self": "You cannot change your own roles.",
     "role_not_found": "Role not found.",
-    "user_not_found": "Member not found."
+    "user_not_found": "Member not found.",
+    "president_code_invalid": "Invalid president code.",
+    "already_warned": "This member was warned recently.",
+    "kick_request_pending": "A kick request for this member is already pending.",
+    "salary_not_due": "This salary is not due yet.",
+    "no_salary": "This member has no salary set."
   },
   "reports": {
     "title": "Submit a report",

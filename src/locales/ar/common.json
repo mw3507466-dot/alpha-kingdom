@@ -78,7 +78,14 @@
     "weakPassword": "استخدم 8 أحرف على الأقل.",
     "termsRequired": "يجب الموافقة على الشروط.",
     "usernameInvalid": "صيغة اسم المستخدم غير صالحة.",
-    "usernameTaken": "اسم المستخدم هذا مستخدم بالفعل."
+    "usernameTaken": "اسم المستخدم هذا مستخدم بالفعل.",
+    "heroTitle": "مملكة واحدة… وفروع كتير",
+    "heroText": "سجّل دخولك وادخل مملكتك: فروع، أدمن لكل فرع، رتب وألقاب ورواتب وأخبار توصلك أول بأول.",
+    "chipBranches": "فروع وأقسام",
+    "chipAdmins": "أدمن لكل فرع",
+    "chipRanks": "رتب وألقاب",
+    "chipSalary": "رواتب ونقاط",
+    "presidentWelcome": "أهلًا بيك يا رئيس 👑"
   },
   "home": {
     "title": "موطن واحد لجميع الأقسام.",
@@ -94,26 +101,36 @@
     "latest": "آخر الإعلانات",
     "kingdom": "إحصاءات المملكة",
     "totalMembers": "الأعضاء",
-    "shortcuts": "اختصارات"
+    "shortcuts": "اختصارات",
+    "titleLabel": "لقبك",
+    "salary": "راتبك",
+    "president": "الرئيس",
+    "admin": "أدمن"
   },
   "guilds": {
     "title": "الأقسام",
     "members": "{{count}} عضواً",
     "admiral": "الأدميرال",
     "noAdmiral": "لا يوجد أدميرال مُعيَّن حالياً.",
-    "memberList": "الأعضاء"
+    "memberList": "الأعضاء",
+    "admins": "أدمن الفرع",
+    "noAdmins": "لسه مفيش أدمن معيّن للفرع ده.",
+    "branchNote": "كل فرع ليه أكتر من أدمن بيديروه."
   },
   "members": {
     "title": "دليل الأعضاء",
     "searchPlaceholder": "ابحث باسم المستخدم أو اللقب",
-    "allGuilds": "كل الأقسام"
+    "allGuilds": "كل الأقسام",
+    "titleLabel": "اللقب"
   },
   "profile": {
     "bio": "النبذة",
     "joined": "تاريخ الانضمام",
     "balance": "الرصيد الافتراضي",
     "rankHistory": "سجل الرتب",
-    "notFound": "العضو غير موجود."
+    "notFound": "العضو غير موجود.",
+    "titleLabel": "اللقب",
+    "salary": "الراتب"
   },
   "ranks": {
     "title": "نظام الرتب",
@@ -152,7 +169,8 @@
     "sentTo": "أُرسل إلى {{name}}",
     "receivedFrom": "وارد من {{name}}",
     "adjustment": "تعديل إداري",
-    "reward": "مكافأة"
+    "reward": "مكافأة",
+    "salary": "راتب"
   },
   "support": {
     "title": "الدعم الفني وجهات التواصل الرسمية",
@@ -182,7 +200,15 @@
       "rank_approved": "تم تحديث رتبتك.",
       "rank_rejected": "تم رفض طلب الرتبة.",
       "sanction_issued": "تم تطبيق إجراء إشرافي على حسابك.",
-      "unknown": "لديك إشعار جديد."
+      "unknown": "لديك إشعار جديد.",
+      "warning_issued": "وصلك إنذار من الإدارة.",
+      "kick_requested": "تم إرسال طلب طرد بخصوصك للرئيس.",
+      "kick_approved": "وافق الرئيس على طلب الطرد.",
+      "kick_rejected": "رفض الرئيس طلب الطرد.",
+      "salary_paid": "استلمت راتبك {{amount}}.",
+      "title_granted": "بقى لقبك: {{title}}",
+      "role_granted": "تم تعيينك في منصب إداري.",
+      "news_published": "خبر جديد في المملكة."
     }
   },
   "settings": {
@@ -220,7 +246,42 @@
     "role": "المنصب",
     "grant": "منح المنصب",
     "revoke": "سحب المنصب",
-    "done": "تم التنفيذ."
+    "done": "تم التنفيذ.",
+    "presidentTools": "أدوات الرئيس 👑",
+    "adminTools": "أدوات الأدمن",
+    "member": "العضو",
+    "reason": "السبب",
+    "makeAdmin": "تعيين أدمن",
+    "removeAdmin": "سحب الأدمن",
+    "assignRank": "رفع / تغيير الرتبة",
+    "rank": "الرتبة",
+    "kick": "طرد نهائي",
+    "unban": "فك الحظر",
+    "mute": "كتم ٢٤ ساعة",
+    "tempBan": "حظر مؤقت ٢٤ ساعة",
+    "money": "الفلوس / النقاط",
+    "amount": "المبلغ",
+    "addMoney": "إضافة",
+    "takeMoney": "سحب",
+    "warn": "إعطاء إنذار",
+    "requestKick": "طلب طرد من الرئيس",
+    "warnings": "الإنذارات",
+    "kickRequests": "طلبات الطرد",
+    "requestedBy": "طلبها",
+    "noKickRequests": "مفيش طلبات طرد معلّقة.",
+    "noWarnings": "مفيش إنذارات.",
+    "memberTitle": "لقب العضو",
+    "setTitle": "تعيين اللقب",
+    "salary": "راتب العضو",
+    "setSalary": "تعيين الراتب",
+    "paySalary": "صرف راتبه",
+    "payAllSalaries": "صرف رواتب الكل",
+    "salariesPaid": "تم صرف {{count}} راتب.",
+    "branchAdmins": "أدمن الفروع",
+    "addBranchAdmin": "إضافة أدمن للفرع",
+    "removeBranchAdmin": "إزالة من الفرع",
+    "pendingKicks": "طلبات طرد معلّقة",
+    "newsHint": "الأخبار بتتكتب من صفحة الأخبار وبتظهر لكل الأعضاء، وتقدر تثبّت المهم منها."
   },
   "errors": {
     "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
@@ -244,7 +305,12 @@
     "founder_role_not_grantable": "لا يمكن منح منصب المؤسس.",
     "cannot_modify_self": "لا يمكنك تعديل مناصبك بنفسك.",
     "role_not_found": "المنصب غير موجود.",
-    "user_not_found": "العضو غير موجود."
+    "user_not_found": "العضو غير موجود.",
+    "president_code_invalid": "كود الرئيس غير صحيح.",
+    "already_warned": "العضو ده واخد إنذار قريب.",
+    "kick_request_pending": "فيه طلب طرد معلّق للعضو ده بالفعل.",
+    "salary_not_due": "الراتب لسه ما استحقش.",
+    "no_salary": "العضو ده مالوش راتب متعيّن."
   },
   "reports": {
     "title": "تقديم بلاغ",

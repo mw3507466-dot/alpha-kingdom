@@ -6,8 +6,23 @@ import { fmtDay, fmtNumber, pickName } from '../lib/format';
 import { useAuth } from '../features/auth/AuthContext';
 import type { Rank } from '../types/models';
 
-interface P { id: string; username: string; anime_nickname: string; bio: string; avatar_url: string | null; joined_at: string; guilds: { name: string } | null; rank_definitions: Rank | null }
-interface H { id: string; created_at: string; rank_definitions: Rank | null }
+interface P {
+  id: string;
+  username: string;
+  anime_nickname: string;
+  title?: string;
+  salary?: number;
+  bio: string;
+  avatar_url: string | null;
+  joined_at: string;
+  guilds: { name: string } | null;
+  rank_definitions: Rank | null;
+}
+interface H {
+  id: string;
+  created_at: string;
+  rank_definitions: Rank | null;
+}
 
 export default function ProfilePage() {
   const { username = '' } = useParams();
@@ -15,9 +30,40 @@ export default function ProfilePage() {
   const lang = i18n.language;
   const { profile } = useAuth();
   const q = useQuery(`profile:${username}`, async () => {
-    const p = await unwrap<P>(supabase.from('profiles').select('id, username, anime_nickname, bio, avatar_url, joined_at, guilds(name), rank_definitions(*)').ilike('username', username.replace(/[_%\\]/g, (c) => '\\' + c)).single());
-    const hist = await unwrap<H[]>(supabase.from('rank_history').select('id, created_at, rank_definitions!rank_history_to_rank_id_fkey(*)').eq('user_id', p.id).order('created_at', { ascending: false }));
-    const wallet = p.id === profile?.id ? await unwrap<{ balance: number }>(supabase.from('wallets').select('balance').eq('user_id', p.id).single()) : null;
+    const like = username.replace(/[_%\\]/g, (c) => '\\' + c);
+    // title/salary arrive with the president/admin migration; fall back without them.
+    const p = await unwrap<P>(
+      supabase
+        .from('profiles')
+        .select(
+          'id, username, anime_nickname, title, salary, bio, avatar_url, joined_at, guilds(name), rank_definitions(*)',
+        )
+        .ilike('username', like)
+        .single(),
+    ).catch(() =>
+      unwrap<P>(
+        supabase
+          .from('profiles')
+          .select(
+            'id, username, anime_nickname, bio, avatar_url, joined_at, guilds(name), rank_definitions(*)',
+          )
+          .ilike('username', like)
+          .single(),
+      ),
+    );
+    const hist = await unwrap<H[]>(
+      supabase
+        .from('rank_history')
+        .select('id, created_at, rank_definitions!rank_history_to_rank_id_fkey(*)')
+        .eq('user_id', p.id)
+        .order('created_at', { ascending: false }),
+    );
+    const wallet =
+      p.id === profile?.id
+        ? await unwrap<{ balance: number }>(
+            supabase.from('wallets').select('balance').eq('user_id', p.id).single(),
+          )
+        : null;
     return { p, hist, wallet };
   });
   if (q.loading) return <p className="muted">{t('common.loading')}</p>;
@@ -26,22 +72,59 @@ export default function ProfilePage() {
   return (
     <div className="space-y-4 max-w-2xl">
       <div className="card flex gap-4 items-center">
-        {p.avatar_url
-          ? <img src={p.avatar_url} alt="" className="w-20 h-20 rounded-full object-cover" />
-          : <div className="w-20 h-20 rounded-full bg-[var(--surface-2)] grid place-items-center brand text-2xl">{p.anime_nickname.slice(0, 1)}</div>}
+        {p.avatar_url ? (
+          <img src={p.avatar_url} alt="" className="w-20 h-20 rounded-full object-cover" />
+        ) : (
+          <div className="w-20 h-20 rounded-full bg-[var(--surface-2)] grid place-items-center brand text-2xl">
+            {p.anime_nickname.slice(0, 1)}
+          </div>
+        )}
         <div>
           <h1 className="text-2xl font-semibold">{p.anime_nickname}</h1>
           <p className="muted">@{p.username}</p>
-          <p><span className="brand">{p.guilds?.name}</span> · {pickName(p.rank_definitions, lang)}</p>
+          <p>
+            <span className="brand">{p.guilds?.name}</span> · {pickName(p.rank_definitions, lang)}
+          </p>
+          {p.title && (
+            <p className="mt-1">
+              <span className="badge title-badge">{p.title}</span>
+            </p>
+          )}
         </div>
       </div>
-      <div className="card"><p className="muted text-sm">{t('profile.bio')}</p><p className="whitespace-pre-wrap">{p.bio || '—'}</p></div>
-      <div className="card"><p className="muted text-sm">{t('profile.joined')}</p><p>{fmtDay(p.joined_at, lang)}</p></div>
-      {wallet && <div className="card"><p className="muted text-sm">{t('profile.balance')}</p><p>{fmtNumber(wallet.balance, lang)}</p></div>}
+      <div className="card">
+        <p className="muted text-sm">{t('profile.bio')}</p>
+        <p className="whitespace-pre-wrap">{p.bio || '—'}</p>
+      </div>
+      <div className="card">
+        <p className="muted text-sm">{t('profile.joined')}</p>
+        <p>{fmtDay(p.joined_at, lang)}</p>
+      </div>
+      {wallet && (
+        <div className="card">
+          <p className="muted text-sm">{t('profile.balance')}</p>
+          <p>{fmtNumber(wallet.balance, lang)}</p>
+        </div>
+      )}
+      {p.id === profile?.id && !!p.salary && (
+        <div className="card">
+          <p className="muted text-sm">{t('profile.salary')}</p>
+          <p>{fmtNumber(p.salary, lang)}</p>
+        </div>
+      )}
       <div className="card">
         <p className="font-semibold mb-2">{t('profile.rankHistory')}</p>
-        {hist.length === 0 ? <p className="muted">{t('common.empty')}</p> : (
-          <ul className="space-y-1">{hist.map((h) => <li key={h.id}>{pickName(h.rank_definitions, lang)} <span className="muted text-sm">— {fmtDay(h.created_at, lang)}</span></li>)}</ul>
+        {hist.length === 0 ? (
+          <p className="muted">{t('common.empty')}</p>
+        ) : (
+          <ul className="space-y-1">
+            {hist.map((h) => (
+              <li key={h.id}>
+                {pickName(h.rank_definitions, lang)}{' '}
+                <span className="muted text-sm">— {fmtDay(h.created_at, lang)}</span>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </div>

@@ -21,6 +21,10 @@ const MAP: Array<[string, string]> = [
   ['cannot_modify_self', 'cannot_modify_self'],
   ['role_not_found', 'role_not_found'],
   ['user_not_found', 'user_not_found'],
+  ['president_code_invalid', 'president_code_invalid'],
+  ['kick_request_pending', 'kick_request_pending'],
+  ['salary_not_due', 'salary_not_due'],
+  ['no_salary', 'no_salary'],
   ['forbidden', 'forbidden'],
   ['row-level security', 'forbidden'],
 ];

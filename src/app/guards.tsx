@@ -13,7 +13,9 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     return (
       <div className="space-y-3">
         <p className="error">{t('errors.generic')}</p>
-        <button className="btn btn-ghost" onClick={() => void signOut()}>{t('nav.logout')}</button>
+        <button className="btn btn-ghost" onClick={() => void signOut()}>
+          {t('nav.logout')}
+        </button>
       </div>
     );
   }
@@ -21,8 +23,12 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     return (
       <div className="space-y-3">
         <p className="error">{t('errors.account_restricted')}</p>
-        <Link to="/support" className="btn btn-ghost">{t('nav.support')}</Link>{' '}
-        <button className="btn btn-ghost" onClick={() => void signOut()}>{t('nav.logout')}</button>
+        <Link to="/support" className="btn btn-ghost">
+          {t('nav.support')}
+        </Link>{' '}
+        <button className="btn btn-ghost" onClick={() => void signOut()}>
+          {t('nav.logout')}
+        </button>
       </div>
     );
   }
@@ -40,9 +46,10 @@ export function RequirePermission({ perm, children }: { perm: string; children: 
 
 // Admin area: members.view holders, or a Guild Admiral (who only gets their own guild's rank requests).
 export function RequireAdminArea({ children }: { children: ReactNode }) {
-  const { can, isAdmiral, loading } = useAuth();
+  const { can, isAdmiral, isAdmin, loading } = useAuth();
   const { t } = useTranslation();
   if (loading) return <p className="muted">{t('common.loading')}</p>;
-  if (!can('members.view') && !isAdmiral) return <p className="error">{t('admin.noAccess')}</p>;
+  if (!can('members.view') && !isAdmiral && !isAdmin)
+    return <p className="error">{t('admin.noAccess')}</p>;
   return <>{children}</>;
 }
