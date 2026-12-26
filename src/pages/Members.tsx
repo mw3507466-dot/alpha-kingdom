@@ -26,7 +26,7 @@ export default function Members() {
       let query = supabase
         .from('profiles')
         .select(
-          'id, username, anime_nickname, title, avatar_url, guilds(name), rank_definitions(*)',
+          'id, username, anime_nickname, title, avatar_url, last_seen, guilds(name), rank_definitions(*)',
         )
         .order('anime_nickname')
         .limit(50);
@@ -38,7 +38,7 @@ export default function Members() {
         // title column arrives with the president/admin migration
         let plain = supabase
           .from('profiles')
-          .select('id, username, anime_nickname, avatar_url, guilds(name), rank_definitions(*)')
+          .select('id, username, anime_nickname, avatar_url, last_seen, guilds(name), rank_definitions(*)')
           .order('anime_nickname')
           .limit(50);
         if (clean)
@@ -134,6 +134,9 @@ export default function Members() {
                 🎖️ {pickName(m.rank_definitions, i18n.language) || '—'}
                 {m.rank_definitions ? ` · ${m.rank_definitions.level}` : ''}
               </span>
+              {m.last_seen && Date.now() - new Date(m.last_seen).getTime() < 120000 && (
+                <span className="badge">🟢 فاتح دلوقتي</span>
+              )}
               {typeof m.points === 'number' && (
                 <span className="badge">🪙 {m.points.toLocaleString('ar-EG')}</span>
               )}

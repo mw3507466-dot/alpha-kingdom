@@ -144,10 +144,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAdmiral(leaders.length > 0);
       // Mark activity for the branch "active members" numbers; ignore failures
       // on databases that do not have the function yet.
-      supabase.rpc('touch_last_seen').then(
-        () => undefined,
-        () => undefined,
-      );
+      const beat = () =>
+        supabase.rpc('touch_last_seen').then(
+          () => undefined,
+          () => undefined,
+        );
+      beat();
+      const timer = window.setInterval(beat, 60000);
+      window.addEventListener('beforeunload', () => window.clearInterval(timer), { once: true });
       applyLanguage(p.language); // saved preference wins after login
       applyTheme(p.theme);
     } finally {
