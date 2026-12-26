@@ -433,7 +433,6 @@ export default function Admin() {
     run(async () => {
       if (!remove && roleKey === 'vice_founder' && !canGrantViceFounder)
         throw new Error('forbidden');
-      if (remove && isSelf(roleUser)) throw new Error('cannot_modify_self');
       const local = async () => {
         if (!findLocalMember(roleUser)) throw new Error('local_user_not_found');
         setLocalRole(roleUser, roleKey, remove);
@@ -1172,7 +1171,7 @@ export default function Admin() {
             </button>
             <button
               className="btn btn-ghost"
-              disabled={busy || !roleKey || !roleUser.trim() || isSelf(roleUser)}
+              disabled={busy || !roleKey || !roleUser.trim()}
               onClick={() => void revokeRole()}
             >
               {t('admin.revoke')}
