@@ -28,6 +28,7 @@ export interface MemberRow {
   username: string;
   anime_nickname: string;
   title?: string;
+  points?: number;
   avatar_url: string | null;
   guilds: { name: string } | null;
   rank_definitions: Rank | null;

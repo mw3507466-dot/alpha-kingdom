@@ -1682,3 +1682,30 @@ h3 {
     overflow-x: visible;
   }
 }
+
+/* Member card: photo, rank and points in one glance. */
+.member-card {
+  display: grid;
+  gap: 0.8rem;
+}
+.member-avatar {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--gold);
+}
+.member-initial {
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--gold-ink);
+  background: radial-gradient(circle at 35% 30%, #ffe9a8, var(--gold) 60%, #8a6a14);
+}
+.member-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}

@@ -9,6 +9,7 @@ import type { Guild, MemberRow } from '../types/models';
 import { guildDisplayName, guildOptions, officialGuildName } from '../lib/guilds';
 import { localAccounts, nameKey } from '../lib/localAccounts';
 import { isBranchAdmin, localRankFor, localRolesFor } from '../lib/localAdmin';
+import { loadProgress } from '../lib/progress';
 
 export default function Members() {
   const { t, i18n } = useTranslation();
@@ -68,7 +69,8 @@ export default function Members() {
           : isBranchAdmin(a.username, a.guildSlug) || localRolesFor(a.username).length > 0
             ? '🛡️'
             : '',
-        avatar_url: null,
+        avatar_url: (a as { avatar?: string }).avatar ?? null,
+        points: loadProgress(a.id).balance,
         guilds: a.guildSlug ? { name: officialGuildName(a.guildSlug) } : null,
         rank_definitions: localRankFor(a.username),
       });
@@ -106,18 +108,36 @@ export default function Members() {
       {q.data?.length === 0 && <p className="muted">{t('common.empty')}</p>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {q.data?.map((m) => (
-          <Link key={m.id} to={`/members/${encodeURIComponent(m.username)}`} className="card card-link">
-            <p className="font-semibold">{m.anime_nickname}</p>
-            <p className="muted text-sm">@{m.username}</p>
-            <p className="text-sm">
-              <span className="brand">{guildDisplayName(m.guilds?.name)}</span> ·{' '}
-              {pickName(m.rank_definitions, i18n.language)}
-            </p>
-            {m.title && (
-              <p className="mt-1">
-                <span className="badge title-badge">{m.title}</span>
-              </p>
-            )}
+          <Link
+            key={m.id}
+            to={`/members/${encodeURIComponent(m.username)}`}
+            className="card card-link member-card"
+          >
+            <div className="flex items-center gap-3">
+              {m.avatar_url ? (
+                <img src={m.avatar_url} alt="" className="member-avatar" />
+              ) : (
+                <span className="member-avatar member-initial" aria-hidden="true">
+                  {(m.anime_nickname || m.username).trim().charAt(0) || '؟'}
+                </span>
+              )}
+              <div className="min-w-0">
+                <p className="font-semibold truncate">
+                  {m.anime_nickname} {m.title}
+                </p>
+                <p className="muted text-sm truncate">@{m.username}</p>
+              </div>
+            </div>
+            <div className="member-stats">
+              <span className="badge">🏰 {guildDisplayName(m.guilds?.name) || '—'}</span>
+              <span className="badge">
+                🎖️ {pickName(m.rank_definitions, i18n.language) || '—'}
+                {m.rank_definitions ? ` · ${m.rank_definitions.level}` : ''}
+              </span>
+              {typeof m.points === 'number' && (
+                <span className="badge">🪙 {m.points.toLocaleString('ar-EG')}</span>
+              )}
+            </div>
           </Link>
         ))}
       </div>
