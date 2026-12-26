@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import CopyName from '../components/CopyName';
 import { useTranslation } from 'react-i18next';
@@ -36,6 +37,7 @@ export default function ProfilePage() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const { profile } = useAuth();
+  const [kickMsg, setKickMsg] = useState('');
   const q = useQuery(`profile:${username}`, async () => {
     const local = localAccounts().find((a) => nameKey(a.username) === nameKey(username));
     const localView = local
@@ -105,6 +107,25 @@ export default function ProfilePage() {
   if (q.loading) return <p className="muted">{t('common.loading')}</p>;
   if (!q.data) return <p className="error">{t('profile.notFound')}</p>;
   const { p, hist, wallet } = q.data;
+  async function kick() {
+    const reason = window.prompt(lang === 'ar' ? 'سبب الطرد؟' : 'Kick reason?')?.trim();
+    if (!reason) return;
+    const { error } = await supabase.rpc('ban_member', {
+      p_user: p.id,
+      p_kind: 'permanent',
+      p_reason: reason,
+      p_hours: null,
+    });
+    setKickMsg(
+      error
+        ? lang === 'ar'
+          ? 'مش تقدر تطرد اللي أعلى منك أو زيك.'
+          : 'You cannot kick someone at or above your rank.'
+        : lang === 'ar'
+          ? 'اتطرد ✅'
+          : 'Kicked ✅',
+    );
+  }
   return (
     <div className="space-y-4 max-w-2xl">
       <div className="card flex gap-4 items-center">
@@ -135,6 +156,15 @@ export default function ProfilePage() {
         <p className="muted text-sm">{t('profile.bio')}</p>
         <p className="whitespace-pre-wrap">{p.bio || '—'}</p>
       </div>
+      {profile && profile.id !== p.id && (
+        <div className="card flex flex-wrap items-center justify-between gap-3">
+          <p>{lang === 'ar' ? 'الأعلى رتبة يقدر يطرد الأقل منه.' : 'Higher ranks can kick lower ranks.'}</p>
+          <button className="btn btn-ghost" onClick={() => void kick()}>
+            🚪 {lang === 'ar' ? 'طرد' : 'Kick'}
+          </button>
+          {kickMsg && <p className="w-full muted">{kickMsg}</p>}
+        </div>
+      )}
       {p.contact && (
         <div className="card flex flex-wrap items-center justify-between gap-3">
           <div>

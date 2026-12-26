@@ -2,20 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { ALL_POSITIONS, POSITION_GROUPS, holdersFor, positionByKey } from '../../src/lib/hierarchy';
 
 describe('rank structure', () => {
-  it('has the six groups from the group description', () => {
+  it('has the four groups from the group description', () => {
     expect(POSITION_GROUPS.map((g) => g.key)).toEqual([
-      'sovereignty', 'dreamland', 'royal', 'ducal', 'raftel', 'honor',
+      'sovereignty', 'dreamland', 'royal', 'programmers',
     ]);
-    expect(ALL_POSITIONS.length).toBe(37);
+    expect(ALL_POSITIONS.length).toBe(21);
   });
 
-  it('zero starts with the named holders, other branches open', () => {
+  it('ranks start empty in every branch', () => {
     const founder = positionByKey('founder')!;
-    expect(holdersFor('zero', founder, {})).toEqual(['غوكو 🐉']);
+    expect(holdersFor('zero', founder, {})).toEqual([]);
     expect(holdersFor('king', founder, {})).toEqual([]);
-    const viceMarquis = positionByKey('vice_marquis')!;
+    const viceMarquis = positionByKey('vice_emperor')!;
     expect(viceMarquis.multi).toBe(true);
-    expect(holdersFor('zero', viceMarquis, {})).toHaveLength(2);
+    expect(holdersFor('zero', viceMarquis, {})).toHaveLength(0);
   });
 
   it('database holders win, and an empty database seat stays open', () => {

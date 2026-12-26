@@ -52,8 +52,8 @@ describe('admin lists before the database is set up', () => {
     );
   });
 
-  it('position structure holds 37 seats and role/rank lists are never empty', () => {
-    expect(ALL_POSITIONS).toHaveLength(37);
+  it('position structure holds 21 seats and role/rank lists are never empty', () => {
+    expect(ALL_POSITIONS).toHaveLength(21);
     expect(roleOptions([]).map((r) => r.key)).toEqual([
       'vice_founder', 'emperor', 'vice_emperor', 'admiral', 'admin',
     ]);
@@ -107,9 +107,9 @@ describe('admin lists before the database is set up', () => {
     await waitFor(() => expect(roleSelect.options.length).toBe(6));
     expect([...roleSelect.options].map((o) => o.textContent)).toContain('أدمن');
 
-    // Kingdom positions select (president section) lists all 37 seats.
+    // Kingdom positions select (president section) lists all 21 seats.
     const positionSelects = screen.getAllByLabelText('المنصب') as HTMLSelectElement[];
-    const kingdomPositions = positionSelects.find((s) => s.options.length === 37);
+    const kingdomPositions = positionSelects.find((s) => s.options.length === 21);
     expect(kingdomPositions).toBeTruthy();
 
     // Grant branch admin locally and see the chip + stored value.
