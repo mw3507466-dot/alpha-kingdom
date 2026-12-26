@@ -17,6 +17,7 @@ import {
 } from '../../lib/localAccounts';
 import { isTopSeat, permissionsFor, roleLevel, topRoleName } from '../../lib/roles';
 import { isBranchAdmin, localRolesFor } from '../../lib/localAdmin';
+import { POSITION_ORDER } from '../../lib/hierarchy';
 
 export interface Profile {
   id: string;
@@ -107,6 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [permissions, setPermissions] = useState<string[]>([]);
   const [isAdmiral, setIsAdmiral] = useState(false);
   const [roleKeys, setRoleKeys] = useState<string[]>([]);
+  const [positionOrder, setPositionOrder] = useState<number | null>(null);
   const [loading, setLoading] = useState(isConfigured && !currentLocalAccount());
   const uid = session?.user.id;
 
@@ -143,6 +145,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ]);
       setRoleKeys(roles.map((r) => r.roles?.key).filter((k): k is string => Boolean(k)));
       setIsAdmiral(leaders.length > 0);
+      const seats = await supabase
+        .from('guild_positions')
+        .select('position_key')
+        .in('holder_name', [p.username, p.anime_nickname]);
+      const orders = (seats.data ?? [])
+        .map((r) => POSITION_ORDER[r.position_key as string])
+        .filter((n): n is number => typeof n === 'number');
+      setPositionOrder(orders.length ? Math.min(...orders) : null);
       // Mark activity for the branch "active members" numbers; ignore failures
       // on databases that do not have the function yet.
       const beat = () =>
@@ -191,6 +201,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setPermissions([]);
       setRoleKeys([]);
       setIsAdmiral(false);
+      setPositionOrder(null);
       setLoading(false);
     }
   }, [uid, load, localAccount, usableServerSession, session]);
@@ -251,7 +262,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     roleKeys,
     rememberedPresident(uid) || Boolean(localAccount?.president && isLocal),
   );
-  const isAdmin = isPresident || level <= 5 || permissions.includes('members.view');
+  const isStrongAdmin = isPresident || (positionOrder !== null && positionOrder <= 9);
+  const isLightAdmin = positionOrder !== null && positionOrder >= 10 && positionOrder <= 21;
+  const isAdmin = isStrongAdmin || isLightAdmin || level <= 5 || permissions.includes('members.view');
   const allPermissions = useMemo(
     () => [...new Set([...permissions, ...permissionsFor(roleKeys, isAdmiral)])],
     [permissions, roleKeys, isAdmiral],
@@ -270,7 +283,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       isLocal,
       setLocalAccount,
-      can: (p) => isPresident || allPermissions.includes(p),
+      can: (p) =>
+        isStrongAdmin ||
+        allPermissions.includes(p) ||
+        (isLightAdmin &&
+          ['members.view', 'members.warn', 'members.ban', 'guilds.manage_members'].includes(p)),
       refresh: async () => {
         if (isLocal && localAccount) {
           const fresh = currentLocalAccount();
@@ -291,6 +308,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       roleKeys,
       isPresident,
       isAdmin,
+      isStrongAdmin,
+      isLightAdmin,
       level,
       isAdmiral,
       loading,

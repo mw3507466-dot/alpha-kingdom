@@ -66,6 +66,12 @@ export const POSITION_GROUPS: PositionGroup[] = [
   },
 ];
 export const ALL_POSITIONS: Position[] = POSITION_GROUPS.flatMap((g) => g.positions);
+export const POSITION_ORDER: Record<string, number> = {
+  programmer: 1, vice_programmer: 2, founder: 3, vice_founder: 4, emperor: 5,
+  vice_emperor: 6, lord: 7, vice_lord: 8, marquis: 9, gorosei: 10,
+  dream_lord: 11, vice_gorosei: 12, count: 13, vice_counts: 14, yonko: 15,
+  quincy: 16, sinoso: 17, king: 18, vice_kings: 19, princes: 20, vice_princes: 21,
+};
 export const positionByKey = (key: string) => ALL_POSITIONS.find((p) => p.key === key);
 
 // slug -> position key -> holder names (president edits kept on this device
