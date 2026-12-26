@@ -77,6 +77,48 @@ export default function Home() {
           {t('guilds.pointsCount')}: {fmtNumber(kingdom.data?.totals.points ?? 0, i18n.language)}
         </p>
       </section>
+      <section className="card card-3d">
+        <h2 className="brand text-xl mb-1">🏆 صدارة الجروبات</h2>
+        <p className="muted text-sm mb-3">
+          الجروب اللي يجمع نقاط أكتر يتصدر. العب واكسب عشان جروبك يطلع فوق.
+        </p>
+        {guilds.length === 0 ? (
+          <p className="muted">لسه مفيش جروبات في الصدارة.</p>
+        ) : (
+          <ol className="space-y-2">
+            {[...guilds]
+              .sort(
+                (a, b) =>
+                  (kingdom.data?.statsBySlug.get(b.slug)?.points ?? 0) -
+                  (kingdom.data?.statsBySlug.get(a.slug)?.points ?? 0),
+              )
+              .slice(0, 5)
+              .map((g, i) => {
+                const stats = kingdom.data?.statsBySlug.get(g.slug) ?? emptyStats();
+                return (
+                  <li key={g.slug} className="position-row">
+                    <strong>{['🥇', '🥈', '🥉'][i] ?? `${i + 1}.`}</strong>
+                    <span className="brand" dir="ltr">
+                      {guildDisplayName(g.name)}
+                    </span>
+                    <span className="muted text-sm">
+                      {fmtNumber(stats.members, i18n.language)} عضو
+                    </span>
+                    <span className="badge">🪙 {fmtNumber(stats.points, i18n.language)}</span>
+                  </li>
+                );
+              })}
+          </ol>
+        )}
+        <div className="flex gap-2 flex-wrap mt-4">
+          <Link to="/rewards" className="btn btn-gold">
+            🎯 مهام النهاردة
+          </Link>
+          <Link to="/games" className="btn btn-ghost">
+            🎰 العب واكسب نقاط
+          </Link>
+        </div>
+      </section>
       <section>
         <h2 className="text-xl font-semibold mb-3">{t('home.guildsTitle')}</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
