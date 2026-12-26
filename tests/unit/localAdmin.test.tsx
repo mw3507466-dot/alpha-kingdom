@@ -66,6 +66,7 @@ describe('admin lists before the database is set up', () => {
     expect(ALL_POSITIONS).toHaveLength(21);
     expect(roleOptions([]).map((r) => r.key)).toEqual([
       'vice_founder',
+      'kingdom_founder',
       'emperor',
       'vice_emperor',
       'admiral',
@@ -74,7 +75,7 @@ describe('admin lists before the database is set up', () => {
     expect(rankOptions([])).toHaveLength(10);
     // Database rows win over the on-device list.
     const dbRole = [{ id: 'x', key: 'admin', name_ar: 'أدمن', name_en: 'Admin', level: 5 }];
-    expect(roleOptions(dbRole)).toEqual(dbRole);
+    expect(roleOptions(dbRole).map((r) => r.key)).toEqual(['kingdom_founder', 'admin']);
     // The top seats always show as programmer / vice programmer.
     const dbVice = [
       { id: 'y', key: 'vice_founder', name_ar: 'نائب المؤسس', name_en: 'Vice Founder', level: 1 },
@@ -120,7 +121,7 @@ describe('admin lists before the database is set up', () => {
 
     // Administrative-positions select lists the seats, not just "المنصب".
     const roleSelect = screen.getAllByLabelText('المنصب')[0] as HTMLSelectElement;
-    await waitFor(() => expect(roleSelect.options.length).toBe(6));
+    await waitFor(() => expect(roleSelect.options.length).toBe(7));
     expect([...roleSelect.options].map((o) => o.textContent)).toContain('أدمن');
 
     // Kingdom positions select (president section) lists all 21 seats.

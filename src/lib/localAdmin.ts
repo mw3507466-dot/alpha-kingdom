@@ -26,6 +26,13 @@ export const LOCAL_ROLES: LocalRole[] = [
     name_en: 'Vice Programmer',
     level: 1,
   },
+  {
+    id: 'local-role-kingdom_founder',
+    key: 'kingdom_founder',
+    name_ar: 'المؤسس',
+    name_en: 'Founder',
+    level: 2,
+  },
   { id: 'local-role-emperor', key: 'emperor', name_ar: 'الإمبراطور', name_en: 'Emperor', level: 2 },
   {
     id: 'local-role-vice_emperor',
@@ -66,10 +73,18 @@ const seatNames: Record<string, [string, string]> = {
   vice_founder: ['نائب المبرمج', 'Vice Programmer'],
 };
 
-export const roleOptions = (fromDb: LocalRole[] | null | undefined): LocalRole[] =>
-  (fromDb && fromDb.length > 0 ? fromDb : LOCAL_ROLES).map((r) =>
-    seatNames[r.key] ? { ...r, name_ar: seatNames[r.key][0], name_en: seatNames[r.key][1] } : r,
-  );
+const ROLE_ORDER = ['vice_founder', 'kingdom_founder', 'emperor', 'vice_emperor', 'admiral', 'admin'];
+export const roleOptions = (fromDb: LocalRole[] | null | undefined): LocalRole[] => {
+  const base = fromDb && fromDb.length > 0 ? fromDb : LOCAL_ROLES;
+  const withFounder = base.some((r) => r.key === 'kingdom_founder')
+    ? base
+    : [...base, LOCAL_ROLES.find((r) => r.key === 'kingdom_founder')!];
+  return withFounder
+    .map((r) =>
+      seatNames[r.key] ? { ...r, name_ar: seatNames[r.key][0], name_en: seatNames[r.key][1] } : r,
+    )
+    .sort((a, b) => ROLE_ORDER.indexOf(a.key) - ROLE_ORDER.indexOf(b.key));
+};
 
 export const rankOptions = (fromDb: Rank[] | null | undefined): Rank[] =>
   (fromDb && fromDb.length > 0 ? fromDb : LOCAL_RANKS).map((r) =>

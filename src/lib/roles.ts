@@ -4,6 +4,7 @@ export const ROLE_LEVELS: Record<string, number> = {
   founder: 0,
   president: 0,
   vice_founder: 1,
+  kingdom_founder: 2,
   emperor: 2,
   vice_emperor: 3,
   admiral: 4,
@@ -13,6 +14,7 @@ export const ROLE_LEVELS: Record<string, number> = {
 export const HIERARCHY = [
   { key: 'founder', name_ar: 'مبرمج', name_en: 'Programmer', icon: '👑' },
   { key: 'vice_founder', name_ar: 'نائب المبرمج', name_en: 'Vice Programmer', icon: '♛' },
+  { key: 'kingdom_founder', name_ar: 'المؤسس', name_en: 'Founder', icon: '🌟' },
   { key: 'emperor', name_ar: 'الإمبراطور', name_en: 'Emperor', icon: '♛' },
   { key: 'vice_emperor', name_ar: 'نائب الإمبراطور', name_en: 'Vice Emperor', icon: '⚜️' },
   { key: 'admiral', name_ar: 'أمير القسم', name_en: 'Guild Admiral', icon: '🛡️' },
@@ -81,6 +83,7 @@ export const ROLE_PERMISSIONS: Record<string, string[]> = {
   founder: ALL,
   president: ALL,
   vice_founder: ALL,
+  kingdom_founder: ALL,
   emperor: DAY_TO_DAY,
   vice_emperor: MODERATION,
   admiral: BRANCH,
@@ -106,7 +109,8 @@ export function isTopSeat(keys: string[], remembered = false): boolean {
 
 export function topRoleName(keys: string[], lang: string, isAdmiral = false): string {
   const level = roleLevel(keys, isAdmiral);
-  const seat = HIERARCHY.find((h) => ROLE_LEVELS[h.key] === level);
+  const seat = HIERARCHY.find((h) => keys.includes(h.key)) ??
+    HIERARCHY.find((h) => ROLE_LEVELS[h.key] === level);
   if (seat) return `${seat.icon} ${lang === 'ar' ? seat.name_ar : seat.name_en}`;
   if (keys.includes('admin')) return lang === 'ar' ? '🛡️ أدمن' : '🛡️ Admin';
   return '';
