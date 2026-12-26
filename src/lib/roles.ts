@@ -11,8 +11,8 @@ export const ROLE_LEVELS: Record<string, number> = {
 };
 
 export const HIERARCHY = [
-  { key: 'founder', name_ar: 'المؤسس', name_en: 'Founder', icon: '👑' },
-  { key: 'vice_founder', name_ar: 'نائب المؤسس', name_en: 'Vice Founder', icon: '♛' },
+  { key: 'founder', name_ar: 'مبرمج', name_en: 'Programmer', icon: '👑' },
+  { key: 'vice_founder', name_ar: 'نائب المبرمج', name_en: 'Vice Programmer', icon: '♛' },
   { key: 'emperor', name_ar: 'الإمبراطور', name_en: 'Emperor', icon: '♛' },
   { key: 'vice_emperor', name_ar: 'نائب الإمبراطور', name_en: 'Vice Emperor', icon: '⚜️' },
   { key: 'admiral', name_ar: 'أمير القسم', name_en: 'Guild Admiral', icon: '🛡️' },

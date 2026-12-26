@@ -50,8 +50,8 @@ export function assistantAnswer(question: string, lang: string): string {
       '\n',
     );
     return ar
-      ? `الهيكل الإداري:\n${seats}\nوكل فرع فيه أكتر من أدمن، والرئيس هو اللي يعيّن شاغلي المناصب. تفاصيل الرتب في صفحة الرتب.`
-      : `The hierarchy:\n${seats}\nEvery branch has several admins, and the president appoints who holds each seat. Rank details are on the Ranks page.`;
+      ? `الهيكل الإداري:\n${seats}\nوكل فرع فيه أكتر من أدمن، والمبرمج هو اللي يعيّن شاغلي المناصب. تفاصيل الرتب في صفحة الرتب.`
+      : `The hierarchy:\n${seats}\nEvery branch has several admins, and the programmer appoints who holds each seat. Rank details are on the Ranks page.`;
   }
   if (
     has('ألعاب', 'العاب', 'لعبة', 'كازينو', 'نقاط', 'فلوس', 'game', 'casino', 'points', 'money')
@@ -62,12 +62,12 @@ export function assistantAnswer(question: string, lang: string): string {
   }
   if (has('راتب', 'لقب', 'salary', 'title')) {
     return ar
-      ? 'الرواتب نقاط افتراضية بيحددها الرئيس لو فعّلها لعضو، ومش مضمونة ولا بتتصرف لوحدها. الألقاب بتتمنح من الإدارة أو تشتريها من المتجر بالنقاط.'
-      : 'Salaries are virtual points the president sets for a member when he enables them; they are not guaranteed and never pay out on their own. Titles are granted by admins or bought in the shop with points.';
+      ? 'الرواتب نقاط افتراضية بيحددها المبرمج لو فعّلها لعضو، ومش مضمونة ولا بتتصرف لوحدها. الألقاب بتتمنح من الإدارة أو تشتريها من المتجر بالنقاط.'
+      : 'Salaries are virtual points the programmer sets for a member when he enables them; they are not guaranteed and never pay out on their own. Titles are granted by admins or bought in the shop with points.';
   }
   if (has('قانون', 'قواعد', 'إنذار', 'انذار', 'طرد', 'rule', 'warn', 'kick', 'ban')) {
     return ar
-      ? 'القواعد في صفحة القواعد. الأدمن يدي إنذار ويطلب الطرد، والرئيس يوافق أو يرفض. الطرد النهائي للقيادة العليا بس.'
+      ? 'القواعد في صفحة القواعد. الأدمن يدي إنذار ويطلب الطرد، والمبرمج يوافق أو يرفض. الطرد النهائي للقيادة العليا بس.'
       : 'Rules are on the Rules page. Admins warn and request kicks; the top leadership approves or rejects. Permanent kicks are top-seat only.';
   }
   if (has('واتساب', 'جروب', 'انضم', 'whatsapp', 'join', 'group')) {

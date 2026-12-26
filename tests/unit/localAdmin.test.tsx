@@ -60,7 +60,10 @@ describe('admin lists before the database is set up', () => {
     expect(rankOptions([])).toHaveLength(10);
     // Database rows win over the on-device list.
     const dbRole = [{ id: 'x', key: 'admin', name_ar: 'أدمن', name_en: 'Admin', level: 5 }];
-    expect(roleOptions(dbRole)).toBe(dbRole);
+    expect(roleOptions(dbRole)).toEqual(dbRole);
+    // The top seats always show as programmer / vice programmer.
+    const dbVice = [{ id: 'y', key: 'vice_founder', name_ar: 'نائب المؤسس', name_en: 'Vice Founder', level: 1 }];
+    expect(roleOptions(dbVice)[0].name_ar).toBe('نائب المبرمج');
   });
 
   it('branch admin, role and rank grants persist on the device', () => {

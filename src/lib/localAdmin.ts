@@ -19,7 +19,7 @@ export interface LocalRole {
 // Same seats the roles table is seeded with, minus founder/president
 // (those two are never granted from the panel).
 export const LOCAL_ROLES: LocalRole[] = [
-  { id: 'local-role-vice_founder', key: 'vice_founder', name_ar: 'نائب المؤسس', name_en: 'Vice Founder', level: 1 },
+  { id: 'local-role-vice_founder', key: 'vice_founder', name_ar: 'نائب المبرمج', name_en: 'Vice Programmer', level: 1 },
   { id: 'local-role-emperor', key: 'emperor', name_ar: 'الإمبراطور', name_en: 'Emperor', level: 2 },
   { id: 'local-role-vice_emperor', key: 'vice_emperor', name_ar: 'نائب الإمبراطور', name_en: 'Vice Emperor', level: 3 },
   { id: 'local-role-admiral', key: 'admiral', name_ar: 'أمير القسم', name_en: 'Guild Admiral', level: 4 },
@@ -37,15 +37,26 @@ export const LOCAL_RANKS: Rank[] = [
   { id: 'local-rank-7', level: 7, name_ar: 'نائب أدميرال', name_en: 'Vice Admiral' },
   { id: 'local-rank-8', level: 8, name_ar: 'أدميرال', name_en: 'Admiral' },
   { id: 'local-rank-9', level: 9, name_ar: 'الإمبراطور', name_en: 'Emperor' },
-  { id: 'local-rank-10', level: 10, name_ar: 'المؤسس', name_en: 'Founder' },
+  { id: 'local-rank-10', level: 10, name_ar: 'مبرمج', name_en: 'Programmer' },
 ];
 
 // Database rows win; the on-device list only fills an empty answer.
+// The top seat shows as «مبرمج» on the site whatever the database row says.
+const seatNames: Record<string, [string, string]> = {
+  founder: ['مبرمج', 'Programmer'],
+  president: ['مبرمج', 'Programmer'],
+  vice_founder: ['نائب المبرمج', 'Vice Programmer'],
+};
+
 export const roleOptions = (fromDb: LocalRole[] | null | undefined): LocalRole[] =>
-  fromDb && fromDb.length > 0 ? fromDb : LOCAL_ROLES;
+  (fromDb && fromDb.length > 0 ? fromDb : LOCAL_ROLES).map((r) =>
+    seatNames[r.key] ? { ...r, name_ar: seatNames[r.key][0], name_en: seatNames[r.key][1] } : r,
+  );
 
 export const rankOptions = (fromDb: Rank[] | null | undefined): Rank[] =>
-  fromDb && fromDb.length > 0 ? fromDb : LOCAL_RANKS;
+  (fromDb && fromDb.length > 0 ? fromDb : LOCAL_RANKS).map((r) =>
+    r.level === 10 ? { ...r, name_ar: 'مبرمج', name_en: 'Programmer' } : r,
+  );
 
 const BRANCH_ADMINS_KEY = 'ak-branch-admins';
 const ROLES_KEY = 'ak-local-roles';

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.3
+
+- The top seat now shows as «مبرمج» (Programmer) everywhere on the site instead of founder/president, and the admin audit section is titled «سجل الأدمن» (Admin log). Permissions are unchanged: the programmer keeps every permission, including adjusting points, granting roles, and viewing the admin log, and those actions keep writing audit entries.
+
 ## 0.8.2
 
 - Full review pass: every page, button and game checked in the mode members actually use before the database is set up, and the dead ends fixed instead of left blank.

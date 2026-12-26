@@ -25,8 +25,8 @@ export const POSITION_GROUPS: PositionGroup[] = [
   {
     key: 'sovereignty', name_ar: 'السيادة المطلقة للمملكة', name_en: 'Absolute Sovereignty', icon: '🔱',
     positions: [
-      { key: 'founder', name_ar: 'المؤسس', name_en: 'Founder', icon: '⭐', zero: ['غوكو 🐉'] },
-      { key: 'vice_founder', name_ar: 'نائب المؤسس', name_en: 'Vice Founder', icon: '⭐' },
+      { key: 'founder', name_ar: 'مبرمج', name_en: 'Programmer', icon: '⭐', zero: ['غوكو 🐉'] },
+      { key: 'vice_founder', name_ar: 'نائب المبرمج', name_en: 'Vice Programmer', icon: '⭐' },
       { key: 'emperor', name_ar: 'الإمبراطور', name_en: 'Emperor', icon: '🍷', zero: ['ساياما 👑'] },
       { key: 'vice_emperor', name_ar: 'نائب الإمبراطور', name_en: 'Vice Emperor', icon: '♦️', zero: ['توكا 🌕'] },
       { key: 'lord', name_ar: 'اللورد', name_en: 'Lord', icon: '⚜️', zero: ['سانجي 🧚'] },
