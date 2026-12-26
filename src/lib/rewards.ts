@@ -25,14 +25,12 @@ export const EVENTS: KingdomEvent[] = [
   { key: 'kingdom_quiz', icon: '🧠', ar: 'مسابقة المملكة: أسئلة عن الأقسام والرتب', en: 'Kingdom quiz: branches and ranks', prize: 300 },
 ];
 
-export interface ShopItem { key: string; icon: string; ar: string; en: string; price: number; titleAr: string; titleEn: string }
+export interface ShopItem { key: string; icon: string; ar: string; en: string; price: number }
 export const SHOP: ShopItem[] = [
-  { key: 'title_star', icon: '⭐', ar: 'لقب: نجم المملكة', en: 'Title: Kingdom Star', price: 150, titleAr: '⭐ نجم المملكة', titleEn: '⭐ Kingdom Star' },
-  { key: 'title_shadow', icon: '🌑', ar: 'لقب: ظل الإمبراطور', en: 'Title: Emperor Shadow', price: 300, titleAr: '🌑 ظل الإمبراطور', titleEn: '🌑 Emperor Shadow' },
-  { key: 'title_crown', icon: '👑', ar: 'لقب: صاحب التاج الذهبي', en: 'Title: Golden Crown', price: 750, titleAr: '👑 صاحب التاج الذهبي', titleEn: '👑 Golden Crown' },
-  { key: 'frame_gold', icon: '🖼️', ar: 'زخرفة ذهبية للاسم', en: 'Golden name decoration', price: 200, titleAr: '✦ الذهبي ✦', titleEn: '✦ The Golden ✦' },
-  { key: 'frame_fire', icon: '🔥', ar: 'زخرفة نارية للاسم', en: 'Fire name decoration', price: 250, titleAr: '🔥 الناري 🔥', titleEn: '🔥 The Fiery 🔥' },
-  { key: 'vip_week', icon: '💎', ar: 'لقب VIP لمدة أسبوع', en: 'VIP title for a week', price: 500, titleAr: '💎 VIP', titleEn: '💎 VIP' },
+  { key: 'warning_review', icon: '⚠️', ar: 'مراجعة الإنذار', en: 'Warning review', price: 1000 },
+  { key: 'title_change', icon: '🏷️', ar: 'تغيير اللقب', en: 'Title change', price: 500 },
+  { key: 'guild_visit', icon: '🏰', ar: 'زيارة النقابة', en: 'Guild visit', price: 2400 },
+  { key: 'high_rank_meeting', icon: '👑', ar: 'مقابلة رتبة عليا', en: 'High-rank meeting', price: 5000 },
 ];
 
 // Task periods turn over on Cairo time, like the daily streak: a daily

@@ -542,12 +542,14 @@
   },
   "shop": {
     "title": "Kingdom shop 🛍️",
-    "note": "Titles and decorations for virtual points.",
-    "buy": "Buy",
+    "note": "Kingdom services for points.",
+    "buy": "Request service",
     "equip": "Use title",
-    "bought": "Congrats! The title is yours 👑",
+    "bought": "Service requested ✅",
     "equipped": "Title equipped ✅",
-    "loginNeeded": "Log in first to buy, so the title is saved to your account 👑"
+    "loginNeeded": "Log in first to request a service 👑",
+    "savePrice": "Save price",
+    "priceSaved": "Price saved ✅"
   },
   "recovery": {
     "localNote": "Email password recovery needs the database. Until it is ready, change your password on this device with your current password."
