@@ -189,7 +189,8 @@
     "salary": "Salary",
     "contact": "WhatsApp contact",
     "report": "Report",
-    "reportsCount": "Recorded reports"
+    "reportsCount": "Recorded reports",
+    "position": "Admin position"
   },
   "ranks": {
     "title": "Rank system",
@@ -434,7 +435,8 @@
     "description": "Describe what happened",
     "submit": "Send report",
     "sent": "Your report was sent to the administration.",
-    "userNotFound": "No member with this username."
+    "userNotFound": "No member with this username.",
+    "adminOnly": "Only admins can submit reports."
   },
   "leadership": {
     "title": "Kingdom leadership",

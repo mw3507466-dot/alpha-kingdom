@@ -11,7 +11,7 @@ const CATEGORIES = ['harassment', 'spam', 'cheating', 'rules', 'other'];
 
 export default function Reports() {
   const { t } = useTranslation();
-  const { profile } = useAuth();
+  const { profile, isAdmin } = useAuth();
   const [params] = useSearchParams();
   const [user, setUser] = useState(params.get('user') ?? '');
   const [category, setCategory] = useState('rules');
@@ -88,6 +88,7 @@ export default function Reports() {
       setBusy(false);
     }
   }
+  if (!isAdmin) return <p className="card muted">{t('reports.adminOnly')}</p>;
   return (
     <form onSubmit={submit} className="card max-w-lg space-y-4">
       <h1 className="text-2xl font-semibold">{t('reports.title')}</h1>

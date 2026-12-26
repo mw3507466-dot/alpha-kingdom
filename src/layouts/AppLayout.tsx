@@ -182,7 +182,7 @@ export default function AppLayout() {
           <NavLink to="/rules" className={link}>
             {t('nav.rules')}
           </NavLink>
-          {session && (
+          {session && isAdmin && (
             <NavLink to="/reports" className={link}>
               {t('nav.reports')}
             </NavLink>

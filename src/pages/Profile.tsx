@@ -11,6 +11,7 @@ import { guildDisplayName, officialGuildName } from '../lib/guilds';
 import { localAccounts, nameKey } from '../lib/localAccounts';
 import { loadProgress } from '../lib/progress';
 import { isBranchAdmin, localRankFor, localReports, localRolesFor } from '../lib/localAdmin';
+import { HIERARCHY } from '../lib/roles';
 
 interface P {
   id: string;
@@ -36,7 +37,7 @@ export default function ProfilePage() {
   const { username = '' } = useParams();
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const { profile } = useAuth();
+  const { profile, isAdmin } = useAuth();
   const [kickMsg, setKickMsg] = useState('');
   const q = useQuery(`profile:${username}`, async () => {
     const local = localAccounts().find((a) => nameKey(a.username) === nameKey(username));
@@ -62,6 +63,7 @@ export default function ProfilePage() {
           } as P,
           hist: [] as H[],
           wallet: local.id === profile?.id ? { balance: loadProgress(local.id).balance } : null,
+          position: HIERARCHY.find((h) => h.key === localRolesFor(local.username)[0])?.name_ar ?? '',
           reports: localReports().filter(
             (r) => r.reported === local.username && r.status !== 'closed' && r.status !== 'rejected',
           ).length,
@@ -111,11 +113,19 @@ export default function ProfilePage() {
           (r) => r.reported === p.username && r.status !== 'closed' && r.status !== 'rejected',
         ).length,
     );
-    return { p, hist, wallet, reports };
+    const roleRows = await unwrap<Array<{ roles: { name_ar: string; name_en: string; level: number } | null }>>(
+      supabase.from('user_roles').select('roles(name_ar, name_en, level)').eq('user_id', p.id),
+    ).catch(() => []);
+    const topRole = roleRows
+      .map((r) => r.roles)
+      .filter(Boolean)
+      .sort((a, b) => (a!.level ?? 99) - (b!.level ?? 99))[0];
+    const position = topRole ? (lang === 'ar' ? topRole.name_ar : topRole.name_en) : '';
+    return { p, hist, wallet, reports, position };
   });
   if (q.loading) return <p className="muted">{t('common.loading')}</p>;
   if (!q.data) return <p className="error">{t('profile.notFound')}</p>;
-  const { p, hist, wallet, reports } = q.data;
+  const { p, hist, wallet, reports, position } = q.data;
   async function kick() {
     const reason = window.prompt(lang === 'ar' ? 'سبب الطرد؟' : 'Kick reason?')?.trim();
     if (!reason) return;
@@ -158,6 +168,11 @@ export default function ProfilePage() {
             </span>{' '}
             · {pickName(p.rank_definitions, lang)}
           </p>
+          {position && (
+            <p className="mt-1">
+              <span className="badge">👑 {t('profile.position')}: {position}</span>
+            </p>
+          )}
           {p.title && (
             <p className="mt-1">
               <span className="badge title-badge">{p.title}</span>
@@ -173,7 +188,7 @@ export default function ProfilePage() {
         <p>
           🚩 {t('profile.reportsCount')}: <b>{fmtNumber(reports ?? 0, lang)}</b>
         </p>
-        {profile && profile.id !== p.id ? (
+        {profile && isAdmin && profile.id !== p.id ? (
           <Link className="btn btn-ghost" to={`/reports?user=${encodeURIComponent(p.username)}`}>
             🚩 {t('profile.report')}
           </Link>
