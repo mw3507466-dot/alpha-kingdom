@@ -186,7 +186,8 @@
     "rankHistory": "Rank history",
     "notFound": "Member not found.",
     "titleLabel": "Title",
-    "salary": "Salary"
+    "salary": "Salary",
+    "contact": "WhatsApp contact"
   },
   "ranks": {
     "title": "Rank system",
@@ -288,7 +289,8 @@
     "avatar": "Profile image",
     "avatarRules": "JPG, PNG or WebP, up to 2 MB.",
     "avatarInvalid": "Unsupported file type or size.",
-    "restricted": "Nickname and guild changes require administrator approval. Contact technical support to request one."
+    "restricted": "Nickname and guild changes require administrator approval. Contact technical support to request one.",
+    "contactNote": "Optional. It will show on your profile for anyone who wants to reach you."
   },
   "admin": {
     "title": "Administration dashboard",

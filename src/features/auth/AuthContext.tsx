@@ -23,6 +23,7 @@ export interface Profile {
   username: string;
   anime_nickname: string;
   bio: string;
+  contact?: string;
   avatar_url: string | null;
   guild_id: string | null;
   pending_guild_slug?: string | null;
@@ -173,6 +174,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             username: m.username,
             anime_nickname: typeof m.anime_nickname === 'string' ? m.anime_nickname : m.username,
             bio: '',
+            contact: '',
             avatar_url: null,
             guild_id: null,
             pending_guild_slug: typeof m.guild_slug === 'string' ? m.guild_slug : null,
@@ -221,6 +223,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       username: localAccount.username,
       anime_nickname: localAccount.nickname || localAccount.username,
       bio: localAccount.bio,
+      contact: localAccount.contact,
       avatar_url: (localAccount as { avatar?: string }).avatar ?? null,
       guild_id: null,
       pending_guild_slug: localAccount.guildSlug,

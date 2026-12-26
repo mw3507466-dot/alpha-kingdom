@@ -18,6 +18,7 @@ export interface LocalAccount {
   language: Lang;
   theme: 'dark' | 'light';
   bio: string;
+  contact: string;
   // Small data-URL picture picked in Settings; empty until one is chosen.
   avatar: string;
   president: boolean;
@@ -59,6 +60,7 @@ const publicView = (a: StoredAccount): LocalAccount => ({
   language: a.language,
   theme: a.theme,
   bio: a.bio,
+  contact: a.contact ?? '',
   avatar: a.avatar ?? '',
   president: a.president,
   joinedAt: a.joinedAt,
@@ -116,6 +118,7 @@ export async function registerLocal(input: NewLocalAccount): Promise<LocalAccoun
     language: input.language,
     theme: 'dark',
     bio: '',
+    contact: '',
     avatar: '',
     president: false,
     joinedAt: now,

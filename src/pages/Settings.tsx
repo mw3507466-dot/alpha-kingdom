@@ -36,6 +36,7 @@ export default function Settings() {
   const { t } = useTranslation();
   const { profile, refresh, isLocal, setLocalAccount } = useAuth();
   const [bio, setBio] = useState(profile?.bio ?? '');
+  const [contact, setContact] = useState(profile?.contact ?? '');
   const [language, setLanguage] = useState<Lang>(profile?.language ?? 'ar');
   const [theme, setTheme] = useState<'dark' | 'light'>(profile?.theme ?? 'dark');
   const [avatar, setAvatar] = useState(profile?.avatar_url ?? '');
@@ -68,7 +69,7 @@ export default function Settings() {
     setBusy(true);
     try {
       if (isLocal) {
-        const updated = updateLocalAccount(profile!.id, { bio: bio.trim(), language, theme });
+        const updated = updateLocalAccount(profile!.id, { bio: bio.trim(), contact: contact.trim(), language, theme });
         if (updated) setLocalAccount(updated);
         applyLanguage(language);
         applyTheme(theme);
@@ -77,7 +78,7 @@ export default function Settings() {
       }
       const { error } = await supabase
         .from('profiles')
-        .update({ bio: bio.trim(), language, theme })
+        .update({ bio: bio.trim(), contact: contact.trim(), language, theme })
         .eq('id', profile!.id);
       if (error) return setMsg({ ok: false, text: errorText(error, t) });
       applyLanguage(language);
@@ -177,6 +178,21 @@ export default function Settings() {
           value={bio}
           onChange={(e) => setBio(e.target.value)}
         />
+      </div>
+      <div>
+        <label className="label" htmlFor="contact">
+          {t('profile.contact')}
+        </label>
+        <input
+          id="contact"
+          className="input"
+          dir="ltr"
+          maxLength={80}
+          placeholder="@username / +20..."
+          value={contact}
+          onChange={(e) => setContact(e.target.value)}
+        />
+        <p className="muted text-sm">{t('settings.contactNote')}</p>
       </div>
       <div>
         <label className="label" htmlFor="lg">

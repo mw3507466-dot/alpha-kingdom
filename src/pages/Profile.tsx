@@ -17,6 +17,7 @@ interface P {
   title?: string;
   salary?: number;
   bio: string;
+  contact?: string;
   avatar_url: string | null;
   joined_at: string;
   pending_guild_slug?: string | null;
@@ -49,6 +50,7 @@ export default function ProfilePage() {
                 ? '🛡️'
                 : '',
             bio: local.bio,
+            contact: local.contact,
             avatar_url: (local as { avatar?: string }).avatar ?? null,
             joined_at: local.joinedAt,
             pending_guild_slug: local.guildSlug,
@@ -65,7 +67,7 @@ export default function ProfilePage() {
       supabase
         .from('profiles')
         .select(
-          'id, username, anime_nickname, title, salary, bio, avatar_url, joined_at, pending_guild_slug, guilds(name), rank_definitions(*)',
+          'id, username, anime_nickname, title, salary, bio, contact, avatar_url, joined_at, pending_guild_slug, guilds(name), rank_definitions(*)',
         )
         .ilike('username', like)
         .single(),
@@ -132,6 +134,18 @@ export default function ProfilePage() {
         <p className="muted text-sm">{t('profile.bio')}</p>
         <p className="whitespace-pre-wrap">{p.bio || '—'}</p>
       </div>
+      {p.contact && (
+        <div className="card">
+          <p className="muted text-sm">{t('profile.contact')}</p>
+          {/^[+\d][\d\s-]{6,}$/.test(p.contact.trim()) ? (
+            <a className="brand" dir="ltr" href={`https://wa.me/${p.contact.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">
+              {p.contact}
+            </a>
+          ) : (
+            <p dir="ltr">{p.contact}</p>
+          )}
+        </div>
+      )}
       <div className="card">
         <p className="muted text-sm">{t('profile.joined')}</p>
         <p>{fmtDay(p.joined_at, lang)}</p>
