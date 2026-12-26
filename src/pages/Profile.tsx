@@ -137,8 +137,12 @@ export default function ProfilePage() {
           </div>
         )}
         <div>
-          <h1 className="text-2xl font-semibold"><CopyName text={p.anime_nickname} /></h1>
-          <p className="muted"><CopyName text={p.username}>@{p.username}</CopyName></p>
+          <h1 className="text-2xl font-semibold">
+            <CopyName text={p.anime_nickname} />
+          </h1>
+          <p className="muted">
+            <CopyName text={p.username}>@{p.username}</CopyName>
+          </p>
           <p>
             <span className="brand">
               {guildDisplayName(p.guilds?.name ?? officialGuildName(p.pending_guild_slug))}
@@ -158,7 +162,11 @@ export default function ProfilePage() {
       </div>
       {profile && profile.id !== p.id && (
         <div className="card flex flex-wrap items-center justify-between gap-3">
-          <p>{lang === 'ar' ? 'الأعلى رتبة يقدر يطرد الأقل منه.' : 'Higher ranks can kick lower ranks.'}</p>
+          <p>
+            {lang === 'ar'
+              ? 'الأعلى رتبة يقدر يطرد الأقل منه.'
+              : 'Higher ranks can kick lower ranks.'}
+          </p>
           <button className="btn btn-ghost" onClick={() => void kick()}>
             🚪 {lang === 'ar' ? 'طرد' : 'Kick'}
           </button>
@@ -181,9 +189,14 @@ export default function ProfilePage() {
               💬 واتساب
             </a>
           ) : (
-            <CopyName text={p.contact.replace(/^@/, '')} className="btn btn-gold">
-              💬 انسخ اليوزر
-            </CopyName>
+            <a
+              className="btn btn-gold"
+              href={`https://wa.me/${encodeURIComponent(p.contact.trim().replace(/^@/, ''))}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              💬 واتساب
+            </a>
           )}
         </div>
       )}
