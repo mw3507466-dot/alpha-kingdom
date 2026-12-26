@@ -167,22 +167,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .map((r) => POSITION_ORDER[r.position_key as string])
         .filter((n): n is number => typeof n === 'number');
       setPositionOrder(orders.length ? Math.min(...orders) : null);
-      // Mark activity for the branch "active members" numbers; ignore failures
-      // on databases that do not have the function yet.
-      const beat = () =>
-        supabase.rpc('touch_last_seen').then(
-          () => undefined,
-          () => undefined,
-        );
-      beat();
-      const timer = window.setInterval(beat, 60000);
-      window.addEventListener('beforeunload', () => window.clearInterval(timer), { once: true });
       applyLanguage(p.language); // saved preference wins after login
       applyTheme(p.theme);
     } finally {
       setLoading(false);
     }
   }, []);
+
+  // Mark activity for the branch "active members" numbers. One timer only,
+  // cleared on sign-out; failures are ignored on databases without the function.
+  const serverUid = usableServerSession?.user.id;
+  useEffect(() => {
+    if (!isConfigured || !serverUid) return;
+    const beat = () =>
+      supabase.rpc('touch_last_seen').then(
+        () => undefined,
+        () => undefined,
+      );
+    void beat();
+    const timer = window.setInterval(beat, 60000);
+    return () => window.clearInterval(timer);
+  }, [serverUid]);
 
   useEffect(() => {
     if (!isConfigured) return;

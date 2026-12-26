@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { errorText } from '../lib/errors';
-import { databaseReady, resetLocalPassword } from '../lib/localAccounts';
+import { databaseReady, resetLocalPassword, serverReachable } from '../lib/localAccounts';
 
 // Password change for an account that lives on this device: name, current
 // password, new password. Email reset needs the kingdom database, so while
@@ -132,7 +132,9 @@ export function ForgotPassword() {
 
   useEffect(() => {
     let alive = true;
-    void databaseReady().then((r) => alive && setReady(r));
+    void databaseReady()
+      .then(async (r) => r && (await serverReachable()))
+      .then((r) => alive && setReady(r));
     return () => {
       alive = false;
     };

@@ -241,15 +241,30 @@ export function backendDown(error: unknown): boolean {
   );
 }
 
+// No connection is not the same as "not set up": the database may be fine.
+export function isNetworkError(error: unknown): boolean {
+  return /failed to fetch|network|load failed/i.test(errorMessage(error));
+}
+
+// For pages that offer an on-device alternative while the server is away.
+export async function serverReachable(): Promise<boolean> {
+  try {
+    const { error } = await supabase.from('guilds').select('id').limit(1);
+    return !error || !isNetworkError(error);
+  } catch (e) {
+    return !isNetworkError(e);
+  }
+}
+
 export async function databaseReady(): Promise<boolean> {
   if (!isConfigured) return false;
   if (probe && Date.now() - probe.at < 30_000) return probe.ready;
   let ready = true;
   try {
     const { error } = await supabase.from('guilds').select('id').limit(1);
-    if (error && backendDown(error)) ready = false;
+    if (error && backendDown(error) && !isNetworkError(error)) ready = false;
   } catch (e) {
-    if (backendDown(e)) ready = false;
+    if (backendDown(e) && !isNetworkError(e)) ready = false;
   }
   probe = { at: Date.now(), ready };
   return ready;

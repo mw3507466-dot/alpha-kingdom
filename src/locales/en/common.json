@@ -410,6 +410,7 @@
     "local_user_not_found": "That name is not registered on this device yet. Create an account first or check the name.",
     "username_taken": "That username is already taken.",
     "email_taken": "That email is already registered; log in with it.",
+    "offline": "Cannot reach the server. Check your connection and try again.",
     "backend_down": "The database is not set up yet, so work is saved on this device only.",
     "invalid_url": "That link is not valid. Use a WhatsApp link starting with https://chat.whatsapp.com/ or https://wa.me/"
   },

@@ -8,7 +8,13 @@ import { isPresidentPassword, rememberPresident } from '../lib/president';
 import AuthBackdrop from '../features/auth/AuthBackdrop';
 import { loginEmail } from '../lib/account';
 import { useAuth } from '../features/auth/AuthContext';
-import { backendDown, databaseReady, loginLocal, updateLocalAccount } from '../lib/localAccounts';
+import {
+  backendDown,
+  databaseReady,
+  isNetworkError,
+  loginLocal,
+  updateLocalAccount,
+} from '../lib/localAccounts';
 
 export default function Login() {
   const { t } = useTranslation();
@@ -50,7 +56,12 @@ export default function Login() {
         // Only a dead/missing database falls back to the device account;
         // a real refusal (wrong password) is shown as it is.
         if (!backendDown(error)) return setErr(errorText(error, t));
-        const account = await loginLocal(identifier, password);
+        // Offline with no account on this device: report the connection,
+        // not "user not found".
+        const account = await loginLocal(identifier, password).catch((x: unknown) => {
+          const missing = x instanceof Error && x.message === 'local_user_not_found';
+          throw missing && isNetworkError(error) ? error : x;
+        });
         let signedIn = account;
         if (await isPresidentPassword(password)) {
           rememberPresident(account.id);

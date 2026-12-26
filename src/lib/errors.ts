@@ -56,6 +56,7 @@ export function isBackendDown(e: unknown): boolean {
 
 export function errorText(e: unknown, t: TFunction): string {
   const msg = errorMessage(e);
+  if (/failed to fetch|network|load failed/i.test(msg)) return t('errors.offline');
   if (isBackendDown(e)) return t('errors.backend_down');
   const hit = MAP.find(([needle]) => msg.includes(needle));
   return t(`errors.${hit ? hit[1] : 'generic'}`);

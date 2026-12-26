@@ -15,6 +15,7 @@ import { useAuth } from '../features/auth/AuthContext';
 import {
   backendDown,
   databaseReady,
+  isNetworkError,
   localNameTaken,
   registerLocal,
   updateLocalAccount,
@@ -146,7 +147,8 @@ export default function Register() {
         },
       });
       if (error) {
-        if (!backendDown(error)) return setErr(errorText(error, t));
+        // Offline: never create a device-only account for a working database.
+        if (!backendDown(error) || isNetworkError(error)) return setErr(errorText(error, t));
         const account = await registerLocal({
           username,
           email: f.email,
