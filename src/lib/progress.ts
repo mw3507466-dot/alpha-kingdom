@@ -38,7 +38,7 @@ export function loadProgress(uid: string): Progress {
   const games = readJson(GAMES_KEY(uid));
   // Games write their balance on every round, so when it is there it is the
   // freshest one; a stale progress snapshot must not resurrect old points.
-  const balance = finiteBalance(games?.balance) ?? finiteBalance(raw?.balance) ?? 100;
+  const balance = finiteBalance(games?.balance) ?? finiteBalance(raw?.balance) ?? 500;
   return {
     balance,
     claimedTasks: stringList(raw?.claimedTasks),

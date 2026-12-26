@@ -65,10 +65,10 @@ describe('local president tools', () => {
     expect(memberAdminFor(account.username).warnings).toHaveLength(1);
     expect(() => warnLocalMember(account.username, '  ')).toThrow('reason_required');
 
-    expect(loadProgress(account.id).balance).toBe(100);
-    expect(adjustLocalBalance(account.username, 50, 'الرئيس')).toBe(150);
+    expect(loadProgress(account.id).balance).toBe(500);
+    expect(adjustLocalBalance(account.username, 50, 'الرئيس')).toBe(550);
     expect(() => adjustLocalBalance(account.username, -999)).toThrow('insufficient_funds');
-    expect(loadProgress(account.id).balance).toBe(150);
+    expect(loadProgress(account.id).balance).toBe(550);
 
     setLocalMemberTitle(account.username, 'حارس المملكة');
     expect(memberAdminFor(account.username).title).toBe('حارس المملكة');
@@ -79,12 +79,12 @@ describe('local president tools', () => {
     expect(() => payLocalSalary(account.username)).toThrow('no_salary');
     setLocalMemberSalary(account.username, 30);
     expect(payLocalSalary(account.username, 'الرئيس', '2026-W52')).toBe(30);
-    expect(loadProgress(account.id).balance).toBe(180);
+    expect(loadProgress(account.id).balance).toBe(580);
     expect(() => payLocalSalary(account.username, 'الرئيس', '2026-W52')).toThrow('salary_not_due');
     // Paying everyone again in the same week pays nobody, honestly.
     expect(payAllLocalSalaries('الرئيس', '2026-W52')).toBe(0);
     expect(payAllLocalSalaries('الرئيس', '2027-W01')).toBe(1);
-    expect(loadProgress(account.id).balance).toBe(210);
+    expect(loadProgress(account.id).balance).toBe(610);
 
     expect(localAudit().map((a) => a.action)).toContain('warn');
     expect(localAudit().map((a) => a.action)).toContain('pay_salary');
@@ -217,6 +217,6 @@ describe('local president tools', () => {
 
     fireEvent.change(screen.getByLabelText('المبلغ'), { target: { value: '25' } });
     fireEvent.click(screen.getByRole('button', { name: 'إضافة' }));
-    await waitFor(() => expect(loadProgress(account.id).balance).toBe(125));
+    await waitFor(() => expect(loadProgress(account.id).balance).toBe(525));
   });
 });
