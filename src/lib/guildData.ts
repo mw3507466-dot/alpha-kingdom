@@ -24,6 +24,7 @@ export interface GuildMember {
   isPresident: boolean;
   isAdmin: boolean;
   isActive: boolean;
+  isOnline: boolean;
 }
 
 export interface GuildStats {
@@ -42,10 +43,16 @@ export const emptyStats = (): GuildStats => ({
   place: 0,
 });
 
-// Active = seen in the last 7 days.
+// Active = seen in the last 7 days (branch statistics).
 const ACTIVE_MS = 7 * 24 * 60 * 60 * 1000;
 export const isRecentlyActive = (iso: string | null | undefined) =>
   Boolean(iso) && Date.now() - new Date(iso as string).getTime() < ACTIVE_MS;
+
+// Online now = heartbeat landed in the last 2.5 minutes. The app touches
+// last_seen every minute while signed in, so this allows one missed beat.
+const ONLINE_MS = 150 * 1000;
+export const isOnlineNow = (iso: string | null | undefined) =>
+  Boolean(iso) && Date.now() - new Date(iso as string).getTime() < ONLINE_MS;
 
 interface ProfileRow {
   id: string;
@@ -139,6 +146,7 @@ export async function fetchKingdom(): Promise<KingdomData> {
       isPresident: keys.includes('president') || keys.includes('founder'),
       isAdmin: keys.includes('admin') || leaderIds.has(p.id),
       isActive: isRecentlyActive(seen),
+      isOnline: isOnlineNow(seen),
     };
     everyone.push(member);
     if (slug && membersBySlug.has(slug)) membersBySlug.get(slug)!.push(member);
@@ -178,6 +186,7 @@ export async function fetchKingdom(): Promise<KingdomData> {
         granted.includes('admiral') ||
         isBranchAdmin(a.username, a.guildSlug),
       isActive: isRecentlyActive(a.lastSeen),
+      isOnline: isOnlineNow(a.lastSeen),
     };
     everyone.push(member);
     if (a.guildSlug && membersBySlug.has(a.guildSlug)) membersBySlug.get(a.guildSlug)!.push(member);

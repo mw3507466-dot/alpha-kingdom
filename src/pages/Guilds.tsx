@@ -92,8 +92,18 @@ function MemberCard({ m }: { m: GuildMember }) {
         <p className="flex gap-1 flex-wrap mt-1">
           {m.isPresident && <span className="badge">{t('guilds.presidentBadge')}</span>}
           {!m.isPresident && m.isAdmin && <span className="badge">{t('guilds.adminBadge')}</span>}
-          {m.isActive && <span className="badge">🟢 {t('guilds.activeNow')}</span>}
+          {m.isOnline && <span className="badge">🟢 {t('guilds.activeNow')}</span>}
         </p>
+        {!m.isOnline && m.last_seen && (
+          <p className="muted text-xs mt-1">
+            {t('guilds.lastSeen', {
+              when: new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              }).format(new Date(m.last_seen)),
+            })}
+          </p>
+        )}
       </div>
     </li>
   );
