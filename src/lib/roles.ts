@@ -83,7 +83,7 @@ export const ROLE_PERMISSIONS: Record<string, string[]> = {
   founder: ALL,
   president: ALL,
   vice_founder: ALL,
-  kingdom_founder: ALL,
+  kingdom_founder: ALL.filter((p) => p !== 'settings.manage'),
   emperor: DAY_TO_DAY,
   vice_emperor: MODERATION,
   admiral: BRANCH,
