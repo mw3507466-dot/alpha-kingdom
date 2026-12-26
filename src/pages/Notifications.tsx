@@ -79,7 +79,10 @@ export default function Notifications() {
       ...(typeof raw.amount === 'number' ? { amount: fmtNumber(raw.amount, lang) } : {}),
       ...(typeof raw.delta === 'number' ? { delta: fmtNumber(raw.delta, lang) } : {}),
       ...(typeof raw.position === 'string'
-        ? { position: positionByKey(raw.position)?.[lang === 'ar' ? 'name_ar' : 'name_en'] ?? raw.position }
+        ? {
+            position:
+              positionByKey(raw.position)?.[lang === 'ar' ? 'name_ar' : 'name_en'] ?? raw.position,
+          }
         : {}),
       ...(n.type === 'title_granted' && !raw.title
         ? { title: lang === 'ar' ? 'من غير لقب' : 'no title' }
