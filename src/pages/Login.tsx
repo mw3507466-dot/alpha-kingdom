@@ -44,13 +44,7 @@ export default function Login() {
         nav(from ?? '/dashboard');
         return;
       }
-      let email = loginEmail(identifier);
-      if (!identifier.includes('@')) {
-        const { data } = await supabase.rpc('resolve_login_email', {
-          p_username: identifier.trim(),
-        });
-        if (typeof data === 'string' && data) email = data;
-      }
+      const email = loginEmail(identifier);
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
         // Only a dead/missing database falls back to the device account;
