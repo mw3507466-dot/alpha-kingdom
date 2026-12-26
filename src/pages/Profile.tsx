@@ -136,14 +136,24 @@ export default function ProfilePage() {
         <p className="whitespace-pre-wrap">{p.bio || '—'}</p>
       </div>
       {p.contact && (
-        <div className="card">
-          <p className="muted text-sm">{t('profile.contact')}</p>
+        <div className="card flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="muted text-sm">{t('profile.contact')}</p>
+            <p dir="ltr">{p.contact}</p>
+          </div>
           {/^[+\d][\d\s-]{6,}$/.test(p.contact.trim()) ? (
-            <a className="brand" dir="ltr" href={`https://wa.me/${p.contact.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">
-              {p.contact}
+            <a
+              className="btn btn-gold"
+              href={`https://wa.me/${p.contact.replace(/\D/g, '')}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              💬 واتساب
             </a>
           ) : (
-            <p dir="ltr">{p.contact}</p>
+            <CopyName text={p.contact.replace(/^@/, '')} className="btn btn-gold">
+              💬 انسخ اليوزر
+            </CopyName>
           )}
         </div>
       )}
