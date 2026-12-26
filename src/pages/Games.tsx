@@ -43,7 +43,8 @@ interface Result {
   at: string;
 }
 
-const GAMES: GameKey[] = ['blackjack', 'dice', 'guess', 'slots', 'wheel'];
+// Dice was removed on purpose; the rest of the games stay as they are.
+const GAMES: GameKey[] = ['blackjack', 'guess', 'slots', 'wheel'];
 const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, reducedMotion() ? 0 : ms));
