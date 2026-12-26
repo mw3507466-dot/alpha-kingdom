@@ -11,13 +11,36 @@ import { GUILD_FLAGS, guildDisplayName, guildOptions } from '../lib/guilds';
 import { localAccounts, nameKey } from '../lib/localAccounts';
 import { fetchKingdom } from '../lib/guildData';
 import {
-  LOCAL_RANKS, activeSanctionsCount, adjustLocalBalance, appendLocalAudit, branchAdmins,
-  branchSlugsFor, clearBranchAdmins, findLocalMember, localAudit, localKickRequests,
-  localRankRequests, localReports, localWarnings, parseAmountInput, payAllLocalSalaries,
-  payLocalSalary, rankOptions, requestKickLocal, reviewLocalKickRequest,
-  reviewLocalRankRequest, roleOptions, sanctionLocalMember, setBranchAdmin,
-  setLocalMemberSalary, setLocalMemberTitle, setLocalRank, setLocalRole,
-  setLocalReportStatus, unbanLocalMember, warnLocalMember,
+  LOCAL_RANKS,
+  activeSanctionsCount,
+  adjustLocalBalance,
+  appendLocalAudit,
+  branchAdmins,
+  branchSlugsFor,
+  clearBranchAdmins,
+  findLocalMember,
+  localAudit,
+  localKickRequests,
+  localRankRequests,
+  localReports,
+  localWarnings,
+  parseAmountInput,
+  payAllLocalSalaries,
+  payLocalSalary,
+  rankOptions,
+  requestKickLocal,
+  reviewLocalKickRequest,
+  reviewLocalRankRequest,
+  roleOptions,
+  sanctionLocalMember,
+  setBranchAdmin,
+  setLocalMemberSalary,
+  setLocalMemberTitle,
+  setLocalRank,
+  setLocalRole,
+  setLocalReportStatus,
+  unbanLocalMember,
+  warnLocalMember,
 } from '../lib/localAdmin';
 import AdminExtras from './AdminExtras';
 
@@ -103,8 +126,7 @@ export default function Admin() {
   // Bring the result message to the president instead of leaving it at the
   // top of a long page while he works in a section far below.
   useEffect(() => {
-    if (err || ok)
-      feedbackRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+    if (err || ok) feedbackRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
   }, [err, ok]);
 
   const stats = useQuery(`admin-stats:${can('members.view')}`, async (): Promise<Stats | null> => {
@@ -144,13 +166,13 @@ export default function Admin() {
   const reqs = useQuery(`admin-reqs:${can('ranks.approve_requests')}`, async () => {
     try {
       return await unwrap<PendingReq[]>(
-      supabase
-        .from('rank_requests')
-        .select(
-          'id, reason, created_at, profiles!rank_requests_user_id_fkey(username, anime_nickname), rank_definitions(*)',
-        )
-        .eq('status', 'pending')
-        .order('created_at'),
+        supabase
+          .from('rank_requests')
+          .select(
+            'id, reason, created_at, profiles!rank_requests_user_id_fkey(username, anime_nickname), rank_definitions(*)',
+          )
+          .eq('status', 'pending')
+          .order('created_at'),
       );
     } catch {
       return [] as PendingReq[];
@@ -178,7 +200,7 @@ export default function Admin() {
           .from('administration_audit_logs')
           .select('id, action, target_type, created_at, details')
           .order('created_at', { ascending: false })
-          .limit(20),
+          .limit(50),
       );
     } catch {
       return [] as AuditRow[];
@@ -322,7 +344,9 @@ export default function Admin() {
   // branch is unknown the section stays hidden rather than wide open.
   const branchChoices = guildOptions(guilds.data);
   const myBranchSlugs = actor
-    ? [...new Set([...branchSlugsFor(actor), findLocalMember(actor)?.guildSlug ?? ''])].filter(Boolean)
+    ? [...new Set([...branchSlugsFor(actor), findLocalMember(actor)?.guildSlug ?? ''])].filter(
+        Boolean,
+      )
     : [];
   const visibleBranches = isPresident
     ? branchChoices
@@ -503,7 +527,8 @@ export default function Admin() {
               }),
             );
           } catch (x) {
-            if (localMember && backendGone(x)) sanctionLocalMember(member, 'permanent', reason, actor);
+            if (localMember && backendGone(x))
+              sanctionLocalMember(member, 'permanent', reason, actor);
             else if (!localMember && isBackendDown(x)) throw new Error('local_user_not_found');
             else throw x;
           }
@@ -617,22 +642,19 @@ export default function Admin() {
       (id) => unwrap<null>(supabase.rpc('pay_salary', { p_user: id })),
     );
   const payAll = () =>
-    run(
-      async () => {
-        if (localMode) {
-          setPaidCount(payAllLocalSalaries(actor));
-          return;
-        }
-        try {
-          const n = await unwrap<number>(supabase.rpc('pay_salaries'));
-          setPaidCount(n);
-        } catch (x) {
-          if (!isBackendDown(x)) throw x;
-          setPaidCount(payAllLocalSalaries(actor));
-        }
-      },
-      t('admin.payAllSalaries'),
-    );
+    run(async () => {
+      if (localMode) {
+        setPaidCount(payAllLocalSalaries(actor));
+        return;
+      }
+      try {
+        const n = await unwrap<number>(supabase.rpc('pay_salaries'));
+        setPaidCount(n);
+      } catch (x) {
+        if (!isBackendDown(x)) throw x;
+        setPaidCount(payAllLocalSalaries(actor));
+      }
+    }, t('admin.payAllSalaries'));
   const reviewKick = (id: string, approve: boolean) =>
     run(async () => {
       if (!approve && !(notes[id] ?? '').trim()) throw new Error('reason_required');
@@ -1166,7 +1188,8 @@ export default function Admin() {
             {mergedReports.map((r) => (
               <li key={r.id}>
                 <p className="text-sm muted">
-                  {fmtDate(r.created_at, lang)} · {t(`reports.categories.${r.category}`, r.category)}
+                  {fmtDate(r.created_at, lang)} ·{' '}
+                  {t(`reports.categories.${r.category}`, r.category)}
                   {r.reported ? ` · @${r.reported}` : ''}
                 </p>
                 <p className="whitespace-pre-wrap">{r.description}</p>
@@ -1196,12 +1219,25 @@ export default function Admin() {
           <h2 className="font-semibold mb-2">{t('admin.audit')}</h2>
           {mergedAudit.length === 0 && <p className="muted">{t('common.empty')}</p>}
           <ul className="space-y-1 text-sm">
-            {mergedAudit.map((a) => (
-              <li key={a.id}>
-                <span className="muted">{fmtDate(a.created_at, lang)}</span> — {a.action}{' '}
-                {a.target_type ?? ''}
-              </li>
-            ))}
+            {mergedAudit.map((a) => {
+              const labels: Record<string, string> = {
+                position_assigned: lang === 'ar' ? 'خد منصب' : 'got a position',
+                position_removed: lang === 'ar' ? 'اتشال من منصبه' : 'lost a position',
+                role_granted: lang === 'ar' ? 'خد منصب إداري' : 'got an admin role',
+                role_revoked: lang === 'ar' ? 'اتشال من منصبه الإداري' : 'lost an admin role',
+              };
+              const holder =
+                a.details && typeof a.details === 'object' && 'holder' in a.details
+                  ? String((a.details as { holder?: unknown }).holder ?? '')
+                  : '';
+              return (
+                <li key={a.id}>
+                  <span className="muted">{fmtDate(a.created_at, lang)}</span> —{' '}
+                  {holder ? `${holder} ` : ''}
+                  {labels[a.action] ?? a.action}
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
