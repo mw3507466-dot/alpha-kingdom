@@ -128,7 +128,7 @@ export default function Ranks() {
             key={r.id}
             className={`card ${current && r.level === current.level ? 'border-[var(--gold)]' : ''}`}
           >
-            {r.level}. {pickName(r, lang)}
+            {r.level - 1}. {pickName(r, lang)}
             {current && r.level === current.level && (
               <span className="badge ms-2">{t('dashboard.rank')}</span>
             )}
