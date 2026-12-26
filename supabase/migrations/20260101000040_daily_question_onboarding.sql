@@ -67,20 +67,22 @@ create or replace function public.get_daily_question() returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare v_uid uuid := auth.uid(); v_today date := _cairo_today();
   v_q daily_questions%rowtype; v_y daily_questions%rowtype;
-  v_my int; v_y_choice int; v_y_correct boolean; v_streak int := 0; v_day date;
+  v_my int; v_y_choice int; v_y_correct int; v_streak int := 0; v_day date;
 begin
   if v_uid is null then raise exception 'not_authenticated'; end if;
-  -- نقاط إجابات الأيام اللي فاتت الصح تتضاف أول ما يفتح.
+  -- نقاط إجابات الأيام اللي فاتت الصح تتضاف أول ما يفتح، مرة واحدة بس.
+  with claimed as (
+    update daily_answers a set rewarded = true
+    where a.user_id = v_uid and a.answer_date < v_today and not a.rewarded
+    returning a.choice_index, a.question_id
+  )
   update wallets w set balance = balance + 50 * sub.n, updated_at = now()
   from (
-    select count(*) as n from daily_answers a
-    join daily_questions q on q.id = a.question_id
-    where a.user_id = v_uid and a.answer_date < v_today
-      and not a.rewarded and a.choice_index = q.correct_index
+    select count(*) as n from claimed c
+    join daily_questions q on q.id = c.question_id
+    where c.choice_index = q.correct_index
   ) sub
   where w.user_id = v_uid and sub.n > 0;
-  update daily_answers set rewarded = true
-  where user_id = v_uid and answer_date < v_today and not rewarded;
 
   select * into v_q from _daily_question_for(v_today);
   select choice_index into v_my from daily_answers
@@ -88,14 +90,13 @@ begin
   select * into v_y from _daily_question_for(v_today - 1);
   select choice_index into v_y_choice from daily_answers
   where user_id = v_uid and answer_date = v_today - 1;
-  v_y_correct := v_y_choice is not null and v_y_choice = v_y.correct_index;
 
-  v_day := case when v_my is not null then v_today else v_today - 1 end;
+  v_day := v_today - 1;
   loop
-    select * into v_y from _daily_question_for(v_day);
-    select choice_index into v_y_choice from daily_answers
-    where user_id = v_uid and answer_date = v_day;
-    exit when v_y_choice is null or v_y_choice <> v_y.correct_index;
+    select a.choice_index, q.correct_index into v_y_choice, v_y_correct
+    from daily_answers a join daily_questions q on q.id = a.question_id
+    where a.user_id = v_uid and a.answer_date = v_day;
+    exit when not found or v_y_choice <> v_y_correct;
     v_streak := v_streak + 1;
     v_day := v_day - 1;
     exit when v_streak > 365;
@@ -104,12 +105,12 @@ begin
   return jsonb_build_object(
     'date', v_today, 'question', v_q.question_ar, 'choices', v_q.choices,
     'my_choice', v_my, 'streak', v_streak,
-    'yesterday', jsonb_build_object(
-      'question', (_daily_question_for(v_today - 1)).question_ar,
-      'correct_index', (_daily_question_for(v_today - 1)).correct_index,
-      'my_choice', (select choice_index from daily_answers
-                    where user_id = v_uid and answer_date = v_today - 1)
-    )
+    'yesterday', coalesce((
+      select jsonb_build_object('question', q.question_ar,
+        'correct_index', q.correct_index, 'my_choice', a.choice_index)
+      from daily_answers a join daily_questions q on q.id = a.question_id
+      where a.user_id = v_uid and a.answer_date = v_today - 1
+    ), jsonb_build_object('question', null, 'correct_index', null, 'my_choice', null))
   );
 end $$;
 grant execute on function public.get_daily_question() to authenticated;
@@ -133,8 +134,11 @@ returns void language plpgsql security definer set search_path = public as $$
 begin
   if not is_admin_user(auth.uid()) then raise exception 'forbidden'; end if;
   if char_length(trim(coalesce(p_question, ''))) < 5
-     or jsonb_array_length(coalesce(p_choices, '[]'::jsonb)) <> 4
-     or p_correct < 0 or p_correct > 3 then
+     or jsonb_typeof(coalesce(p_choices, 'null'::jsonb)) <> 'array'
+     or jsonb_array_length(p_choices) <> 4
+     or exists (select 1 from jsonb_array_elements_text(p_choices) c
+                where char_length(trim(c)) = 0)
+     or p_correct is null or p_correct < 0 or p_correct > 3 then
     raise exception 'invalid_question';
   end if;
   insert into daily_questions (question_ar, choices, correct_index, created_by)
@@ -174,6 +178,8 @@ begin
   insert into onboarding_claims (user_id, step) values (v_uid, p_step)
   on conflict do nothing;
   if not found then raise exception 'already_claimed'; end if;
+  insert into wallets (user_id, balance) values (v_uid, 0)
+  on conflict (user_id) do nothing;
   update wallets set balance = balance + 100, updated_at = now()
   where user_id = v_uid returning balance into v_balance;
   insert into transactions (to_user, amount, kind, note, created_by)

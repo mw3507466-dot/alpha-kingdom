@@ -119,8 +119,12 @@ export default function DailyQuestion() {
           {ar ? 'سؤال امبارح: ' : 'Yesterday: '}
           {d.yesterday.my_choice === d.yesterday.correct_index
             ? ar
-              ? 'إجابتك كانت صح وخدت 50 نقطة 🎉'
-              : 'You were right and got 50 points 🎉'
+              ? isLocal
+                ? 'إجابتك كانت صح 🎉'
+                : 'إجابتك كانت صح وخدت 50 نقطة 🎉'
+              : isLocal
+                ? 'You were right 🎉'
+                : 'You were right and got 50 points 🎉'
             : ar
               ? 'إجابتك كانت غلط.'
               : 'Your answer was wrong.'}

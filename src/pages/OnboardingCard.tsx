@@ -30,7 +30,7 @@ export default function OnboardingCard() {
     const answers = JSON.parse(localStorage.getItem(`ak-daily-answers:${uid}`) ?? '{}') as object;
     return {
       profile: Boolean((profile as { avatar_url?: string } | null)?.avatar_url && profile?.bio),
-      game: Boolean(localStorage.getItem(`ak-games:${uid}`)),
+      game: Boolean(localStorage.getItem(`ak-games-${uid}`)),
       daily: Object.keys(answers).length > 0,
       claimed,
     };
