@@ -17,7 +17,7 @@ const KEY = (uid: string) => `ak-progress-${uid}`;
 const GAMES_KEY = (uid: string) => `ak-games-${uid}`;
 
 const finiteBalance = (value: unknown): number | null =>
-  typeof value === 'number' && Number.isFinite(value) ? value : null;
+  typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : null;
 
 function readJson(key: string): Record<string, unknown> | null {
   try {

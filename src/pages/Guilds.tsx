@@ -7,6 +7,7 @@ import { useAuth } from '../features/auth/AuthContext';
 import { GUILD_FLAGS, guildDisplayName } from '../lib/guilds';
 import { emptyStats, fetchKingdom, type GuildMember, type GuildStats } from '../lib/guildData';
 import { HierarchySection, Tilt } from './Hierarchy';
+import { validWhatsappLink } from '../lib/localAdmin';
 
 function StatsRow({ stats }: { stats: GuildStats }) {
   const { t, i18n } = useTranslation();
@@ -132,7 +133,7 @@ export function GuildPage() {
             link = (JSON.parse(localStorage.getItem('ak-whatsapp-links') ?? '{}') as Record<string, string>)[slug] ?? '';
           } catch { link = ''; }
         }
-        return link ? (
+        return link && validWhatsappLink(link) ? (
           <p className="mt-2">
             <a className="btn btn-gold" href={link} target="_blank" rel="noopener noreferrer">
               {t('guilds.joinWhatsapp')}

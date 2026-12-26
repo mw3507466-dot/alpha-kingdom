@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
@@ -17,6 +17,7 @@ export default function Shop() {
   const uid = session?.user.id ?? '';
   const [progress, setProgress] = useState<Progress>(() => loadProgress(uid || 'guest'));
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const buying = useRef(false);
 
   useEffect(() => {
     if (uid) setProgress(loadProgress(uid));
@@ -25,6 +26,16 @@ export default function Shop() {
   const loginNeeded = t('shop.loginNeeded');
 
   async function buy(item: ShopItem) {
+    if (buying.current) return;
+    buying.current = true;
+    try {
+      await buyOnce(item);
+    } finally {
+      buying.current = false;
+    }
+  }
+
+  async function buyOnce(item: ShopItem) {
     if (!session || !uid) {
       setMsg({ ok: false, text: loginNeeded });
       return;

@@ -104,8 +104,7 @@ export interface LocalNotification extends NotificationRow {
 
 const NOTIFICATIONS_KEY = 'ak-notifications';
 
-const forUser = (n: LocalNotification, uid?: string) =>
-  !n.user_id || !uid || n.user_id === uid;
+const forUser = (n: LocalNotification, uid?: string) => !n.user_id || n.user_id === uid;
 
 export function listLocalNotifications(uid?: string): LocalNotification[] {
   return readList<LocalNotification>(NOTIFICATIONS_KEY)
@@ -235,7 +234,8 @@ export function parseAmount(raw: string): number {
     .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
     .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
     .replace(/[\s,٬]/g, '');
-  return Number(latin);
+  // Digits only: "1e3" or "0x10" should not quietly become an amount.
+  return /^\d+$/.test(latin) ? Number(latin) : NaN;
 }
 
 export interface TransferResult {
@@ -264,6 +264,7 @@ export function transferLocal(
   const mine = loadProgress(fromUid);
   if (mine.balance < amount) throw new Error('insufficient_funds');
   const theirs = loadProgress(recipient.id);
+  if (!Number.isSafeInteger(theirs.balance + amount)) throw new Error('invalid_amount');
   saveProgress(fromUid, { ...mine, balance: mine.balance - amount });
   saveProgress(recipient.id, { ...theirs, balance: theirs.balance + amount });
   addLedger(fromUid, -amount, 'transfer_out', recipient.username);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
@@ -24,6 +24,7 @@ export default function Rewards() {
   const uid = session?.user.id ?? '';
   const [progress, setProgress] = useState<Progress>(() => loadProgress(uid || 'guest'));
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const claiming = useRef(false);
 
   useEffect(() => {
     if (uid) setProgress(loadProgress(uid));
@@ -75,6 +76,16 @@ export default function Rewards() {
   }
 
   async function claim(kind: 'task' | 'achievement', key: string, reward: number, title = '') {
+    if (claiming.current) return;
+    claiming.current = true;
+    try {
+      await claimOnce(kind, key, reward, title);
+    } finally {
+      claiming.current = false;
+    }
+  }
+
+  async function claimOnce(kind: 'task' | 'achievement', key: string, reward: number, title = '') {
     if (!session || !uid) {
       setMsg({ ok: false, text: loginNeeded });
       return;

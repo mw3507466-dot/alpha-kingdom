@@ -108,8 +108,15 @@ export function finishSkillRun(
   now = new Date(),
 ): { stats: SkillStats; reward: number; capped: boolean } {
   const date = todayKey(now);
-  const fresh = stats.date === date ? stats : { ...stats, date, earnedToday: 0, attemptsToday: {} };
-  const attempts = fresh.attemptsToday[game] ?? 0;
+  const base = stats.date === date ? stats : { ...stats, date, earnedToday: 0, attemptsToday: {} };
+  const fresh = {
+    ...base,
+    earnedToday: clamp(Math.floor(base.earnedToday), 0, SKILL_DAILY_CAP),
+    attemptsToday: base.attemptsToday ?? {},
+    best: base.best ?? {},
+    records: Array.isArray(base.records) ? base.records : [],
+  };
+  const attempts = Math.max(0, Math.floor(fresh.attemptsToday[game] ?? 0));
   const wanted =
     attempts < SKILL_REWARDED_ATTEMPTS ? clamp(Math.round(rawReward), 0, SKILL_MAX_REWARD) : 0;
   const reward = Math.min(wanted, Math.max(0, SKILL_DAILY_CAP - fresh.earnedToday));

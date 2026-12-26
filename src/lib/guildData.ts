@@ -2,7 +2,7 @@ import { supabase } from './supabase';
 import { guildOptions } from './guilds';
 import { localAccounts, nameKey } from './localAccounts';
 import { loadProgress } from './progress';
-import { isBranchAdmin, localRankFor, localRolesFor } from './localAdmin';
+import { isBranchAdmin, localRankFor, localRolesFor, memberAdminFor } from './localAdmin';
 import type { Guild, Rank } from '../types/models';
 
 // Branch numbers + member lists. Members registered on this device are
@@ -148,6 +148,13 @@ export async function fetchKingdom(): Promise<KingdomData> {
   // the same name (then that member is counted once, from the database).
   for (const a of localAccounts()) {
     if (counted.has(nameKey(a.username))) continue;
+    const admin = memberAdminFor(a.username);
+    const bannedUntil = admin.bannedUntil ? new Date(admin.bannedUntil).getTime() : 0;
+    if (
+      (admin.status === 'banned' || admin.status === 'kicked') &&
+      !(bannedUntil && bannedUntil < Date.now())
+    )
+      continue;
     counted.add(nameKey(a.username));
     const granted = localRolesFor(a.username);
     const topSeat = granted.some((k) =>
@@ -157,8 +164,8 @@ export async function fetchKingdom(): Promise<KingdomData> {
       id: a.id,
       username: a.username,
       anime_nickname: a.nickname || a.username,
-      title: '',
-      avatar_url: null,
+      title: admin.title || loadProgress(a.id).title,
+      avatar_url: a.avatar || null,
       guild_id: null,
       pending_guild_slug: a.guildSlug,
       last_seen: a.lastSeen,

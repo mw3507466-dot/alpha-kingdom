@@ -123,7 +123,13 @@ export async function registerLocal(input: NewLocalAccount): Promise<LocalAccoun
     salt,
     hash: await fingerprint(salt, input.password),
   };
-  writeAll([...list, account]);
+  // Hashing takes a moment; check again so a double submit cannot
+  // create the same name or email twice.
+  const fresh = readAll();
+  if (fresh.some((a) => nameKey(a.username) === nameKey(input.username)))
+    throw new Error('username_taken');
+  if (email && fresh.some((a) => a.email && a.email === email)) throw new Error('email_taken');
+  writeAll([...fresh, account]);
   startLocalSession(account.id);
   return publicView(account);
 }

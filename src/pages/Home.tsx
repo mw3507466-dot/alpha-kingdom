@@ -8,6 +8,7 @@ import { fmtNumber } from '../lib/format';
 import { Tilt } from './Hierarchy';
 import { useAuth } from '../features/auth/AuthContext';
 import DailyBanner from './DailyBanner';
+import { validWhatsappLink } from '../lib/localAdmin';
 
 function groupLinks(): Record<string, string> {
   try {
@@ -110,7 +111,7 @@ export default function Home() {
         const rows: [string, string][] = [
           [t('guilds.announcements'), links.announcements ?? ''],
           [t('guilds.newspaper'), links.newspaper ?? ''],
-        ].filter(([, url]) => url) as [string, string][];
+        ].filter(([, url]) => url && validWhatsappLink(url)) as [string, string][];
         if (!rows.length) return null;
         return (
           <section className="card card-3d">

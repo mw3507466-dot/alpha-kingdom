@@ -47,8 +47,8 @@ export function ContactList() {
             <button className="btn btn-ghost" onClick={() => void copy(c)}>
               {copied === c.id ? t('common.copied') : t('common.copy')}
             </button>
-            {c.url && (
-              <a className="btn btn-gold" href={c.url} target="_blank" rel="noopener noreferrer">
+            {c.url && /^https:\/\//i.test(c.url.trim()) && (
+              <a className="btn btn-gold" href={c.url.trim()} target="_blank" rel="noopener noreferrer">
                 {t('support.openWhatsapp')}
               </a>
             )}

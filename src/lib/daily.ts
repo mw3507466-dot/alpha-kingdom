@@ -29,10 +29,10 @@ export function loadDaily(uid: string): DailyState {
     const raw = JSON.parse(localStorage.getItem(KEY(uid)) ?? 'null') as Partial<DailyState> | null;
     if (raw)
       return {
-        streak: Number.isFinite(raw.streak) ? Math.max(0, raw.streak ?? 0) : 0,
+        streak: Number.isFinite(raw.streak) ? Math.max(0, Math.floor(raw.streak ?? 0)) : 0,
         lastClaim: typeof raw.lastClaim === 'string' ? raw.lastClaim : null,
         shields: Number.isFinite(raw.shields)
-          ? Math.min(Math.max(raw.shields ?? 0, 0), MAX_SHIELDS)
+          ? Math.min(Math.max(Math.floor(raw.shields ?? 0), 0), MAX_SHIELDS)
           : 0,
         halvingWeek: typeof raw.halvingWeek === 'string' ? raw.halvingWeek : null,
       };
@@ -104,6 +104,16 @@ export function claimStreak(state: DailyState, today: string): ClaimResult {
       shieldEarned: false,
     };
   const gap = state.lastClaim ? dayDiff(state.lastClaim, today) : null;
+  // A last claim in the future (clock moved back) must not pay again.
+  if (gap !== null && (!Number.isFinite(gap) || gap < 0))
+    return {
+      state,
+      reward: 0,
+      alreadyClaimed: true,
+      restarted: false,
+      shieldUsed: false,
+      shieldEarned: false,
+    };
   let streak = 1;
   let shields = state.shields;
   let restarted = state.streak > 0;
