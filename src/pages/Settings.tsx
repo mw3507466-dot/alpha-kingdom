@@ -4,7 +4,8 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../features/auth/AuthContext';
 import { applyLanguage, applyTheme, type Lang } from '../lib/i18n';
 import { errorText } from '../lib/errors';
-import { backendDown, updateLocalAccount } from '../lib/localAccounts';
+import { backendDown, localNameTaken, updateLocalAccount } from '../lib/localAccounts';
+import { isValidUsername, normalizeUsername } from '../lib/username';
 
 const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
@@ -35,6 +36,7 @@ async function downscale(file: File): Promise<string> {
 export default function Settings() {
   const { t } = useTranslation();
   const { profile, refresh, isLocal, setLocalAccount } = useAuth();
+  const [username, setUsername] = useState(profile?.username ?? '');
   const [name, setName] = useState(profile?.anime_nickname ?? '');
   const [bio, setBio] = useState(profile?.bio ?? '');
   const [contact, setContact] = useState(profile?.contact ?? '');
@@ -69,17 +71,30 @@ export default function Settings() {
     if (busy) return;
     setBusy(true);
     try {
+      const nextUsername = normalizeUsername(username);
+      if (!isValidUsername(nextUsername)) {
+        setMsg({ ok: false, text: t('settings.usernameInvalid') });
+        return;
+      }
       if (isLocal) {
-        const updated = updateLocalAccount(profile!.id, { nickname: name.trim() || profile!.username, bio: bio.trim(), contact: contact.trim(), language, theme });
+        if (nextUsername.toLowerCase() !== profile!.username.toLowerCase() && localNameTaken(nextUsername)) {
+          setMsg({ ok: false, text: t('settings.usernameTaken') });
+          return;
+        }
+        const updated = updateLocalAccount(profile!.id, { username: nextUsername, nickname: name.trim() || nextUsername, bio: bio.trim(), contact: contact.trim(), language, theme });
         if (updated) setLocalAccount(updated);
         applyLanguage(language);
         applyTheme(theme);
         setMsg({ ok: true, text: t('common.saved') });
         return;
       }
+      if (nextUsername !== profile!.username) {
+        const changed = await supabase.rpc('change_username', { p_new: nextUsername });
+        if (changed.error) return setMsg({ ok: false, text: errorText(changed.error, t) });
+      }
       const { error } = await supabase
         .from('profiles')
-        .update({ anime_nickname: name.trim() || profile!.username, bio: bio.trim(), contact: contact.trim(), language, theme })
+        .update({ anime_nickname: name.trim() || nextUsername, bio: bio.trim(), contact: contact.trim(), language, theme })
         .eq('id', profile!.id);
       if (error) return setMsg({ ok: false, text: errorText(error, t) });
       applyLanguage(language);
@@ -166,6 +181,19 @@ export default function Settings() {
           onChange={(e) => void upload(e)}
         />
         <p className="muted text-sm">{t('settings.avatarRules')}</p>
+      </div>
+      <div>
+        <label className="label" htmlFor="username">
+          {t('settings.username')}
+        </label>
+        <input
+          id="username"
+          className="input"
+          maxLength={40}
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+        />
+        <p className="muted text-sm">{t('settings.usernameNote')}</p>
       </div>
       <div>
         <label className="label" htmlFor="display-name">

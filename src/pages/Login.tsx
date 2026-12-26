@@ -44,10 +44,14 @@ export default function Login() {
         nav(from ?? '/dashboard');
         return;
       }
-      const { error } = await supabase.auth.signInWithPassword({
-        email: loginEmail(identifier),
-        password,
-      });
+      let email = loginEmail(identifier);
+      if (!identifier.includes('@')) {
+        const { data } = await supabase.rpc('resolve_login_email', {
+          p_username: identifier.trim(),
+        });
+        if (typeof data === 'string' && data) email = data;
+      }
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
         // Only a dead/missing database falls back to the device account;
         // a real refusal (wrong password) is shown as it is.

@@ -291,7 +291,11 @@
     "avatarInvalid": "Unsupported file type or size.",
     "restricted": "Nickname and guild changes require administrator approval. Contact technical support to request one.",
     "contactNote": "Optional. It will show on your profile for anyone who wants to reach you.",
-    "displayName": "Display name"
+    "displayName": "Display name",
+    "username": "Username",
+    "usernameNote": "If you change it, log in with the new username on the same account.",
+    "usernameInvalid": "Username must be 2 to 40 characters.",
+    "usernameTaken": "That username is taken."
   },
   "admin": {
     "title": "Administration dashboard",
