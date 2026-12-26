@@ -24,53 +24,112 @@ export interface PositionGroup {
 
 export const POSITION_GROUPS: PositionGroup[] = [
   {
-    key: 'sovereignty', name_ar: 'السيادة المطلقة للمملكة', name_en: 'Absolute Sovereignty', icon: '🔱',
+    key: 'sovereignty',
+    name_ar: 'السيادة المطلقة للمملكة',
+    name_en: 'Absolute Sovereignty',
+    icon: '🔱',
     positions: [
       { key: 'founder', name_ar: 'المؤسس', name_en: 'Founder', icon: '🌟' },
       { key: 'vice_founder', name_ar: 'نائب المؤسس', name_en: 'Vice Founder', icon: '🌟' },
       { key: 'emperor', name_ar: 'الإمبراطور', name_en: 'Emperor', icon: '🍷' },
-      { key: 'vice_emperor', name_ar: 'نواب الإمبراطور', name_en: 'Vice Emperors', icon: '♦️', multi: true },
+      {
+        key: 'vice_emperor',
+        name_ar: 'نواب الإمبراطور',
+        name_en: 'Vice Emperors',
+        icon: '♦️',
+        multi: true,
+      },
       { key: 'lord', name_ar: 'اللورد', name_en: 'Lord', icon: '⚜️' },
       { key: 'vice_lord', name_ar: 'نواب اللورد', name_en: 'Vice Lords', icon: '🔱', multi: true },
       { key: 'marquis', name_ar: 'الماركيز', name_en: 'Marquis', icon: '🎭' },
     ],
   },
   {
-    key: 'dreamland', name_ar: 'الرتب الجيروسية لدريم لاند', name_en: 'Dreamland Gorosei Ranks', icon: '🌌',
+    key: 'dreamland',
+    name_ar: 'الرتب الجيروسية لدريم لاند',
+    name_en: 'Dreamland Gorosei Ranks',
+    icon: '🌌',
     positions: [
       { key: 'gorosei', name_ar: 'الجيروسي', name_en: 'Gorosei', icon: '☀️' },
       { key: 'dream_lord', name_ar: 'لورد قطاع دريم', name_en: 'Dream Sector Lord', icon: '🌑' },
-      { key: 'vice_gorosei', name_ar: 'نواب الجيروسي', name_en: 'Vice Gorosei', icon: '⚓', multi: true },
+      {
+        key: 'vice_gorosei',
+        name_ar: 'نواب الجيروسي',
+        name_en: 'Vice Gorosei',
+        icon: '⚓',
+        multi: true,
+      },
       { key: 'count', name_ar: 'الكونت', name_en: 'Count', icon: '🦋' },
-      { key: 'vice_counts', name_ar: 'نواب الكونت', name_en: 'Vice Counts', icon: '🎱', multi: true },
+      {
+        key: 'vice_counts',
+        name_ar: 'نواب الكونت',
+        name_en: 'Vice Counts',
+        icon: '🎱',
+        multi: true,
+      },
       { key: 'yonko', name_ar: 'اليونكو', name_en: 'Yonko', icon: '⚜️', multi: true },
       { key: 'quincy', name_ar: 'الكوينشي', name_en: 'Quincy', icon: '❄️', multi: true },
       { key: 'sinoso', name_ar: 'سينوسو', name_en: 'Sinoso', icon: '⚔️' },
     ],
   },
   {
-    key: 'royal', name_ar: 'الرتب الملكية السامية', name_en: 'Supreme Royal Ranks', icon: '👑',
+    key: 'royal',
+    name_ar: 'الرتب الملكية السامية',
+    name_en: 'Supreme Royal Ranks',
+    icon: '👑',
     positions: [
       { key: 'king', name_ar: 'الملك KING', name_en: 'King', icon: '☀️' },
       { key: 'vice_kings', name_ar: 'نواب الملك', name_en: 'Vice Kings', icon: '🌤️', multi: true },
       { key: 'princes', name_ar: 'الأمراء', name_en: 'Princes', icon: '☁️', multi: true },
-      { key: 'vice_princes', name_ar: 'نواب الأمراء', name_en: 'Vice Princes', icon: '🌙', multi: true },
+      {
+        key: 'vice_princes',
+        name_ar: 'نواب الأمراء',
+        name_en: 'Vice Princes',
+        icon: '🌙',
+        multi: true,
+      },
     ],
   },
   {
-    key: 'programmers', name_ar: 'المبرمجين', name_en: 'Programmers', icon: '💻',
+    key: 'programmers',
+    name_ar: 'المبرمجين',
+    name_en: 'Programmers',
+    icon: '💻',
     positions: [
       { key: 'programmer', name_ar: 'المبرمج', name_en: 'Programmer', icon: '💻', multi: true },
-      { key: 'vice_programmer', name_ar: 'نائب المبرمج', name_en: 'Vice Programmer', icon: '🖥️', multi: true },
+      {
+        key: 'vice_programmer',
+        name_ar: 'نائب المبرمج',
+        name_en: 'Vice Programmer',
+        icon: '🖥️',
+        multi: true,
+      },
     ],
   },
 ];
 export const ALL_POSITIONS: Position[] = POSITION_GROUPS.flatMap((g) => g.positions);
 export const POSITION_ORDER: Record<string, number> = {
-  programmer: 1, vice_programmer: 2, founder: 3, vice_founder: 4, emperor: 5,
-  vice_emperor: 6, lord: 7, vice_lord: 8, marquis: 9, gorosei: 10,
-  dream_lord: 11, vice_gorosei: 12, count: 13, vice_counts: 14, yonko: 15,
-  quincy: 16, sinoso: 17, king: 18, vice_kings: 19, princes: 20, vice_princes: 21,
+  programmer: 1,
+  vice_programmer: 2,
+  founder: 3,
+  vice_founder: 4,
+  emperor: 5,
+  vice_emperor: 6,
+  lord: 7,
+  vice_lord: 8,
+  marquis: 9,
+  gorosei: 10,
+  dream_lord: 11,
+  vice_gorosei: 12,
+  count: 13,
+  vice_counts: 14,
+  yonko: 15,
+  quincy: 16,
+  sinoso: 17,
+  king: 18,
+  vice_kings: 19,
+  princes: 20,
+  vice_princes: 21,
 };
 export const positionByKey = (key: string) => ALL_POSITIONS.find((p) => p.key === key);
 
@@ -91,7 +150,9 @@ export function localHolders(): PositionHolders {
 export function saveLocalHolders(all: PositionHolders) {
   try {
     localStorage.setItem(LOCAL_KEY, JSON.stringify(all));
-  } catch { /* private mode */ }
+  } catch {
+    /* private mode */
+  }
 }
 
 // Database rows are the shared truth once they load. Local edits only

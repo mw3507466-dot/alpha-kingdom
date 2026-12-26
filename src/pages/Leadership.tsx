@@ -23,9 +23,7 @@ function localHolders(): Row[] {
   const rows: Row[] = [];
   const add = (roleKey: string, username: string, nickname: string) => {
     if (
-      !rows.some(
-        (r) => r.role_key === roleKey && nameKey(r.username ?? '') === nameKey(username),
-      )
+      !rows.some((r) => r.role_key === roleKey && nameKey(r.username ?? '') === nameKey(username))
     )
       rows.push({
         role_key: roleKey,
@@ -43,9 +41,7 @@ function localHolders(): Row[] {
   }
   for (const guild of OFFICIAL_GUILDS)
     for (const username of branchAdmins(guild.slug)) {
-      const account = localAccounts().find(
-        (a) => nameKey(a.username) === nameKey(username),
-      );
+      const account = localAccounts().find((a) => nameKey(a.username) === nameKey(username));
       add('admiral', account?.username ?? username, account?.nickname ?? '');
     }
   return rows;
@@ -65,7 +61,8 @@ export default function Leadership() {
   const rows = fromDb ? (q.data ?? []) : localHolders();
   const holders = (key: string) =>
     rows.filter(
-      (r) => r.username && (r.role_key === key || (key === 'founder' && r.role_key === 'president')),
+      (r) =>
+        r.username && (r.role_key === key || (key === 'founder' && r.role_key === 'president')),
     );
   return (
     <div className="space-y-4">

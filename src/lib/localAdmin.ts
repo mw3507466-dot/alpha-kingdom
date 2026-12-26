@@ -19,10 +19,28 @@ export interface LocalRole {
 // Same seats the roles table is seeded with, minus founder/president
 // (those two are never granted from the panel).
 export const LOCAL_ROLES: LocalRole[] = [
-  { id: 'local-role-vice_founder', key: 'vice_founder', name_ar: 'نائب المبرمج', name_en: 'Vice Programmer', level: 1 },
+  {
+    id: 'local-role-vice_founder',
+    key: 'vice_founder',
+    name_ar: 'نائب المبرمج',
+    name_en: 'Vice Programmer',
+    level: 1,
+  },
   { id: 'local-role-emperor', key: 'emperor', name_ar: 'الإمبراطور', name_en: 'Emperor', level: 2 },
-  { id: 'local-role-vice_emperor', key: 'vice_emperor', name_ar: 'نائب الإمبراطور', name_en: 'Vice Emperor', level: 3 },
-  { id: 'local-role-admiral', key: 'admiral', name_ar: 'أمير القسم', name_en: 'Guild Admiral', level: 4 },
+  {
+    id: 'local-role-vice_emperor',
+    key: 'vice_emperor',
+    name_ar: 'نائب الإمبراطور',
+    name_en: 'Vice Emperor',
+    level: 3,
+  },
+  {
+    id: 'local-role-admiral',
+    key: 'admiral',
+    name_ar: 'أمير القسم',
+    name_en: 'Guild Admiral',
+    level: 4,
+  },
   { id: 'local-role-admin', key: 'admin', name_ar: 'أدمن', name_en: 'Admin', level: 5 },
 ];
 
@@ -74,7 +92,9 @@ function readMap<T>(key: string): Record<string, T> {
 function writeMap<T>(key: string, value: Record<string, T>) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch { /* private mode */ }
+  } catch {
+    /* private mode */
+  }
 }
 
 export function findLocalMember(username: string): LocalAccount | null {
@@ -227,7 +247,9 @@ function readList<T>(key: string): T[] {
 function writeList<T>(key: string, value: T[]) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch { /* private mode */ }
+  } catch {
+    /* private mode */
+  }
 }
 
 const newId = (prefix: string) =>
@@ -299,7 +321,11 @@ const blankMemberAdmin = (username: string): LocalMemberAdmin => ({
 
 export function memberAdminFor(username: string): LocalMemberAdmin {
   const saved = readMap<Partial<LocalMemberAdmin>>(MEMBER_ADMIN_KEY)[nameKey(username)];
-  return { ...blankMemberAdmin(username.trim()), ...(saved ?? {}), warnings: saved?.warnings ?? [] };
+  return {
+    ...blankMemberAdmin(username.trim()),
+    ...(saved ?? {}),
+    warnings: saved?.warnings ?? [],
+  };
 }
 
 export function allMemberAdmins(): LocalMemberAdmin[] {
@@ -333,7 +359,12 @@ export function warnLocalMember(username: string, reason: string, actor = ''): L
   const member = requireLocalMember(username);
   const entry = memberAdminFor(member.username);
   entry.warnings = [
-    { id: newId('local-warning'), reason: requireReason(reason), at: new Date().toISOString(), by: actor },
+    {
+      id: newId('local-warning'),
+      reason: requireReason(reason),
+      at: new Date().toISOString(),
+      by: actor,
+    },
     ...entry.warnings,
   ];
   saveMemberAdmin(entry);
@@ -341,7 +372,12 @@ export function warnLocalMember(username: string, reason: string, actor = ''): L
   return entry;
 }
 
-export function localWarnings(): Array<{ id: string; username: string; reason: string; created_at: string }> {
+export function localWarnings(): Array<{
+  id: string;
+  username: string;
+  reason: string;
+  created_at: string;
+}> {
   return allMemberAdmins()
     .flatMap((entry) =>
       entry.warnings.map((w) => ({
@@ -377,7 +413,11 @@ export function sanctionLocalMember(
     entry.bannedUntil = null;
   }
   saveMemberAdmin(entry);
-  appendLocalAudit(kind === 'mute' ? 'mute' : kind === 'temporary' ? 'temp_ban' : 'kick', member.username, actor);
+  appendLocalAudit(
+    kind === 'mute' ? 'mute' : kind === 'temporary' ? 'temp_ban' : 'kick',
+    member.username,
+    actor,
+  );
   return entry;
 }
 
@@ -410,11 +450,30 @@ export function localSanctions(): LocalSanctionRow[] {
   const now = Date.now();
   for (const entry of allMemberAdmins()) {
     if (entry.status === 'muted' && entry.mutedUntil && new Date(entry.mutedUntil).getTime() > now)
-      rows.push({ at: entry.mutedUntil, text: `🔇 mute @${entry.username}`, username: entry.username, kind: 'mute' });
-    if (entry.status === 'banned' && entry.bannedUntil && new Date(entry.bannedUntil).getTime() > now)
-      rows.push({ at: entry.bannedUntil, text: `⛔ temporary @${entry.username}`, username: entry.username, kind: 'temporary' });
+      rows.push({
+        at: entry.mutedUntil,
+        text: `🔇 mute @${entry.username}`,
+        username: entry.username,
+        kind: 'mute',
+      });
+    if (
+      entry.status === 'banned' &&
+      entry.bannedUntil &&
+      new Date(entry.bannedUntil).getTime() > now
+    )
+      rows.push({
+        at: entry.bannedUntil,
+        text: `⛔ temporary @${entry.username}`,
+        username: entry.username,
+        kind: 'temporary',
+      });
     if (entry.status === 'kicked')
-      rows.push({ at: entry.bannedUntil ?? '', text: `⛔ permanent @${entry.username}`, username: entry.username, kind: 'permanent' });
+      rows.push({
+        at: entry.bannedUntil ?? '',
+        text: `⛔ permanent @${entry.username}`,
+        username: entry.username,
+        kind: 'permanent',
+      });
   }
   return rows.sort((a, b) => b.at.localeCompare(a.at));
 }
@@ -424,12 +483,20 @@ export function activeSanctionsCount(): number {
   return allMemberAdmins().filter(
     (entry) =>
       entry.status === 'kicked' ||
-      (entry.status === 'banned' && !!entry.bannedUntil && new Date(entry.bannedUntil).getTime() > now) ||
-      (entry.status === 'muted' && !!entry.mutedUntil && new Date(entry.mutedUntil).getTime() > now),
+      (entry.status === 'banned' &&
+        !!entry.bannedUntil &&
+        new Date(entry.bannedUntil).getTime() > now) ||
+      (entry.status === 'muted' &&
+        !!entry.mutedUntil &&
+        new Date(entry.mutedUntil).getTime() > now),
   ).length;
 }
 
-export function requestKickLocal(username: string, reason: string, requestedBy = ''): LocalKickRequest {
+export function requestKickLocal(
+  username: string,
+  reason: string,
+  requestedBy = '',
+): LocalKickRequest {
   const member = requireLocalMember(username);
   const text = requireReason(reason);
   const list = localKickRequests();
@@ -497,7 +564,11 @@ export function setLocalMemberTitle(username: string, title: string, actor = '')
   return entry;
 }
 
-export function setLocalMemberSalary(username: string, amount: number, actor = ''): LocalMemberAdmin {
+export function setLocalMemberSalary(
+  username: string,
+  amount: number,
+  actor = '',
+): LocalMemberAdmin {
   const member = requireLocalMember(username);
   if (!Number.isSafeInteger(amount) || amount < 0 || amount > 1_000_000)
     throw new Error('invalid_amount');
@@ -556,7 +627,11 @@ export function localRankRequests(): LocalRankRequest[] {
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
-export function addLocalRankRequest(username: string, rankId: string, reason: string): LocalRankRequest {
+export function addLocalRankRequest(
+  username: string,
+  rankId: string,
+  reason: string,
+): LocalRankRequest {
   if (!rankId) throw new Error('invalid_rank');
   const text = requireReason(reason);
   const list = localRankRequests();

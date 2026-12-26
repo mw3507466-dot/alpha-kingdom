@@ -51,16 +51,16 @@ export function GuildDirectory() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {guilds.map((g) => (
           <Tilt key={g.slug}>
-          <Link to={`/guilds/${g.slug}`} className="card card-link card-3d h-full">
-            <h2 className="brand text-xl" dir="ltr">
-              {GUILD_FLAGS} {guildDisplayName(g.name)}
-            </h2>
-            <p className="muted text-sm">
-              {i18n.language === 'ar' ? g.description_ar : g.description_en}
-            </p>
-            <StatsRow stats={q.data?.statsBySlug.get(g.slug) ?? emptyStats()} />
-            <p className="mt-3 font-semibold">{t('guilds.enter')}</p>
-          </Link>
+            <Link to={`/guilds/${g.slug}`} className="card card-link card-3d h-full">
+              <h2 className="brand text-xl" dir="ltr">
+                {GUILD_FLAGS} {guildDisplayName(g.name)}
+              </h2>
+              <p className="muted text-sm">
+                {i18n.language === 'ar' ? g.description_ar : g.description_en}
+              </p>
+              <StatsRow stats={q.data?.statsBySlug.get(g.slug) ?? emptyStats()} />
+              <p className="mt-3 font-semibold">{t('guilds.enter')}</p>
+            </Link>
           </Tilt>
         ))}
       </div>
@@ -140,8 +140,16 @@ export function GuildPage() {
         let link = (g as { whatsapp_url?: string | null }).whatsapp_url ?? '';
         if (!link) {
           try {
-            link = (JSON.parse(localStorage.getItem('ak-whatsapp-links') ?? '{}') as Record<string, string>)[slug] ?? '';
-          } catch { link = ''; }
+            link =
+              (
+                JSON.parse(localStorage.getItem('ak-whatsapp-links') ?? '{}') as Record<
+                  string,
+                  string
+                >
+              )[slug] ?? '';
+          } catch {
+            link = '';
+          }
         }
         return link && validWhatsappLink(link) ? (
           <p className="mt-2">

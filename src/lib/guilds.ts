@@ -37,7 +37,8 @@ export const officialGuildName = (slug: string | null | undefined) =>
 export const guildOptions = (fromDb: Guild[] | null | undefined): Guild[] => {
   const db = fromDb ?? [];
   const official = OFFICIAL_GUILDS.map(
-    (g) => db.find((d) => d.slug === g.slug) ?? officialGuildCards().find((c) => c.slug === g.slug)!,
+    (g) =>
+      db.find((d) => d.slug === g.slug) ?? officialGuildCards().find((c) => c.slug === g.slug)!,
   );
   const extra = db.filter((d) => !OFFICIAL_GUILDS.some((g) => g.slug === d.slug));
   return [...official, ...sortGuilds(extra)];

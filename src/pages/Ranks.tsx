@@ -6,10 +6,22 @@ import { useAuth } from '../features/auth/AuthContext';
 import { errorText, isBackendDown } from '../lib/errors';
 import { fmtDay, pickName } from '../lib/format';
 import type { Rank } from '../types/models';
-import { LOCAL_RANKS, addLocalRankRequest, localRankFor, localRankRequests } from '../lib/localAdmin';
+import {
+  LOCAL_RANKS,
+  addLocalRankRequest,
+  localRankFor,
+  localRankRequests,
+} from '../lib/localAdmin';
 import { nameKey } from '../lib/localAccounts';
 
-interface Req { id: string; status: string; reason: string; review_note: string | null; created_at: string; rank_definitions: Rank | null }
+interface Req {
+  id: string;
+  status: string;
+  reason: string;
+  review_note: string | null;
+  created_at: string;
+  rank_definitions: Rank | null;
+}
 
 export default function Ranks() {
   const { t, i18n } = useTranslation();
@@ -25,7 +37,13 @@ export default function Ranks() {
   const mine = useQuery(`my-req:${profile?.id ?? ''}`, async () => {
     if (!session) return [] as Req[];
     try {
-      return await unwrap<Req[]>(supabase.from('rank_requests').select('id, status, reason, review_note, created_at, rank_definitions(*)').eq('user_id', session.user.id).order('created_at', { ascending: false }));
+      return await unwrap<Req[]>(
+        supabase
+          .from('rank_requests')
+          .select('id, status, reason, review_note, created_at, rank_definitions(*)')
+          .eq('user_id', session.user.id)
+          .order('created_at', { ascending: false }),
+      );
     } catch {
       return [] as Req[];
     }
@@ -37,7 +55,9 @@ export default function Ranks() {
   const [localTick, setLocalTick] = useState(0);
   void localTick;
   const dbRanks = ranks.data ?? [];
-  const shown = (dbRanks.length > 0 ? dbRanks : LOCAL_RANKS).slice().sort((a, b) => a.level - b.level);
+  const shown = (dbRanks.length > 0 ? dbRanks : LOCAL_RANKS)
+    .slice()
+    .sort((a, b) => a.level - b.level);
   const current =
     shown.find((r) => r.id === profile?.rank_id) ??
     (profile ? localRankFor(profile.username) : null);
@@ -75,7 +95,9 @@ export default function Ranks() {
         addLocalRankRequest(profile?.username ?? '', target, reason);
       } else {
         try {
-          await unwrap<string>(supabase.rpc('request_rank', { p_rank_id: target, p_reason: reason }));
+          await unwrap<string>(
+            supabase.rpc('request_rank', { p_rank_id: target, p_reason: reason }),
+          );
         } catch (x) {
           if (!isBackendDown(x)) throw x;
           const level = shown.find((r) => r.id === target)?.level;
@@ -101,7 +123,10 @@ export default function Ranks() {
       <p className="muted">{t('ranks.intro')}</p>
       <ol className="grid gap-2 sm:grid-cols-2">
         {shown.map((r) => (
-          <li key={r.id} className={`card ${current && r.level === current.level ? 'border-[var(--gold)]' : ''}`}>
+          <li
+            key={r.id}
+            className={`card ${current && r.level === current.level ? 'border-[var(--gold)]' : ''}`}
+          >
             {r.level}. {pickName(r, lang)}
             {current && r.level === current.level && (
               <span className="badge ms-2">{t('dashboard.rank')}</span>
@@ -130,18 +155,52 @@ export default function Ranks() {
       {session && (
         <form onSubmit={submit} className="card space-y-3 max-w-lg">
           <h2 className="font-semibold">{t('ranks.requestTitle')}</h2>
-          {higher.length === 0 ? <p className="muted">{t('ranks.maxRank')}</p> : (
+          {higher.length === 0 ? (
+            <p className="muted">{t('ranks.maxRank')}</p>
+          ) : (
             <>
-              <div><label className="label" htmlFor="tr">{t('ranks.target')}</label>
-                <select id="tr" className="input" required value={target} onChange={(e) => setTarget(e.target.value)}>
+              <div>
+                <label className="label" htmlFor="tr">
+                  {t('ranks.target')}
+                </label>
+                <select
+                  id="tr"
+                  className="input"
+                  required
+                  value={target}
+                  onChange={(e) => setTarget(e.target.value)}
+                >
                   <option value="" />
-                  {higher.map((r) => <option key={r.id} value={r.id}>{pickName(r, lang)}</option>)}
-                </select></div>
-              <div><label className="label" htmlFor="rs">{t('ranks.reason')}</label>
-                <textarea id="rs" className="input" required minLength={5} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></div>
+                  {higher.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {pickName(r, lang)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="label" htmlFor="rs">
+                  {t('ranks.reason')}
+                </label>
+                <textarea
+                  id="rs"
+                  className="input"
+                  required
+                  minLength={5}
+                  maxLength={500}
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                />
+              </div>
               {hasPending && <p className="muted text-sm">{t('errors.request_pending')}</p>}
-              {msg && <p className={msg.ok ? 'ok' : 'error'} role="alert">{msg.text}</p>}
-              <button className="btn btn-gold" disabled={busy || hasPending}>{t('ranks.send')}</button>
+              {msg && (
+                <p className={msg.ok ? 'ok' : 'error'} role="alert">
+                  {msg.text}
+                </p>
+              )}
+              <button className="btn btn-gold" disabled={busy || hasPending}>
+                {t('ranks.send')}
+              </button>
             </>
           )}
         </form>
@@ -151,9 +210,12 @@ export default function Ranks() {
           <h2 className="font-semibold mb-2">{t('ranks.myRequests')}</h2>
           <ul className="space-y-2">
             {myRequests.map((r) => (
-              <li key={r.id}>{pickName(r.rank_definitions, lang)} — <span className="badge">{t(`status.${r.status}`)}</span>
+              <li key={r.id}>
+                {pickName(r.rank_definitions, lang)} —{' '}
+                <span className="badge">{t(`status.${r.status}`)}</span>
                 <span className="muted text-sm"> {fmtDay(r.created_at, lang)}</span>
-                {r.review_note && <p className="muted text-sm">{r.review_note}</p>}</li>
+                {r.review_note && <p className="muted text-sm">{r.review_note}</p>}
+              </li>
             ))}
           </ul>
         </section>

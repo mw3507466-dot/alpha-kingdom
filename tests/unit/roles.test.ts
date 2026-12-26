@@ -27,7 +27,9 @@ describe('hierarchy', () => {
     expect(isTopSeat(['admin'])).toBe(false);
     expect(topRoleName(['emperor'], 'ar')).toContain('الإمبراطور');
     expect(topRoleName(['founder'], 'ar')).toContain('مبرمج');
-    expect(permissionsFor(['founder'])).toEqual(expect.arrayContaining(['wallets.adjust', 'settings.manage', 'audit.view']));
+    expect(permissionsFor(['founder'])).toEqual(
+      expect.arrayContaining(['wallets.adjust', 'settings.manage', 'audit.view']),
+    );
   });
 });
 

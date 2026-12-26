@@ -8,13 +8,24 @@ import { fmtDate } from '../lib/format';
 import type { Contact, Guild } from '../types/models';
 import { GUILD_FLAGS, guildDisplayName, guildOptions } from '../lib/guilds';
 import {
-  appendLocalAudit, findLocalMember, isGuildArchived, localContacts, localSanctions,
-  saveLocalContact, setGuildArchived, validWhatsappLink,
+  appendLocalAudit,
+  findLocalMember,
+  isGuildArchived,
+  localContacts,
+  localSanctions,
+  saveLocalContact,
+  setGuildArchived,
+  validWhatsappLink,
 } from '../lib/localAdmin';
 import { updateLocalAccount } from '../lib/localAccounts';
 import { findUserId } from '../lib/members';
 import {
-  POSITION_GROUPS, fetchDbHolders, holdersFor, localHolders, positionByKey, setHolder,
+  POSITION_GROUPS,
+  fetchDbHolders,
+  holdersFor,
+  localHolders,
+  positionByKey,
+  setHolder,
   type PositionHolders,
 } from '../lib/hierarchy';
 import { OFFICIAL_GUILDS } from '../lib/guilds';
@@ -34,45 +45,80 @@ export default function AdminExtras() {
   const [draft, setDraft] = useState<Record<string, Partial<Contact>>>({});
   const [newContact, setNewContact] = useState({ label_ar: '', label_en: '', value: '', url: '' });
   const [links, setLinks] = useState<Record<string, string>>(() => {
-    try { return JSON.parse(localStorage.getItem('ak-whatsapp-links') ?? '{}') as Record<string, string>; }
-    catch { return {}; }
+    try {
+      return JSON.parse(localStorage.getItem('ak-whatsapp-links') ?? '{}') as Record<
+        string,
+        string
+      >;
+    } catch {
+      return {};
+    }
   });
   const [groupLinks, setGroupLinks] = useState<Record<string, string>>(() => {
-    try { return JSON.parse(localStorage.getItem('ak-group-links') ?? '{}') as Record<string, string>; }
-    catch { return {}; }
+    try {
+      return JSON.parse(localStorage.getItem('ak-group-links') ?? '{}') as Record<string, string>;
+    } catch {
+      return {};
+    }
   });
   const [memberName, setMemberName] = useState('');
   const [memberGuild, setMemberGuild] = useState('');
 
   useEffect(() => {
-    if (err || ok)
-      feedbackRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+    if (err || ok) feedbackRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
   }, [err, ok]);
 
   const contacts = useQuery('admin-contacts', async () => {
     try {
-      return await unwrap<Contact[]>(supabase.from('support_contacts').select('*').order('sort_order'));
-    } catch { return [] as Contact[]; }
+      return await unwrap<Contact[]>(
+        supabase.from('support_contacts').select('*').order('sort_order'),
+      );
+    } catch {
+      return [] as Contact[];
+    }
   });
   const guilds = useQuery('admin-extras-guilds', async () => {
     try {
       return await unwrap<Guild[]>(supabase.from('guilds').select('*').order('name'));
-    } catch { return [] as Guild[]; }
+    } catch {
+      return [] as Guild[];
+    }
   });
   const sanctions = useQuery('admin-sanctions', async () => {
     const rows: { at: string; text: string }[] = [];
     try {
-      const warnings = await unwrap<{ reason: string; created_at: string; profiles: { username: string } | null }[]>(
-        supabase.from('warnings').select('reason, created_at, profiles!warnings_user_id_fkey(username)')
-          .order('created_at', { ascending: false }).limit(20));
-      for (const w of warnings) rows.push({ at: w.created_at, text: `⚠️ @${w.profiles?.username ?? ''}: ${w.reason}` });
-    } catch { /* table not there yet */ }
+      const warnings = await unwrap<
+        { reason: string; created_at: string; profiles: { username: string } | null }[]
+      >(
+        supabase
+          .from('warnings')
+          .select('reason, created_at, profiles!warnings_user_id_fkey(username)')
+          .order('created_at', { ascending: false })
+          .limit(20),
+      );
+      for (const w of warnings)
+        rows.push({ at: w.created_at, text: `⚠️ @${w.profiles?.username ?? ''}: ${w.reason}` });
+    } catch {
+      /* table not there yet */
+    }
     try {
-      const bans = await unwrap<{ kind: string; reason: string; starts_at: string; profiles: { username: string } | null }[]>(
-        supabase.from('bans').select('kind, reason, starts_at, profiles!bans_user_id_fkey(username)')
-          .order('starts_at', { ascending: false }).limit(20));
-      for (const b of bans) rows.push({ at: b.starts_at, text: `⛔ ${b.kind} @${b.profiles?.username ?? ''}: ${b.reason}` });
-    } catch { /* table not there yet */ }
+      const bans = await unwrap<
+        { kind: string; reason: string; starts_at: string; profiles: { username: string } | null }[]
+      >(
+        supabase
+          .from('bans')
+          .select('kind, reason, starts_at, profiles!bans_user_id_fkey(username)')
+          .order('starts_at', { ascending: false })
+          .limit(20),
+      );
+      for (const b of bans)
+        rows.push({
+          at: b.starts_at,
+          text: `⛔ ${b.kind} @${b.profiles?.username ?? ''}: ${b.reason}`,
+        });
+    } catch {
+      /* table not there yet */
+    }
     return rows.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30);
   });
 
@@ -97,7 +143,9 @@ export default function AdminExtras() {
   async function run(action: () => Promise<unknown>, confirmText?: string) {
     if (busy) return;
     if (confirmText && !window.confirm(confirmText)) return;
-    setErr(''); setOk(false); setBusy(true);
+    setErr('');
+    setOk(false);
+    setBusy(true);
     try {
       await action();
       setOk(true);
@@ -114,85 +162,113 @@ export default function AdminExtras() {
     ...localContacts().filter((c) => !(contacts.data ?? []).some((d) => d.id === c.id)),
   ];
 
-  const saveContact = (c: Contact) => run(async () => {
-    const d = draft[c.id] ?? {};
-    const next: Contact = {
-      ...c,
-      label_ar: d.label_ar ?? c.label_ar,
-      label_en: d.label_en ?? c.label_en,
-      value: d.value ?? c.value,
-      url: (d.url ?? c.url) || null,
-    };
-    if (c.id.startsWith('local-contact-')) {
-      saveLocalContact(next, actor);
-      return;
-    }
-    try {
-      await unwrap<null>(supabase.from('support_contacts').update({
-        label_ar: next.label_ar,
-        label_en: next.label_en,
-        value: next.value,
-        url: next.url,
-      }).eq('id', c.id));
-      contacts.reload();
-    } catch (x) {
-      if (!isBackendDown(x)) throw x;
-      saveLocalContact({ ...next, id: undefined }, actor);
-    }
-  });
+  const saveContact = (c: Contact) =>
+    run(async () => {
+      const d = draft[c.id] ?? {};
+      const next: Contact = {
+        ...c,
+        label_ar: d.label_ar ?? c.label_ar,
+        label_en: d.label_en ?? c.label_en,
+        value: d.value ?? c.value,
+        url: (d.url ?? c.url) || null,
+      };
+      if (c.id.startsWith('local-contact-')) {
+        saveLocalContact(next, actor);
+        return;
+      }
+      try {
+        await unwrap<null>(
+          supabase
+            .from('support_contacts')
+            .update({
+              label_ar: next.label_ar,
+              label_en: next.label_en,
+              value: next.value,
+              url: next.url,
+            })
+            .eq('id', c.id),
+        );
+        contacts.reload();
+      } catch (x) {
+        if (!isBackendDown(x)) throw x;
+        saveLocalContact({ ...next, id: undefined }, actor);
+      }
+    });
 
-  const addContact = () => run(async () => {
-    saveLocalContact(newContact, actor);
-    setNewContact({ label_ar: '', label_en: '', value: '', url: '' });
-  });
+  const addContact = () =>
+    run(async () => {
+      saveLocalContact(newContact, actor);
+      setNewContact({ label_ar: '', label_en: '', value: '', url: '' });
+    });
 
-  const saveLink = (slug: string) => run(async () => {
-    const value = (links[slug] ?? '').trim();
-    if (!validWhatsappLink(value)) throw new Error('invalid_url');
-    const next = { ...links, [slug]: value };
-    setLinks(next);
-    try { localStorage.setItem('ak-whatsapp-links', JSON.stringify(next)); } catch { /* ignore */ }
-    appendLocalAudit('whatsapp_link', slug, actor);
-    const guild = (guilds.data ?? []).find((g) => g.slug === slug);
-    if (guild) {
-      await supabase.from('guilds').update({ whatsapp_url: value || null }).eq('id', guild.id)
-        .then(() => undefined, () => undefined);
-    }
-  });
+  const saveLink = (slug: string) =>
+    run(async () => {
+      const value = (links[slug] ?? '').trim();
+      if (!validWhatsappLink(value)) throw new Error('invalid_url');
+      const next = { ...links, [slug]: value };
+      setLinks(next);
+      try {
+        localStorage.setItem('ak-whatsapp-links', JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      appendLocalAudit('whatsapp_link', slug, actor);
+      const guild = (guilds.data ?? []).find((g) => g.slug === slug);
+      if (guild) {
+        await supabase
+          .from('guilds')
+          .update({ whatsapp_url: value || null })
+          .eq('id', guild.id)
+          .then(
+            () => undefined,
+            () => undefined,
+          );
+      }
+    });
 
-  const saveGroupLink = (key: 'announcements' | 'newspaper') => run(async () => {
-    const value = (groupLinks[key] ?? '').trim();
-    if (!validWhatsappLink(value)) throw new Error('invalid_url');
-    const next = { ...groupLinks, [key]: value };
-    setGroupLinks(next);
-    try { localStorage.setItem('ak-group-links', JSON.stringify(next)); } catch { /* ignore */ }
-    appendLocalAudit('whatsapp_link', key, actor);
-  });
+  const saveGroupLink = (key: 'announcements' | 'newspaper') =>
+    run(async () => {
+      const value = (groupLinks[key] ?? '').trim();
+      if (!validWhatsappLink(value)) throw new Error('invalid_url');
+      const next = { ...groupLinks, [key]: value };
+      setGroupLinks(next);
+      try {
+        localStorage.setItem('ak-group-links', JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      appendLocalAudit('whatsapp_link', key, actor);
+    });
 
-  const moveMember = () => run(async () => {
-    const guild = guildOptions(guilds.data).find((g) => g.slug === memberGuild);
-    const localMove = () => {
-      const member = findLocalMember(memberName);
-      if (!member) throw new Error('local_user_not_found');
-      // An empty choice takes the member out of every branch.
-      updateLocalAccount(member.id, { guildSlug: memberGuild || null });
-      appendLocalAudit('move_member', member.username, actor);
-    };
-    if (!memberGuild || !guild || guild.id.startsWith('official-')) {
-      localMove();
-      return;
-    }
-    try {
-      const id = await findUserId(memberName);
-      if (!id) throw new Error('user_not_found');
-      await unwrap<null>(supabase.rpc('admin_update_member', {
-        p_user: id, p_nickname: '', p_guild: guild.id,
-      }));
-    } catch (x) {
-      if (isBackendDown(x) || (x instanceof Error && x.message === 'user_not_found')) localMove();
-      else throw x;
-    }
-  });
+  const moveMember = () =>
+    run(async () => {
+      const guild = guildOptions(guilds.data).find((g) => g.slug === memberGuild);
+      const localMove = () => {
+        const member = findLocalMember(memberName);
+        if (!member) throw new Error('local_user_not_found');
+        // An empty choice takes the member out of every branch.
+        updateLocalAccount(member.id, { guildSlug: memberGuild || null });
+        appendLocalAudit('move_member', member.username, actor);
+      };
+      if (!memberGuild || !guild || guild.id.startsWith('official-')) {
+        localMove();
+        return;
+      }
+      try {
+        const id = await findUserId(memberName);
+        if (!id) throw new Error('user_not_found');
+        await unwrap<null>(
+          supabase.rpc('admin_update_member', {
+            p_user: id,
+            p_nickname: '',
+            p_guild: guild.id,
+          }),
+        );
+      } catch (x) {
+        if (isBackendDown(x) || (x instanceof Error && x.message === 'user_not_found')) localMove();
+        else throw x;
+      }
+    });
 
   const archiveGuild = (g: Guild) => {
     const archived = g.is_archived || isGuildArchived(g.slug);
@@ -219,7 +295,9 @@ export default function AdminExtras() {
   const [posName, setPosName] = useState('');
   const [posLocal, setPosLocal] = useState<PositionHolders>(localHolders);
   const [posDb, setPosDb] = useState<PositionHolders | null>(null);
-  useEffect(() => { void fetchDbHolders().then(setPosDb); }, []);
+  useEffect(() => {
+    void fetchDbHolders().then(setPosDb);
+  }, []);
   const pos = positionByKey(posKey);
   const posHolders = pos
     ? posGuild === 'all'
@@ -232,14 +310,16 @@ export default function AdminExtras() {
     for (const slug of slugs) setPosLocal(await setHolder(slug, pos, name, remove));
     setPosDb(await fetchDbHolders());
   };
-  const addHolder = () => run(async () => {
-    if (!pos || !posName.trim()) return;
-    await changeHolder(posName.trim().slice(0, 60), false);
-    setPosName('');
-  });
-  const removeHolder = (name: string) => run(async () => {
-    await changeHolder(name, true);
-  });
+  const addHolder = () =>
+    run(async () => {
+      if (!pos || !posName.trim()) return;
+      await changeHolder(posName.trim().slice(0, 60), false);
+      setPosName('');
+    });
+  const removeHolder = (name: string) =>
+    run(async () => {
+      await changeHolder(name, true);
+    });
 
   if (!can('members.view') && !isPresident) return null;
   const mergedSanctions = [...localSanctions(), ...(sanctions.data ?? [])]
@@ -248,8 +328,16 @@ export default function AdminExtras() {
   return (
     <>
       <div ref={feedbackRef}>
-        {err && <p className="error" role="alert">{err}</p>}
-        {ok && <p className="ok" role="status">{t('admin.done')}</p>}
+        {err && (
+          <p className="error" role="alert">
+            {err}
+          </p>
+        )}
+        {ok && (
+          <p className="ok" role="status">
+            {t('admin.done')}
+          </p>
+        )}
       </div>
 
       {isPresident && (
@@ -257,15 +345,25 @@ export default function AdminExtras() {
           <h2 className="font-semibold">👑 {t('admin.positions')}</h2>
           <p className="muted text-sm">{t('admin.positionsNote')}</p>
           <div className="grid gap-2 sm:grid-cols-3">
-            <select className="input" aria-label={t('admin.guild')} value={posGuild}
-              onChange={(e) => setPosGuild(e.target.value)}>
+            <select
+              className="input"
+              aria-label={t('admin.guild')}
+              value={posGuild}
+              onChange={(e) => setPosGuild(e.target.value)}
+            >
               <option value="all">{t('admin.allGuilds')}</option>
               {OFFICIAL_GUILDS.map((g) => (
-                <option key={g.slug} value={g.slug}>{GUILD_FLAGS} {guildDisplayName(g.name)}</option>
+                <option key={g.slug} value={g.slug}>
+                  {GUILD_FLAGS} {guildDisplayName(g.name)}
+                </option>
               ))}
             </select>
-            <select className="input" aria-label={t('admin.position')} value={posKey}
-              onChange={(e) => setPosKey(e.target.value)}>
+            <select
+              className="input"
+              aria-label={t('admin.position')}
+              value={posKey}
+              onChange={(e) => setPosKey(e.target.value)}
+            >
               {POSITION_GROUPS.map((group) => (
                 <optgroup key={group.key} label={lang === 'ar' ? group.name_ar : group.name_en}>
                   {group.positions.map((p) => (
@@ -276,19 +374,39 @@ export default function AdminExtras() {
                 </optgroup>
               ))}
             </select>
-            <input className="input" placeholder={t('admin.holderName')} aria-label={t('admin.holderName')}
-              list="ak-local-members" maxLength={60}
-              value={posName} onChange={(e) => setPosName(e.target.value)} />
+            <input
+              className="input"
+              placeholder={t('admin.holderName')}
+              aria-label={t('admin.holderName')}
+              list="ak-local-members"
+              maxLength={60}
+              value={posName}
+              onChange={(e) => setPosName(e.target.value)}
+            />
           </div>
           <div className="flex gap-2 flex-wrap items-center">
-            <button className="btn btn-gold" disabled={busy || !posName.trim()}
-              onClick={() => void addHolder()}>{t('admin.addHolder')}</button>
-            {posHolders.length === 0 && <span className="badge badge-open">{t('guilds.positionOpen')}</span>}
+            <button
+              className="btn btn-gold"
+              disabled={busy || !posName.trim()}
+              onClick={() => void addHolder()}
+            >
+              {t('admin.addHolder')}
+            </button>
+            {posHolders.length === 0 && (
+              <span className="badge badge-open">{t('guilds.positionOpen')}</span>
+            )}
             {posHolders.map((name) => (
               <span key={name} className="badge holder-badge">
                 「 {name} 」
-                <button type="button" className="ms-1" disabled={busy} aria-label={`${t('admin.removeHolder')} ${name}`}
-                  onClick={() => void removeHolder(name)}>✕</button>
+                <button
+                  type="button"
+                  className="ms-1"
+                  disabled={busy}
+                  aria-label={`${t('admin.removeHolder')} ${name}`}
+                  onClick={() => void removeHolder(name)}
+                >
+                  ✕
+                </button>
               </span>
             ))}
           </div>
@@ -301,7 +419,9 @@ export default function AdminExtras() {
           {mergedSanctions.length === 0 && <p className="muted">{t('common.empty')}</p>}
           <ul className="space-y-1 text-sm">
             {mergedSanctions.map((s, i) => (
-              <li key={i}><span className="muted">{s.at ? fmtDate(s.at, lang) : ''}</span> — {s.text}</li>
+              <li key={i}>
+                <span className="muted">{s.at ? fmtDate(s.at, lang) : ''}</span> — {s.text}
+              </li>
             ))}
           </ul>
         </section>
@@ -314,21 +434,43 @@ export default function AdminExtras() {
           {(['announcements', 'newspaper'] as const).map((key) => (
             <div key={key} className="flex gap-2 flex-wrap items-center">
               <span className="brand w-full sm:w-40">{t(`guilds.${key}`)}</span>
-              <input className="input flex-1 min-w-0" dir="ltr" placeholder="https://chat.whatsapp.com/..."
-                aria-label={t(`guilds.${key}`)} value={groupLinks[key] ?? ''}
-                onChange={(e) => setGroupLinks((l) => ({ ...l, [key]: e.target.value }))} />
-              <button className="btn btn-gold" disabled={busy}
-                onClick={() => void saveGroupLink(key)}>{t('common.save')}</button>
+              <input
+                className="input flex-1 min-w-0"
+                dir="ltr"
+                placeholder="https://chat.whatsapp.com/..."
+                aria-label={t(`guilds.${key}`)}
+                value={groupLinks[key] ?? ''}
+                onChange={(e) => setGroupLinks((l) => ({ ...l, [key]: e.target.value }))}
+              />
+              <button
+                className="btn btn-gold"
+                disabled={busy}
+                onClick={() => void saveGroupLink(key)}
+              >
+                {t('common.save')}
+              </button>
             </div>
           ))}
           {guildOptions(guilds.data).map((g) => (
             <div key={g.slug} className="flex gap-2 flex-wrap items-center">
-              <span className="brand w-full sm:w-40" dir="ltr">{guildDisplayName(g.name)}</span>
-              <input className="input flex-1 min-w-0" dir="ltr" placeholder="https://chat.whatsapp.com/..."
-                aria-label={g.name} value={links[g.slug] ?? ''}
-                onChange={(e) => setLinks((l) => ({ ...l, [g.slug]: e.target.value }))} />
-              <button className="btn btn-gold" disabled={busy}
-                onClick={() => void saveLink(g.slug)}>{t('common.save')}</button>
+              <span className="brand w-full sm:w-40" dir="ltr">
+                {guildDisplayName(g.name)}
+              </span>
+              <input
+                className="input flex-1 min-w-0"
+                dir="ltr"
+                placeholder="https://chat.whatsapp.com/..."
+                aria-label={g.name}
+                value={links[g.slug] ?? ''}
+                onChange={(e) => setLinks((l) => ({ ...l, [g.slug]: e.target.value }))}
+              />
+              <button
+                className="btn btn-gold"
+                disabled={busy}
+                onClick={() => void saveLink(g.slug)}
+              >
+                {t('common.save')}
+              </button>
             </div>
           ))}
         </section>
@@ -340,37 +482,97 @@ export default function AdminExtras() {
           {shownContacts.length === 0 && <p className="muted">{t('common.empty')}</p>}
           {shownContacts.map((c) => (
             <div key={c.id} className="grid gap-2 sm:grid-cols-5 items-end">
-              <input className="input" aria-label={t('admin.contactLabel')} maxLength={60}
+              <input
+                className="input"
+                aria-label={t('admin.contactLabel')}
+                maxLength={60}
                 value={draft[c.id]?.label_ar ?? c.label_ar}
-                onChange={(e) => setDraft((d) => ({ ...d, [c.id]: { ...d[c.id], label_ar: e.target.value } }))} />
-              <input className="input" aria-label={t('admin.contactLabel')} maxLength={60} dir="ltr"
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, [c.id]: { ...d[c.id], label_ar: e.target.value } }))
+                }
+              />
+              <input
+                className="input"
+                aria-label={t('admin.contactLabel')}
+                maxLength={60}
+                dir="ltr"
                 value={draft[c.id]?.label_en ?? c.label_en}
-                onChange={(e) => setDraft((d) => ({ ...d, [c.id]: { ...d[c.id], label_en: e.target.value } }))} />
-              <input className="input" aria-label={t('admin.contactValue')} maxLength={120} dir="ltr"
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, [c.id]: { ...d[c.id], label_en: e.target.value } }))
+                }
+              />
+              <input
+                className="input"
+                aria-label={t('admin.contactValue')}
+                maxLength={120}
+                dir="ltr"
                 value={draft[c.id]?.value ?? c.value}
-                onChange={(e) => setDraft((d) => ({ ...d, [c.id]: { ...d[c.id], value: e.target.value } }))} />
-              <input className="input" aria-label="URL" placeholder="https://…" dir="ltr"
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, [c.id]: { ...d[c.id], value: e.target.value } }))
+                }
+              />
+              <input
+                className="input"
+                aria-label="URL"
+                placeholder="https://…"
+                dir="ltr"
                 value={draft[c.id]?.url ?? c.url ?? ''}
-                onChange={(e) => setDraft((d) => ({ ...d, [c.id]: { ...d[c.id], url: e.target.value } }))} />
-              <button className="btn btn-gold" disabled={busy}
-                onClick={() => void saveContact(c)}>{t('common.save')}</button>
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, [c.id]: { ...d[c.id], url: e.target.value } }))
+                }
+              />
+              <button className="btn btn-gold" disabled={busy} onClick={() => void saveContact(c)}>
+                {t('common.save')}
+              </button>
             </div>
           ))}
           <div className="grid gap-2 sm:grid-cols-5 items-end">
-            <input className="input" aria-label={t('admin.contactLabel')} maxLength={60}
-              placeholder={t('admin.contactLabel')} value={newContact.label_ar}
-              onChange={(e) => setNewContact((c) => ({ ...c, label_ar: e.target.value }))} />
-            <input className="input" aria-label={t('admin.contactLabel')} maxLength={60} dir="ltr"
-              placeholder={t('admin.contactLabel')} value={newContact.label_en}
-              onChange={(e) => setNewContact((c) => ({ ...c, label_en: e.target.value }))} />
-            <input className="input" aria-label={t('admin.contactValue')} maxLength={120} dir="ltr"
-              placeholder={t('admin.contactValue')} value={newContact.value}
-              onChange={(e) => setNewContact((c) => ({ ...c, value: e.target.value }))} />
-            <input className="input" aria-label="URL" placeholder="https://…" dir="ltr"
+            <input
+              className="input"
+              aria-label={t('admin.contactLabel')}
+              maxLength={60}
+              placeholder={t('admin.contactLabel')}
+              value={newContact.label_ar}
+              onChange={(e) => setNewContact((c) => ({ ...c, label_ar: e.target.value }))}
+            />
+            <input
+              className="input"
+              aria-label={t('admin.contactLabel')}
+              maxLength={60}
+              dir="ltr"
+              placeholder={t('admin.contactLabel')}
+              value={newContact.label_en}
+              onChange={(e) => setNewContact((c) => ({ ...c, label_en: e.target.value }))}
+            />
+            <input
+              className="input"
+              aria-label={t('admin.contactValue')}
+              maxLength={120}
+              dir="ltr"
+              placeholder={t('admin.contactValue')}
+              value={newContact.value}
+              onChange={(e) => setNewContact((c) => ({ ...c, value: e.target.value }))}
+            />
+            <input
+              className="input"
+              aria-label="URL"
+              placeholder="https://…"
+              dir="ltr"
               value={newContact.url}
-              onChange={(e) => setNewContact((c) => ({ ...c, url: e.target.value }))} />
-            <button className="btn btn-gold" disabled={busy || (!newContact.label_ar.trim() && !newContact.label_en.trim() && !newContact.value.trim())}
-              onClick={() => void addContact()}>{t('common.save')}</button>
+              onChange={(e) => setNewContact((c) => ({ ...c, url: e.target.value }))}
+            />
+            <button
+              className="btn btn-gold"
+              disabled={
+                busy ||
+                (!newContact.label_ar.trim() &&
+                  !newContact.label_en.trim() &&
+                  !newContact.value.trim())
+              }
+              onClick={() => void addContact()}
+            >
+              {t('common.save')}
+            </button>
           </div>
         </section>
       )}
@@ -379,18 +581,37 @@ export default function AdminExtras() {
         <section className="card space-y-3">
           <h2 className="font-semibold">{t('admin.memberGuild')}</h2>
           <div className="flex gap-2 flex-wrap">
-            <input className="input flex-1 min-w-0" placeholder={t('admin.username')} aria-label={t('admin.username')}
-              list="ak-local-members" maxLength={60}
-              value={memberName} onChange={(e) => setMemberName(e.target.value)} />
-            <select className="input flex-1 min-w-0" aria-label={t('admin.guild')} value={memberGuild}
-              onChange={(e) => setMemberGuild(e.target.value)}>
+            <input
+              className="input flex-1 min-w-0"
+              placeholder={t('admin.username')}
+              aria-label={t('admin.username')}
+              list="ak-local-members"
+              maxLength={60}
+              value={memberName}
+              onChange={(e) => setMemberName(e.target.value)}
+            />
+            <select
+              className="input flex-1 min-w-0"
+              aria-label={t('admin.guild')}
+              value={memberGuild}
+              onChange={(e) => setMemberGuild(e.target.value)}
+            >
               <option value="">{t('admin.guild')}</option>
-              {guildOptions(guilds.data).filter((g) => !g.is_archived && !isGuildArchived(g.slug)).map((g) => (
-                <option key={g.slug} value={g.slug}>{GUILD_FLAGS} {guildDisplayName(g.name)}</option>
-              ))}
+              {guildOptions(guilds.data)
+                .filter((g) => !g.is_archived && !isGuildArchived(g.slug))
+                .map((g) => (
+                  <option key={g.slug} value={g.slug}>
+                    {GUILD_FLAGS} {guildDisplayName(g.name)}
+                  </option>
+                ))}
             </select>
-            <button className="btn btn-gold" disabled={busy || !memberName.trim()}
-              onClick={() => void moveMember()}>{t('admin.move')}</button>
+            <button
+              className="btn btn-gold"
+              disabled={busy || !memberName.trim()}
+              onClick={() => void moveMember()}
+            >
+              {t('admin.move')}
+            </button>
           </div>
         </section>
       )}
@@ -403,8 +624,15 @@ export default function AdminExtras() {
               const archived = g.is_archived || isGuildArchived(g.slug);
               return (
                 <li key={g.id} className="flex justify-between gap-2 items-center flex-wrap">
-                  <span dir="ltr">{GUILD_FLAGS} {guildDisplayName(g.name)}{archived ? ' (archived)' : ''}</span>
-                  <button className="btn btn-ghost" disabled={busy} onClick={() => void archiveGuild(g)}>
+                  <span dir="ltr">
+                    {GUILD_FLAGS} {guildDisplayName(g.name)}
+                    {archived ? ' (archived)' : ''}
+                  </span>
+                  <button
+                    className="btn btn-ghost"
+                    disabled={busy}
+                    onClick={() => void archiveGuild(g)}
+                  >
                     {archived ? t('admin.unarchive') : t('news.archive')}
                   </button>
                 </li>

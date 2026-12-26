@@ -130,7 +130,10 @@ export default function AppLayout() {
             )}
           </div>
         </div>
-        <nav className="main-nav max-w-6xl mx-auto px-4 pb-2 flex gap-1" aria-label="التنقل الرئيسي">
+        <nav
+          className="main-nav max-w-6xl mx-auto px-4 pb-2 flex gap-1"
+          aria-label="التنقل الرئيسي"
+        >
           <NavLink to="/" end className={link}>
             {t('nav.home')}
           </NavLink>

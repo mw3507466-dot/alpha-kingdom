@@ -4,7 +4,10 @@ import { ALL_POSITIONS, POSITION_GROUPS, holdersFor, positionByKey } from '../..
 describe('rank structure', () => {
   it('has the four groups from the group description', () => {
     expect(POSITION_GROUPS.map((g) => g.key)).toEqual([
-      'sovereignty', 'dreamland', 'royal', 'programmers',
+      'sovereignty',
+      'dreamland',
+      'royal',
+      'programmers',
     ]);
     expect(ALL_POSITIONS.length).toBe(21);
   });

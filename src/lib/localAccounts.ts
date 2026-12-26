@@ -188,7 +188,6 @@ export function updateLocalAccount(id: string, patch: Partial<LocalAccount>): Lo
   return account ? publicView(account) : null;
 }
 
-
 // Keep "active in the last 7 days" honest for a member who stays signed in.
 export function updateLastSeen(id: string): LocalAccount | null {
   return updateLocalAccount(id, { lastSeen: new Date().toISOString() });

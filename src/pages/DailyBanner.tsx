@@ -105,7 +105,9 @@ export default function DailyBanner({ onClaim }: { onClaim?: (reward: number) =>
             className={`streak-day${i + 1 < cycleDay || (claimedToday && i + 1 === cycleDay) ? ' done' : ''}${!claimedToday && i + 1 === cycleDay ? ' next' : ''}`}
           >
             <small>{t('daily.day', { count: i + 1 })}</small>
-            <strong>{fmtNumber(reward, i18n.language)} <span className="streak-coin">🪙</span></strong>
+            <strong>
+              {fmtNumber(reward, i18n.language)} <span className="streak-coin">🪙</span>
+            </strong>
           </span>
         ))}
       </div>

@@ -32,7 +32,9 @@ export default function Rules() {
       <h1 className="text-2xl font-semibold">{t('rules.title')}</h1>
       <p className="muted">{t('rules.intro')}</p>
       <ul className="card space-y-2 list-disc ps-6">
-        <li>{t('rules.tempBan', { warnings: p.warnings_for_temp_ban, hours: p.temp_ban_hours })}</li>
+        <li>
+          {t('rules.tempBan', { warnings: p.warnings_for_temp_ban, hours: p.temp_ban_hours })}
+        </li>
         <li>{t('rules.permWarnings', { warnings: p.warnings_for_permanent_ban })}</li>
         <li>{t('rules.permTemp', { count: p.temp_bans_for_permanent })}</li>
         <li>{t('rules.expiry', { days: p.warning_expiry_days })}</li>

@@ -6,12 +6,21 @@
     <title>Alpha Kingdom | مملكة ألفا</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
     <script>
       // GitHub Pages SPA redirect restore (pairs with 404.html)
       (function (l) {
         if (l.search[1] === '/') {
-          var d = l.search.slice(1).split('&').map(function (s) { return s.replace(/~and~/g, '&'); }).join('?');
+          var d = l.search
+            .slice(1)
+            .split('&')
+            .map(function (s) {
+              return s.replace(/~and~/g, '&');
+            })
+            .join('?');
           window.history.replaceState(null, null, l.pathname.slice(0, -1) + d + l.hash);
         }
       })(window.location);

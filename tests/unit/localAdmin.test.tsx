@@ -6,8 +6,15 @@ import Admin from '../../src/pages/Admin';
 import { GUILD_FLAGS, guildDisplayName, guildOptions } from '../../src/lib/guilds';
 import { ALL_POSITIONS } from '../../src/lib/hierarchy';
 import {
-  branchAdmins, isBranchAdmin, localRankFor, localRolesFor, rankOptions, roleOptions,
-  setBranchAdmin, setLocalRank, setLocalRole,
+  branchAdmins,
+  isBranchAdmin,
+  localRankFor,
+  localRolesFor,
+  rankOptions,
+  roleOptions,
+  setBranchAdmin,
+  setLocalRank,
+  setLocalRole,
 } from '../../src/lib/localAdmin';
 import { registerLocal } from '../../src/lib/localAccounts';
 
@@ -45,24 +52,33 @@ describe('admin lists before the database is set up', () => {
   it('branch choices are the six official sections with flags', () => {
     const choices = guildOptions([]);
     expect(choices.map((g) => g.slug)).toEqual([
-      'zero', 'king', 'fire', 'eclipse', 'stellar', 'nova',
+      'zero',
+      'king',
+      'fire',
+      'eclipse',
+      'stellar',
+      'nova',
     ]);
-    expect(`${GUILD_FLAGS} ${guildDisplayName(choices[0].name)}`).toBe(
-      '🇲🇦 🇪🇬 『 A.L.F. ♛ ZERO 』',
-    );
+    expect(`${GUILD_FLAGS} ${guildDisplayName(choices[0].name)}`).toBe('🇲🇦 🇪🇬 『 A.L.F. ♛ ZERO 』');
   });
 
   it('position structure holds 21 seats and role/rank lists are never empty', () => {
     expect(ALL_POSITIONS).toHaveLength(21);
     expect(roleOptions([]).map((r) => r.key)).toEqual([
-      'vice_founder', 'emperor', 'vice_emperor', 'admiral', 'admin',
+      'vice_founder',
+      'emperor',
+      'vice_emperor',
+      'admiral',
+      'admin',
     ]);
     expect(rankOptions([])).toHaveLength(10);
     // Database rows win over the on-device list.
     const dbRole = [{ id: 'x', key: 'admin', name_ar: 'أدمن', name_en: 'Admin', level: 5 }];
     expect(roleOptions(dbRole)).toEqual(dbRole);
     // The top seats always show as programmer / vice programmer.
-    const dbVice = [{ id: 'y', key: 'vice_founder', name_ar: 'نائب المؤسس', name_en: 'Vice Founder', level: 1 }];
+    const dbVice = [
+      { id: 'y', key: 'vice_founder', name_ar: 'نائب المؤسس', name_en: 'Vice Founder', level: 1 },
+    ];
     expect(roleOptions(dbVice)[0].name_ar).toBe('نائب المبرمج');
   });
 

@@ -90,16 +90,58 @@ export default function Reports() {
     <form onSubmit={submit} className="card max-w-lg space-y-4">
       <h1 className="text-2xl font-semibold">{t('reports.title')}</h1>
       <p className="muted">{t('reports.intro')}</p>
-      <div><label className="label" htmlFor="ru">{t('reports.reported')}</label>
-        <input id="ru" className="input" maxLength={60} value={user} onChange={(e) => setUser(e.target.value)} /></div>
-      <div><label className="label" htmlFor="rc">{t('reports.category')}</label>
-        <select id="rc" className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
-          {CATEGORIES.map((c) => <option key={c} value={c}>{t(`reports.categories.${c}`)}</option>)}
-        </select></div>
-      <div><label className="label" htmlFor="rd">{t('reports.description')}</label>
-        <textarea id="rd" className="input" rows={5} required minLength={10} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} /></div>
-      {msg && <p className={msg.ok ? 'ok' : 'error'} role="alert">{msg.text}</p>}
-      <button className="btn btn-gold" disabled={busy}>{t('reports.submit')}</button>
+      <div>
+        <label className="label" htmlFor="ru">
+          {t('reports.reported')}
+        </label>
+        <input
+          id="ru"
+          className="input"
+          maxLength={60}
+          value={user}
+          onChange={(e) => setUser(e.target.value)}
+        />
+      </div>
+      <div>
+        <label className="label" htmlFor="rc">
+          {t('reports.category')}
+        </label>
+        <select
+          id="rc"
+          className="input"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        >
+          {CATEGORIES.map((c) => (
+            <option key={c} value={c}>
+              {t(`reports.categories.${c}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label className="label" htmlFor="rd">
+          {t('reports.description')}
+        </label>
+        <textarea
+          id="rd"
+          className="input"
+          rows={5}
+          required
+          minLength={10}
+          maxLength={2000}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+        />
+      </div>
+      {msg && (
+        <p className={msg.ok ? 'ok' : 'error'} role="alert">
+          {msg.text}
+        </p>
+      )}
+      <button className="btn btn-gold" disabled={busy}>
+        {t('reports.submit')}
+      </button>
     </form>
   );
 }

@@ -165,9 +165,7 @@ export async function fetchKingdom(): Promise<KingdomData> {
       continue;
     counted.add(nameKey(a.username));
     const granted = localRolesFor(a.username);
-    const topSeat = granted.some((k) =>
-      ['vice_founder', 'emperor', 'vice_emperor'].includes(k),
-    );
+    const topSeat = granted.some((k) => ['vice_founder', 'emperor', 'vice_emperor'].includes(k));
     const member: GuildMember = {
       id: a.id,
       username: a.username,

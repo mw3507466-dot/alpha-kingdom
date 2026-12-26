@@ -10,9 +10,9 @@ export function ContactList() {
   const [copied, setCopied] = useState('');
   const [copyFailed, setCopyFailed] = useState('');
   const q = useQuery('contacts', () =>
-    unwrap<Contact[]>(
-      supabase.from('support_contacts').select('*').order('sort_order'),
-    ).catch(() => [] as Contact[]),
+    unwrap<Contact[]>(supabase.from('support_contacts').select('*').order('sort_order')).catch(
+      () => [] as Contact[],
+    ),
   );
   // Contacts the admin panel saved on this device fill in while the
   // database table is not there; database contacts win when they exist.
@@ -48,7 +48,12 @@ export function ContactList() {
               {copied === c.id ? t('common.copied') : t('common.copy')}
             </button>
             {c.url && /^https:\/\//i.test(c.url.trim()) && (
-              <a className="btn btn-gold" href={c.url.trim()} target="_blank" rel="noopener noreferrer">
+              <a
+                className="btn btn-gold"
+                href={c.url.trim()}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {t('support.openWhatsapp')}
               </a>
             )}

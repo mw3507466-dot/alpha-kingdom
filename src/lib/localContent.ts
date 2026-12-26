@@ -39,9 +39,7 @@ const NEWS_KEY = 'ak-news';
 
 const sortNews = (list: LocalNews[]) =>
   [...list].sort(
-    (a, b) =>
-      Number(b.is_pinned) - Number(a.is_pinned) ||
-      b.created_at.localeCompare(a.created_at),
+    (a, b) => Number(b.is_pinned) - Number(a.is_pinned) || b.created_at.localeCompare(a.created_at),
   );
 
 export function listLocalNews(term = ''): LocalNews[] {
@@ -52,8 +50,7 @@ export function listLocalNews(term = ''): LocalNews[] {
         a &&
         a.id &&
         a.status === 'published' &&
-        (!needle ||
-          normalizeText(`${a.title} ${a.body}`).includes(needle)),
+        (!needle || normalizeText(`${a.title} ${a.body}`).includes(needle)),
     ),
   );
 }
@@ -88,9 +85,7 @@ export function patchLocalNews(
 export function mergeNews(db: Announcement[], local: LocalNews[]): LocalNews[] {
   const seen = new Set(db.map((a) => a.id));
   const seenText = new Set(db.map((a) => `${a.title}\n${a.body}`));
-  const extra = local.filter(
-    (a) => !seen.has(a.id) && !seenText.has(`${a.title}\n${a.body}`),
-  );
+  const extra = local.filter((a) => !seen.has(a.id) && !seenText.has(`${a.title}\n${a.body}`));
   return sortNews([...(db as LocalNews[]), ...extra]);
 }
 
@@ -125,7 +120,10 @@ export function notifyLocal(
     created_at: new Date().toISOString(),
     user_id: userId,
   };
-  writeList(NOTIFICATIONS_KEY, [item, ...readList<LocalNotification>(NOTIFICATIONS_KEY)].slice(0, 200));
+  writeList(
+    NOTIFICATIONS_KEY,
+    [item, ...readList<LocalNotification>(NOTIFICATIONS_KEY)].slice(0, 200),
+  );
   return item;
 }
 
@@ -210,12 +208,7 @@ export function listLedger(uid: string): LedgerEntry[] {
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
-export function addLedger(
-  uid: string,
-  amount: number,
-  kind: string,
-  other?: string,
-): LedgerEntry {
+export function addLedger(uid: string, amount: number, kind: string, other?: string): LedgerEntry {
   const entry: LedgerEntry = {
     id: newId('ledger'),
     amount,
@@ -255,9 +248,7 @@ export function transferLocal(
   amount: number,
 ): TransferResult {
   if (!Number.isSafeInteger(amount) || amount <= 0) throw new Error('invalid_amount');
-  const recipient = localAccounts().find(
-    (a) => nameKey(a.username) === nameKey(toUsername),
-  );
+  const recipient = localAccounts().find((a) => nameKey(a.username) === nameKey(toUsername));
   if (!recipient) throw new Error('recipient_not_found');
   if (recipient.id === fromUid || nameKey(recipient.username) === nameKey(fromName))
     throw new Error('self_transfer');
@@ -424,7 +415,9 @@ export function searchLocalFaq(
   lang: string,
   articles: FaqArticle[] = LOCAL_FAQ,
 ): FaqArticle[] {
-  const words = normalizeText(query).split(/\s+/).filter((w) => w.length >= 2);
+  const words = normalizeText(query)
+    .split(/\s+/)
+    .filter((w) => w.length >= 2);
   if (!words.length) return [];
   const scored = articles
     .map((a) => {
@@ -433,10 +426,7 @@ export function searchLocalFaq(
         `${a.question_ar} ${a.answer_ar} ${a.question_en} ${a.answer_en}`,
       );
       if (!words.every((w) => haystack.includes(w))) return null;
-      const score = words.reduce(
-        (sum, w) => sum + (question.includes(w) ? 2 : 1),
-        0,
-      );
+      const score = words.reduce((sum, w) => sum + (question.includes(w) ? 2 : 1), 0);
       return { a, score };
     })
     .filter((x): x is { a: FaqArticle; score: number } => x !== null);
@@ -448,10 +438,7 @@ const FEEDBACK_KEY = 'ak-help-feedback';
 
 export function recordHelpFeedback(id: string, helpful: boolean) {
   try {
-    const raw = JSON.parse(localStorage.getItem(FEEDBACK_KEY) ?? '{}') as Record<
-      string,
-      boolean
-    >;
+    const raw = JSON.parse(localStorage.getItem(FEEDBACK_KEY) ?? '{}') as Record<string, boolean>;
     localStorage.setItem(FEEDBACK_KEY, JSON.stringify({ ...raw, [id]: helpful }));
   } catch {
     /* private mode */
@@ -460,10 +447,7 @@ export function recordHelpFeedback(id: string, helpful: boolean) {
 
 export function hasHelpFeedback(id: string): boolean {
   try {
-    const raw = JSON.parse(localStorage.getItem(FEEDBACK_KEY) ?? '{}') as Record<
-      string,
-      boolean
-    >;
+    const raw = JSON.parse(localStorage.getItem(FEEDBACK_KEY) ?? '{}') as Record<string, boolean>;
     return id in raw;
   } catch {
     return false;

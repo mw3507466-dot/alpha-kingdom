@@ -12,7 +12,9 @@ export function normalizeText(t: string): string {
 
 // Split text into [text, isMatch] segments for the given search terms (normalization-aware).
 export function highlightSegments(text: string, query: string): Array<[string, boolean]> {
-  const terms = normalizeText(query).split(/\s+/).filter((x) => x.length >= 2);
+  const terms = normalizeText(query)
+    .split(/\s+/)
+    .filter((x) => x.length >= 2);
   if (!terms.length) return [[text, false]];
   const norm = normalizeText(text);
   // normalization is 1:1 per character except removed diacritics; fall back to plain text if lengths differ
@@ -37,5 +39,9 @@ export function highlightSegments(text: string, query: string): Array<[string, b
 }
 
 export function sanitizeSearch(q: string): string {
-  return q.replace(/[%,()\\*_"']/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  return q
+    .replace(/[%,()\\*_"']/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 60);
 }

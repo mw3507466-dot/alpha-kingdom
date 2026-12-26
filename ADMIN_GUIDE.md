@@ -1,4 +1,5 @@
 # Administration guide
+
 - Create the Founder with `select public.bootstrap_founder('email')` in the SQL editor (once).
 - Grant roles (until a UI exists): as an authorized admin in SQL, `select public.grant_role('<user-uuid>', 'vice_emperor');` runs with your session only through the API; from the SQL editor use `insert into user_roles` as the postgres owner.
 - Roles and permissions are rows in `roles`, `permissions`, `role_permissions` and can be adjusted.

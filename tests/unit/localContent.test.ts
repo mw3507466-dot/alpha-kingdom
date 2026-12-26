@@ -49,10 +49,7 @@ describe('on-device announcements', () => {
 
   it('lets database rows win over a local copy of the same announcement', () => {
     const local = publishLocalNews('خبر', 'نص الخبر');
-    const merged = mergeNews(
-      [{ ...local, id: 'db-1' }],
-      listLocalNews(),
-    );
+    const merged = mergeNews([{ ...local, id: 'db-1' }], listLocalNews());
     expect(merged).toHaveLength(1);
     expect(merged[0].id).toBe('db-1');
   });
@@ -81,8 +78,22 @@ describe('support contacts from the admin panel store', () => {
     localStorage.setItem(
       'ak-contacts',
       JSON.stringify([
-        { id: 'b', label_ar: 'واتساب', label_en: 'WhatsApp', value: '0100', url: null, sort_order: 2 },
-        { id: 'a', label_ar: 'الإدارة', label_en: 'Admins', value: '@alpha', url: 'https://example.com', sort_order: 1 },
+        {
+          id: 'b',
+          label_ar: 'واتساب',
+          label_en: 'WhatsApp',
+          value: '0100',
+          url: null,
+          sort_order: 2,
+        },
+        {
+          id: 'a',
+          label_ar: 'الإدارة',
+          label_en: 'Admins',
+          value: '@alpha',
+          url: 'https://example.com',
+          sort_order: 1,
+        },
         { id: 'x', label_ar: '', label_en: '', value: '  ', url: null, sort_order: 0 },
       ]),
     );
@@ -103,8 +114,16 @@ describe('wallet transfers between on-device accounts', () => {
     expect(result.balance).toBe(75);
     expect(loadProgress(sender.id).balance).toBe(75);
     expect(loadProgress(recipient.id).balance).toBe(55);
-    expect(listLedger(sender.id)[0]).toMatchObject({ amount: -25, kind: 'transfer_out', other: 'حوده' });
-    expect(listLedger(recipient.id)[0]).toMatchObject({ amount: 25, kind: 'transfer_in', other: 'محمد' });
+    expect(listLedger(sender.id)[0]).toMatchObject({
+      amount: -25,
+      kind: 'transfer_out',
+      other: 'حوده',
+    });
+    expect(listLedger(recipient.id)[0]).toMatchObject({
+      amount: 25,
+      kind: 'transfer_in',
+      other: 'محمد',
+    });
     expect(listLocalNotifications(recipient.id)[0].type).toBe('transfer_received');
   });
 

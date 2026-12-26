@@ -12,7 +12,11 @@ import { supabase, unwrap, isConfigured } from '../../lib/supabase';
 import { applyLanguage, applyTheme, type Lang } from '../../lib/i18n';
 import { rememberedPresident } from '../../lib/president';
 import {
-  currentLocalAccount, databaseReady, endLocalSession, nameKey, updateLocalAccount,
+  currentLocalAccount,
+  databaseReady,
+  endLocalSession,
+  nameKey,
+  updateLocalAccount,
   type LocalAccount,
 } from '../../lib/localAccounts';
 import { isTopSeat, permissionsFor, roleLevel, topRoleName } from '../../lib/roles';
@@ -228,7 +232,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const until = entry?.bannedUntil ? new Date(entry.bannedUntil).getTime() : 0;
       if (entry?.status === 'banned' || entry?.status === 'kicked')
         status = until && until < Date.now() ? 'active' : 'banned';
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
     setProfile({
       id: localAccount.id,
       username: localAccount.username,
@@ -264,7 +270,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
   const isStrongAdmin = isPresident || (positionOrder !== null && positionOrder <= 9);
   const isLightAdmin = positionOrder !== null && positionOrder >= 10 && positionOrder <= 21;
-  const isAdmin = isStrongAdmin || isLightAdmin || level <= 5 || permissions.includes('members.view');
+  const isAdmin =
+    isStrongAdmin || isLightAdmin || level <= 5 || permissions.includes('members.view');
   const allPermissions = useMemo(
     () => [...new Set([...permissions, ...permissionsFor(roleKeys, isAdmiral)])],
     [permissions, roleKeys, isAdmiral],

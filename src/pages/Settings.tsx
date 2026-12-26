@@ -7,7 +7,11 @@ import { errorText } from '../lib/errors';
 import { backendDown, localNameTaken, updateLocalAccount } from '../lib/localAccounts';
 import { isValidUsername, normalizeUsername } from '../lib/username';
 
-const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+const TYPES: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
 
 // Shrink a picked picture to at most 256px so it fits on the account kept
 // on this device, whatever size the phone camera made it.
@@ -77,11 +81,21 @@ export default function Settings() {
         return;
       }
       if (isLocal) {
-        if (nextUsername.toLowerCase() !== profile!.username.toLowerCase() && localNameTaken(nextUsername)) {
+        if (
+          nextUsername.toLowerCase() !== profile!.username.toLowerCase() &&
+          localNameTaken(nextUsername)
+        ) {
           setMsg({ ok: false, text: t('settings.usernameTaken') });
           return;
         }
-        const updated = updateLocalAccount(profile!.id, { username: nextUsername, nickname: name.trim() || nextUsername, bio: bio.trim(), contact: contact.trim(), language, theme });
+        const updated = updateLocalAccount(profile!.id, {
+          username: nextUsername,
+          nickname: name.trim() || nextUsername,
+          bio: bio.trim(),
+          contact: contact.trim(),
+          language,
+          theme,
+        });
         if (updated) setLocalAccount(updated);
         applyLanguage(language);
         applyTheme(theme);
@@ -94,7 +108,13 @@ export default function Settings() {
       }
       const { error } = await supabase
         .from('profiles')
-        .update({ anime_nickname: name.trim() || nextUsername, bio: bio.trim(), contact: contact.trim(), language, theme })
+        .update({
+          anime_nickname: name.trim() || nextUsername,
+          bio: bio.trim(),
+          contact: contact.trim(),
+          language,
+          theme,
+        })
         .eq('id', profile!.id);
       if (error) return setMsg({ ok: false, text: errorText(error, t) });
       applyLanguage(language);

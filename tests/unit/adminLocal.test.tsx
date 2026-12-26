@@ -6,13 +6,34 @@ import { registerLocal } from '../../src/lib/localAccounts';
 import { loadProgress } from '../../src/lib/progress';
 import { isBackendDown } from '../../src/lib/errors';
 import {
-  activeSanctionsCount, addLocalRankRequest, addLocalReport, adjustLocalBalance,
-  isoWeekPeriod, isGuildArchived, localAudit, localContacts, localKickRequests,
-  localRankFor, localRankRequests, localReports, memberAdminFor, parseAmountInput,
-  payAllLocalSalaries, payLocalSalary, requestKickLocal, reviewLocalKickRequest,
-  reviewLocalRankRequest, sanctionLocalMember, saveLocalContact, setGuildArchived,
-  setLocalMemberSalary, setLocalMemberTitle, setLocalReportStatus, unbanLocalMember,
-  validWhatsappLink, warnLocalMember,
+  activeSanctionsCount,
+  addLocalRankRequest,
+  addLocalReport,
+  adjustLocalBalance,
+  isoWeekPeriod,
+  isGuildArchived,
+  localAudit,
+  localContacts,
+  localKickRequests,
+  localRankFor,
+  localRankRequests,
+  localReports,
+  memberAdminFor,
+  parseAmountInput,
+  payAllLocalSalaries,
+  payLocalSalary,
+  requestKickLocal,
+  reviewLocalKickRequest,
+  reviewLocalRankRequest,
+  sanctionLocalMember,
+  saveLocalContact,
+  setGuildArchived,
+  setLocalMemberSalary,
+  setLocalMemberTitle,
+  setLocalReportStatus,
+  unbanLocalMember,
+  validWhatsappLink,
+  warnLocalMember,
 } from '../../src/lib/localAdmin';
 
 // President tools while the kingdom tables are missing: everything the
@@ -130,7 +151,12 @@ describe('local president tools', () => {
     localStorage.setItem(
       'ak-rank-requests',
       JSON.stringify([
-        { username: account.username, rank: 'local-rank-2', reason: 'قديم', at: '2026-12-20T10:00:00.000Z' },
+        {
+          username: account.username,
+          rank: 'local-rank-2',
+          reason: 'قديم',
+          at: '2026-12-20T10:00:00.000Z',
+        },
       ]),
     );
     const [request] = localRankRequests();

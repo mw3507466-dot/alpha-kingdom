@@ -169,10 +169,7 @@ export default function HelpCenter() {
           <section>
             <h2 className="font-semibold mb-2">{t('help.categories')}</h2>
             <div className="flex gap-2 flex-wrap">
-              <button
-                className={`btn ${cat === '' ? '' : 'btn-ghost'}`}
-                onClick={() => setCat('')}
-              >
+              <button className={`btn ${cat === '' ? '' : 'btn-ghost'}`} onClick={() => setCat('')}>
                 {t('help.popular')}
               </button>
               {categories.map((c) => (

@@ -39,7 +39,9 @@ export default function Members() {
         // title column arrives with the president/admin migration
         let plain = supabase
           .from('profiles')
-          .select('id, username, anime_nickname, avatar_url, last_seen, guilds(name), rank_definitions(*)')
+          .select(
+            'id, username, anime_nickname, avatar_url, last_seen, guilds(name), rank_definitions(*)',
+          )
           .order('anime_nickname')
           .limit(50);
         if (clean)
@@ -126,7 +128,9 @@ export default function Members() {
                 <p className="font-semibold truncate">
                   <CopyName text={m.anime_nickname}>{m.anime_nickname}</CopyName> {m.title}
                 </p>
-                <p className="muted text-sm truncate"><CopyName text={m.username}>@{m.username}</CopyName></p>
+                <p className="muted text-sm truncate">
+                  <CopyName text={m.username}>@{m.username}</CopyName>
+                </p>
               </div>
             </div>
             <div className="member-stats">

@@ -236,7 +236,11 @@ export default function Rewards() {
                     void claim('achievement', a.key, a.reward, (ar ? a.titleAr : a.titleEn) ?? '')
                   }
                 >
-                  {done ? t('rewards.done') : open || !session ? t('rewards.claim') : t('rewards.locked')}
+                  {done
+                    ? t('rewards.done')
+                    : open || !session
+                      ? t('rewards.claim')
+                      : t('rewards.locked')}
                 </button>
               </article>
             );
