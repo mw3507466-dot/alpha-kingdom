@@ -13,6 +13,7 @@ import {
   localRankRequests,
 } from '../lib/localAdmin';
 import { nameKey } from '../lib/localAccounts';
+import { POSITION_GROUPS } from '../lib/hierarchy';
 
 interface Req {
   id: string;
@@ -134,6 +135,20 @@ export default function Ranks() {
           </li>
         ))}
       </ol>
+      {POSITION_GROUPS.map((group) => (
+        <section key={group.key} className="card">
+          <h2 className="brand text-xl">
+            {group.icon} {lang === 'ar' ? group.name_ar : group.name_en}
+          </h2>
+          <ol className="grid gap-2 sm:grid-cols-2 mt-3">
+            {group.positions.map((pos) => (
+              <li key={pos.key} className="card">
+                {pos.icon} {lang === 'ar' ? pos.name_ar : pos.name_en}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
       <section className="grid gap-3 sm:grid-cols-2">
         <article className="card">
           <h2 className="brand text-xl">👑 {t('ranks.founder')}</h2>
