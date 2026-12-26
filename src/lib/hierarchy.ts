@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { backendDown } from './localAccounts';
 
 // Rank structure shown inside every branch. The names from the group
 // description are the starting holders in ZERO; the president edits them
@@ -114,27 +115,26 @@ export function saveLocalHolders(all: PositionHolders) {
   } catch { /* private mode */ }
 }
 
-// What to show for one seat: president edits win, then database rows,
-// then the starting names in ZERO.
+// Database rows are the shared truth once they load. Local edits only
+// fill in while the database table is not reachable.
 export function holdersFor(
   slug: string,
   position: Position,
   local: PositionHolders,
-  db: PositionHolders = {},
+  db: PositionHolders | null = null,
 ): string[] {
+  if (db) return db[slug]?.[position.key] ?? [];
   const edited = local[slug]?.[position.key];
   if (edited) return edited;
-  const fromDb = db[slug]?.[position.key];
-  if (fromDb?.length) return fromDb;
   return slug === 'zero' ? (position.zero ?? []) : [];
 }
 
-export async function fetchDbHolders(): Promise<PositionHolders> {
+export async function fetchDbHolders(): Promise<PositionHolders | null> {
   const res = await supabase
     .from('guild_positions')
     .select('guild_slug, position_key, holder_name')
     .order('created_at');
-  if (res.error) return {};
+  if (res.error) return null;
   const out: PositionHolders = {};
   for (const row of res.data ?? []) {
     const slug = row.guild_slug as string;
@@ -145,8 +145,9 @@ export async function fetchDbHolders(): Promise<PositionHolders> {
   return out;
 }
 
-// Add or remove one holder. Saved locally right away; the database call is
-// best-effort so it syncs once the table exists.
+// Add or remove one holder. A one-person seat replaces its old holder.
+// The database decides first; a refused change is reported, not hidden
+// behind a local-only edit nobody else can see.
 export async function setHolder(
   slug: string,
   position: Position,
@@ -161,15 +162,15 @@ export async function setHolder(
     : position.multi
       ? [...new Set([...current, name])]
       : [name];
+  const { error } = await supabase.rpc('set_guild_position', {
+    p_guild_slug: slug,
+    p_position_key: position.key,
+    p_holder_name: name,
+    p_remove: remove,
+    p_replace: !remove && !position.multi,
+  });
+  if (error && !backendDown(error)) throw error;
   local[slug] = { ...(local[slug] ?? {}), [position.key]: next };
   saveLocalHolders(local);
-  try {
-    await supabase.rpc('set_guild_position', {
-      p_guild_slug: slug,
-      p_position_key: position.key,
-      p_holder_name: name,
-      p_remove: remove,
-    });
-  } catch { /* table not ready yet */ }
   return local;
 }

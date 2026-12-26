@@ -37,7 +37,7 @@ export function HierarchySection({ slug }: { slug: string }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const [local] = useState<PositionHolders>(localHolders);
-  const [db, setDb] = useState<PositionHolders>({});
+  const [db, setDb] = useState<PositionHolders | null>(null);
   useEffect(() => {
     let live = true;
     void fetchDbHolders().then((rows) => live && setDb(rows));

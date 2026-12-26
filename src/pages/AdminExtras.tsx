@@ -218,17 +218,18 @@ export default function AdminExtras() {
   const [posKey, setPosKey] = useState('founder');
   const [posName, setPosName] = useState('');
   const [posLocal, setPosLocal] = useState<PositionHolders>(localHolders);
-  const [posDb, setPosDb] = useState<PositionHolders>({});
+  const [posDb, setPosDb] = useState<PositionHolders | null>(null);
   useEffect(() => { void fetchDbHolders().then(setPosDb); }, []);
   const pos = positionByKey(posKey);
   const posHolders = pos ? holdersFor(posGuild, pos, posLocal, posDb) : [];
   const addHolder = () => run(async () => {
     if (!pos || !posName.trim()) return;
     setPosLocal(await setHolder(posGuild, pos, posName.trim().slice(0, 60), false));
+    setPosDb(await fetchDbHolders());
     setPosName('');
   });
   const removeHolder = (name: string) => run(async () => {
-    if (pos) setPosLocal(await setHolder(posGuild, pos, name, true));
+    if (pos) { setPosLocal(await setHolder(posGuild, pos, name, true)); setPosDb(await fetchDbHolders()); }
   });
 
   if (!can('members.view') && !isPresident) return null;

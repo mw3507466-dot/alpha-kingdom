@@ -18,11 +18,11 @@ describe('rank structure', () => {
     expect(holdersFor('zero', viceMarquis, {})).toHaveLength(2);
   });
 
-  it('president edits win over defaults and database rows', () => {
+  it('database holders win, and an empty database seat stays open', () => {
     const emperor = positionByKey('emperor')!;
     const local = { zero: { emperor: ['محمد 👑'] } };
     const db = { zero: { emperor: ['ساياما 👑'] } };
-    expect(holdersFor('zero', emperor, local, db)).toEqual(['محمد 👑']);
-    expect(holdersFor('zero', emperor, { zero: { emperor: [] } }, db)).toEqual([]);
+    expect(holdersFor('zero', emperor, local, db)).toEqual(['ساياما 👑']);
+    expect(holdersFor('zero', emperor, local, {})).toEqual([]);
   });
 });
