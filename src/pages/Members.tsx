@@ -1,3 +1,4 @@
+import CopyName from '../components/CopyName';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -123,9 +124,9 @@ export default function Members() {
               )}
               <div className="min-w-0">
                 <p className="font-semibold truncate">
-                  {m.anime_nickname} {m.title}
+                  <CopyName text={m.anime_nickname}>{m.anime_nickname}</CopyName> {m.title}
                 </p>
-                <p className="muted text-sm truncate">@{m.username}</p>
+                <p className="muted text-sm truncate"><CopyName text={m.username}>@{m.username}</CopyName></p>
               </div>
             </div>
             <div className="member-stats">

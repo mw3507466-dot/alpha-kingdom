@@ -1,5 +1,6 @@
 import { useEffect, useState, type PointerEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import CopyName from '../components/CopyName';
 import {
   POSITION_GROUPS,
   fetchDbHolders,
@@ -78,7 +79,7 @@ export function HierarchySection({ slug }: { slug: string }) {
                         <span className="flex gap-1 flex-wrap">
                           {holders.map((name) => (
                             <span key={name} className="badge holder-badge">
-                              「 {name} 」
+                              「 <CopyName text={name} /> 」
                             </span>
                           ))}
                         </span>

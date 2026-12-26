@@ -1,4 +1,5 @@
 import { useParams } from 'react-router-dom';
+import CopyName from '../components/CopyName';
 import { useTranslation } from 'react-i18next';
 import { supabase, unwrap } from '../lib/supabase';
 import { useQuery } from '../hooks/useQuery';
@@ -115,8 +116,8 @@ export default function ProfilePage() {
           </div>
         )}
         <div>
-          <h1 className="text-2xl font-semibold">{p.anime_nickname}</h1>
-          <p className="muted">@{p.username}</p>
+          <h1 className="text-2xl font-semibold"><CopyName text={p.anime_nickname} /></h1>
+          <p className="muted"><CopyName text={p.username}>@{p.username}</CopyName></p>
           <p>
             <span className="brand">
               {guildDisplayName(p.guilds?.name ?? officialGuildName(p.pending_guild_slug))}
