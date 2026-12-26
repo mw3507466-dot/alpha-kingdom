@@ -275,6 +275,7 @@
       "kick_rejected": "The programmer rejected the kick request.",
       "salary_paid": "You received your salary of {{amount}}.",
       "title_granted": "Your title is now: {{title}}",
+      "position_assigned": "You are now: {{position}}",
       "role_granted": "You were appointed to an admin role.",
       "news_published": "New kingdom news."
     },

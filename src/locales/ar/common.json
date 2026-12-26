@@ -275,6 +275,7 @@
       "kick_rejected": "رفض المبرمج طلب الطرد.",
       "salary_paid": "استلمت راتبك {{amount}}.",
       "title_granted": "بقى لقبك: {{title}}",
+      "position_assigned": "بقيت: {{position}}",
       "role_granted": "تم تعيينك في منصب إداري.",
       "news_published": "خبر جديد في المملكة."
     },

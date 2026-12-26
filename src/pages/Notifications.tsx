@@ -11,6 +11,7 @@ import {
   type LocalNotification,
 } from '../lib/localContent';
 import type { NotificationRow } from '../types/models';
+import { positionByKey } from '../lib/hierarchy';
 import { notificationParams, notificationText } from '../lib/notifications';
 
 export default function Notifications() {
@@ -22,7 +23,11 @@ export default function Notifications() {
   const [busy, setBusy] = useState(false);
   const q = useQuery(`notifs:${uid}`, () =>
     unwrap<NotificationRow[]>(
-      supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(100),
+      supabase
+        .from('notifications')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(100),
     ).catch(() => [] as NotificationRow[]),
   );
 
@@ -73,6 +78,12 @@ export default function Notifications() {
       ...raw,
       ...(typeof raw.amount === 'number' ? { amount: fmtNumber(raw.amount, lang) } : {}),
       ...(typeof raw.delta === 'number' ? { delta: fmtNumber(raw.delta, lang) } : {}),
+      ...(typeof raw.position === 'string'
+        ? { position: positionByKey(raw.position)?.[lang === 'ar' ? 'name_ar' : 'name_en'] ?? raw.position }
+        : {}),
+      ...(n.type === 'title_granted' && !raw.title
+        ? { title: lang === 'ar' ? 'من غير لقب' : 'no title' }
+        : {}),
     };
     return notificationText(n.type, params, (key, values) =>
       i18n.exists(key) ? t(key, values) : null,
