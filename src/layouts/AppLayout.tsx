@@ -78,7 +78,7 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="border-b border-[var(--border)] bg-[var(--surface)]">
+      <header className="app-header border-b border-[var(--border)] bg-[var(--surface)]">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
           <Link to="/" className="brand text-xl font-bold">
             Alpha Kingdom{' '}
@@ -130,7 +130,7 @@ export default function AppLayout() {
             )}
           </div>
         </div>
-        <nav className="max-w-6xl mx-auto px-4 pb-2 flex gap-1 flex-wrap">
+        <nav className="main-nav max-w-6xl mx-auto px-4 pb-2 flex gap-1" aria-label="التنقل الرئيسي">
           <NavLink to="/" end className={link}>
             {t('nav.home')}
           </NavLink>

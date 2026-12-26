@@ -1646,3 +1646,39 @@ h3 {
     font-size: 0.78rem;
   }
 }
+
+/* Mobile navigation: one swipeable row instead of many wrapped rows,
+   so groups, ranks and games stay one tap away without pushing the
+   page content down. The header sticks while scrolling. */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+}
+.main-nav {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  padding-bottom: 0.6rem;
+}
+.main-nav::-webkit-scrollbar {
+  display: none;
+}
+.main-nav a {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .main-nav {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
