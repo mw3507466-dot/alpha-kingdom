@@ -290,7 +290,8 @@
     "avatarRules": "JPG, PNG or WebP, up to 2 MB.",
     "avatarInvalid": "Unsupported file type or size.",
     "restricted": "Nickname and guild changes require administrator approval. Contact technical support to request one.",
-    "contactNote": "Optional. It will show on your profile for anyone who wants to reach you."
+    "contactNote": "Optional. It will show on your profile for anyone who wants to reach you.",
+    "displayName": "Display name"
   },
   "admin": {
     "title": "Administration dashboard",
@@ -370,7 +371,8 @@
     "removeHolder": "Remove",
     "localMode": "The database is not set up yet, so every change here is saved on this device only until it is ready.",
     "noGuild": "No branch",
-    "addContact": "Add contact"
+    "addContact": "Add contact",
+    "allGuilds": "All branches"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",

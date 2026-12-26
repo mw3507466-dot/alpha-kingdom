@@ -35,6 +35,7 @@ async function downscale(file: File): Promise<string> {
 export default function Settings() {
   const { t } = useTranslation();
   const { profile, refresh, isLocal, setLocalAccount } = useAuth();
+  const [name, setName] = useState(profile?.anime_nickname ?? '');
   const [bio, setBio] = useState(profile?.bio ?? '');
   const [contact, setContact] = useState(profile?.contact ?? '');
   const [language, setLanguage] = useState<Lang>(profile?.language ?? 'ar');
@@ -69,7 +70,7 @@ export default function Settings() {
     setBusy(true);
     try {
       if (isLocal) {
-        const updated = updateLocalAccount(profile!.id, { bio: bio.trim(), contact: contact.trim(), language, theme });
+        const updated = updateLocalAccount(profile!.id, { nickname: name.trim() || profile!.username, bio: bio.trim(), contact: contact.trim(), language, theme });
         if (updated) setLocalAccount(updated);
         applyLanguage(language);
         applyTheme(theme);
@@ -78,7 +79,7 @@ export default function Settings() {
       }
       const { error } = await supabase
         .from('profiles')
-        .update({ bio: bio.trim(), contact: contact.trim(), language, theme })
+        .update({ anime_nickname: name.trim() || profile!.username, bio: bio.trim(), contact: contact.trim(), language, theme })
         .eq('id', profile!.id);
       if (error) return setMsg({ ok: false, text: errorText(error, t) });
       applyLanguage(language);
@@ -165,6 +166,18 @@ export default function Settings() {
           onChange={(e) => void upload(e)}
         />
         <p className="muted text-sm">{t('settings.avatarRules')}</p>
+      </div>
+      <div>
+        <label className="label" htmlFor="display-name">
+          {t('settings.displayName')}
+        </label>
+        <input
+          id="display-name"
+          className="input"
+          maxLength={40}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
       </div>
       <div>
         <label className="label" htmlFor="bio">

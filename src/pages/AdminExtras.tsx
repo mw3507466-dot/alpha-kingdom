@@ -221,15 +221,24 @@ export default function AdminExtras() {
   const [posDb, setPosDb] = useState<PositionHolders | null>(null);
   useEffect(() => { void fetchDbHolders().then(setPosDb); }, []);
   const pos = positionByKey(posKey);
-  const posHolders = pos ? holdersFor(posGuild, pos, posLocal, posDb) : [];
+  const posHolders = pos
+    ? posGuild === 'all'
+      ? [...new Set(OFFICIAL_GUILDS.flatMap((g) => holdersFor(g.slug, pos, posLocal, posDb)))]
+      : holdersFor(posGuild, pos, posLocal, posDb)
+    : [];
+  const changeHolder = async (name: string, remove: boolean) => {
+    if (!pos) return;
+    const slugs = posGuild === 'all' ? OFFICIAL_GUILDS.map((g) => g.slug) : [posGuild];
+    for (const slug of slugs) setPosLocal(await setHolder(slug, pos, name, remove));
+    setPosDb(await fetchDbHolders());
+  };
   const addHolder = () => run(async () => {
     if (!pos || !posName.trim()) return;
-    setPosLocal(await setHolder(posGuild, pos, posName.trim().slice(0, 60), false));
-    setPosDb(await fetchDbHolders());
+    await changeHolder(posName.trim().slice(0, 60), false);
     setPosName('');
   });
   const removeHolder = (name: string) => run(async () => {
-    if (pos) { setPosLocal(await setHolder(posGuild, pos, name, true)); setPosDb(await fetchDbHolders()); }
+    await changeHolder(name, true);
   });
 
   if (!can('members.view') && !isPresident) return null;
@@ -250,6 +259,7 @@ export default function AdminExtras() {
           <div className="grid gap-2 sm:grid-cols-3">
             <select className="input" aria-label={t('admin.guild')} value={posGuild}
               onChange={(e) => setPosGuild(e.target.value)}>
+              <option value="all">{t('admin.allGuilds')}</option>
               {OFFICIAL_GUILDS.map((g) => (
                 <option key={g.slug} value={g.slug}>{GUILD_FLAGS} {guildDisplayName(g.name)}</option>
               ))}

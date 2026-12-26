@@ -11,6 +11,7 @@ import {
   type LocalNotification,
 } from '../lib/localContent';
 import type { NotificationRow } from '../types/models';
+import { notificationParams, notificationText } from '../lib/notifications';
 
 export default function Notifications() {
   const { t, i18n } = useTranslation();
@@ -67,17 +68,15 @@ export default function Notifications() {
     q.reload();
   }
   function text(n: NotificationRow): string {
+    const raw = notificationParams(n.params);
     const params = {
-      ...n.params,
-      ...(typeof n.params.amount === 'number'
-        ? { amount: fmtNumber(n.params.amount, lang) }
-        : {}),
-      ...(typeof n.params.delta === 'number' ? { delta: fmtNumber(n.params.delta, lang) } : {}),
+      ...raw,
+      ...(typeof raw.amount === 'number' ? { amount: fmtNumber(raw.amount, lang) } : {}),
+      ...(typeof raw.delta === 'number' ? { delta: fmtNumber(raw.delta, lang) } : {}),
     };
-    const key = `notifications.types.${n.type}`;
-    const line = i18n.exists(key) ? t(key, params) : t('notifications.types.unknown');
-    const title = typeof n.params.title === 'string' ? n.params.title : '';
-    return title && !line.includes(title) ? `${line} ${title}` : line;
+    return notificationText(n.type, params, (key, values) =>
+      i18n.exists(key) ? t(key, values) : null,
+    );
   }
   return (
     <div className="space-y-4 max-w-2xl">
