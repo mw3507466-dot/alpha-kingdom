@@ -1,5 +1,5 @@
 -- Stop exposing member emails through username lookup.
-revoke execute on function public.resolve_login_email(text) from anon, authenticated;
+revoke execute on function public.resolve_login_email(text) from public, anon, authenticated;
 
 -- Casino payout is validated on the server: per-game maximum multiplier
 -- and a daily profit cap, so a forged request cannot mint coins freely.
