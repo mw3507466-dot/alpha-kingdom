@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import CopyName from '../components/CopyName';
 import { useTranslation } from 'react-i18next';
 import { supabase, unwrap } from '../lib/supabase';
@@ -10,7 +10,7 @@ import type { Rank } from '../types/models';
 import { guildDisplayName, officialGuildName } from '../lib/guilds';
 import { localAccounts, nameKey } from '../lib/localAccounts';
 import { loadProgress } from '../lib/progress';
-import { isBranchAdmin, localRankFor, localRolesFor } from '../lib/localAdmin';
+import { isBranchAdmin, localRankFor, localReports, localRolesFor } from '../lib/localAdmin';
 
 interface P {
   id: string;
@@ -62,6 +62,9 @@ export default function ProfilePage() {
           } as P,
           hist: [] as H[],
           wallet: local.id === profile?.id ? { balance: loadProgress(local.id).balance } : null,
+          reports: localReports().filter(
+            (r) => r.reported === local.username && r.status !== 'closed' && r.status !== 'rejected',
+          ).length,
         }
       : null;
     const like = username.replace(/[_%\\]/g, (c) => '\\' + c);
@@ -102,11 +105,17 @@ export default function ProfilePage() {
             supabase.from('wallets').select('balance').eq('user_id', p.id).single(),
           ).catch(() => ({ balance: loadProgress(p.id).balance }))
         : null;
-    return { p, hist, wallet };
+    const reports = await unwrap<number>(supabase.rpc('report_count', { p_user: p.id })).catch(
+      () =>
+        localReports().filter(
+          (r) => r.reported === p.username && r.status !== 'closed' && r.status !== 'rejected',
+        ).length,
+    );
+    return { p, hist, wallet, reports };
   });
   if (q.loading) return <p className="muted">{t('common.loading')}</p>;
   if (!q.data) return <p className="error">{t('profile.notFound')}</p>;
-  const { p, hist, wallet } = q.data;
+  const { p, hist, wallet, reports } = q.data;
   async function kick() {
     const reason = window.prompt(lang === 'ar' ? 'سبب الطرد؟' : 'Kick reason?')?.trim();
     if (!reason) return;
@@ -159,6 +168,20 @@ export default function ProfilePage() {
       <div className="card">
         <p className="muted text-sm">{t('profile.bio')}</p>
         <p className="whitespace-pre-wrap">{p.bio || '—'}</p>
+      </div>
+      <div className="card flex flex-wrap items-center justify-between gap-3">
+        <p>
+          🚩 {t('profile.reportsCount')}: <b>{fmtNumber(reports ?? 0, lang)}</b>
+        </p>
+        {profile && profile.id !== p.id ? (
+          <Link className="btn btn-ghost" to={`/reports?user=${encodeURIComponent(p.username)}`}>
+            🚩 {t('profile.report')}
+          </Link>
+        ) : (reports ?? 0) > 0 ? (
+          <Link className="btn btn-gold" to="/shop">
+            ⚠️ {lang === 'ar' ? 'مراجعة البلاغ' : 'Report review'}
+          </Link>
+        ) : null}
       </div>
       {profile && profile.id !== p.id && (
         <div className="card flex flex-wrap items-center justify-between gap-3">

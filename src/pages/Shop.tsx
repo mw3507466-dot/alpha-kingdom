@@ -9,16 +9,18 @@ import { loadProgress, saveProgress, type Progress } from '../lib/progress';
 import { addLedger } from '../lib/localContent';
 import { adoptServerBalance } from '../lib/walletSync';
 import { errorText, isBackendDown } from '../lib/errors';
+import { localReports, setLocalReportStatus } from '../lib/localAdmin';
 
 export default function Shop() {
   const { t, i18n } = useTranslation();
   const ar = i18n.language === 'ar';
-  const { session, isAdmin } = useAuth();
+  const { session, profile, isAdmin } = useAuth();
   const uid = session?.user.id ?? '';
   const [items, setItems] = useState<ShopItem[]>(SHOP);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [progress, setProgress] = useState<Progress>(() => loadProgress(uid || 'guest'));
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [myReports, setMyReports] = useState<number | null>(null);
   const buying = useRef(false);
 
   useEffect(() => {
@@ -35,6 +37,20 @@ export default function Shop() {
         setItems(SHOP.map((item) => ({ ...item, price: prices.get(item.key) ?? item.price })));
       });
   }, []);
+
+  useEffect(() => {
+    if (!uid || uid.startsWith('local-')) {
+      setMyReports(
+        localReports().filter(
+          (r) => r.reported === profile?.username && r.status !== 'closed' && r.status !== 'rejected',
+        ).length,
+      );
+      return;
+    }
+    void supabase.rpc('report_count', { p_user: uid }).then(({ data, error }) => {
+      if (!error && typeof data === 'number') setMyReports(data);
+    });
+  }, [uid, profile?.username]);
 
   async function savePrice(item: ShopItem) {
     const price = Math.floor(Number(drafts[item.key]));
@@ -59,6 +75,10 @@ export default function Shop() {
         setMsg({ ok: false, text: t('shop.loginNeeded') });
         return;
       }
+      if (item.key === 'warning_review' && myReports === 0) {
+        setMsg({ ok: false, text: t('shop.noReports') });
+        return;
+      }
       if (progress.balance < item.price) {
         setMsg({ ok: false, text: t('games.noBalance') });
         return;
@@ -79,6 +99,18 @@ export default function Shop() {
         setProgress(before);
         setMsg({ ok: false, text: errorText(error.message, t) });
         return;
+      }
+      if (item.key === 'warning_review') {
+        const open = localReports()
+          .filter(
+            (r) =>
+              r.reported === profile?.username && r.status !== 'closed' && r.status !== 'rejected',
+          )
+          .at(-1);
+        if (open && (uid.startsWith('local-') || error)) {
+          try { setLocalReportStatus(open.id, 'closed', profile?.username ?? ''); } catch { /* خلاص */ }
+        }
+        setMyReports((n) => (n === null ? n : Math.max(0, n - 1)));
       }
       setMsg({ ok: true, text: t('shop.bought') });
       await adoptServerBalance(uid);
@@ -121,6 +153,11 @@ export default function Shop() {
             <p className="text-4xl">{item.icon}</p>
             <p className="font-semibold">{ar ? item.ar : item.en}</p>
             <p className="brand">{fmtNumber(item.price, i18n.language)} 🪙</p>
+            {item.key === 'warning_review' && myReports !== null && (
+              <p className="muted text-sm">
+                {myReports > 0 ? t('shop.reportsOnYou', { count: myReports }) : t('shop.noReports')}
+              </p>
+            )}
             {isAdmin && (
               <div className="flex gap-2">
                 <input

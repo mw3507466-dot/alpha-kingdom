@@ -187,7 +187,9 @@
     "notFound": "Member not found.",
     "titleLabel": "Title",
     "salary": "Salary",
-    "contact": "WhatsApp contact"
+    "contact": "WhatsApp contact",
+    "report": "Report",
+    "reportsCount": "Recorded reports"
   },
   "ranks": {
     "title": "Rank system",
@@ -412,7 +414,10 @@
     "email_taken": "That email is already registered; log in with it.",
     "offline": "Cannot reach the server. Check your connection and try again.",
     "backend_down": "The database is not set up yet, so work is saved on this device only.",
-    "invalid_url": "That link is not valid. Use a WhatsApp link starting with https://chat.whatsapp.com/ or https://wa.me/"
+    "invalid_url": "That link is not valid. Use a WhatsApp link starting with https://chat.whatsapp.com/ or https://wa.me/",
+    "no_reports": "You have no reports or warnings to remove.",
+    "already_reported": "You already have an open report on this member.",
+    "cannot_report_self": "You cannot report yourself."
   },
   "reports": {
     "title": "Submit a report",
@@ -555,7 +560,9 @@
     "equipped": "Title equipped ✅",
     "loginNeeded": "Log in first to request a service 👑",
     "savePrice": "Save price",
-    "priceSaved": "Price saved ✅"
+    "priceSaved": "Price saved ✅",
+    "reportsOnYou": "You have {{count}} reports; buying removes one",
+    "noReports": "You have no reports"
   },
   "recovery": {
     "localNote": "Email password recovery needs the database. Until it is ready, change your password on this device with your current password."

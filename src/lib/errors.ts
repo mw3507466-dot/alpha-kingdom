@@ -3,6 +3,9 @@ import type { TFunction } from 'i18next';
 const MAP: Array<[string, string]> = [
   ['rank_requests_one_pending_uq', 'request_pending'],
   ['insufficient_funds', 'insufficient_funds'],
+  ['no_reports', 'no_reports'],
+  ['already_reported', 'already_reported'],
+  ['cannot_report_self', 'cannot_report_self'],
   ['recipient_not_found', 'recipient_not_found'],
   ['self_transfer', 'self_transfer'],
   ['invalid_amount', 'invalid_amount'],

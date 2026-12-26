@@ -129,7 +129,7 @@ export interface ShopItem {
   price: number;
 }
 export const SHOP: ShopItem[] = [
-  { key: 'warning_review', icon: '⚠️', ar: 'مراجعة الإنذار', en: 'Warning review', price: 1000 },
+  { key: 'warning_review', icon: '⚠️', ar: 'مراجعة البلاغ', en: 'Report review', price: 1000 },
   { key: 'title_change', icon: '🏷️', ar: 'تغيير اللقب', en: 'Title change', price: 500 },
   { key: 'guild_visit', icon: '🏰', ar: 'زيارة النقابة', en: 'Guild visit', price: 2400 },
   {

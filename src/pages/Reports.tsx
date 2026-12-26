@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase, unwrap } from '../lib/supabase';
 import { findUserId } from '../lib/members';
@@ -11,7 +12,8 @@ const CATEGORIES = ['harassment', 'spam', 'cheating', 'rules', 'other'];
 export default function Reports() {
   const { t } = useTranslation();
   const { profile } = useAuth();
-  const [user, setUser] = useState('');
+  const [params] = useSearchParams();
+  const [user, setUser] = useState(params.get('user') ?? '');
   const [category, setCategory] = useState('rules');
   const [description, setDescription] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
