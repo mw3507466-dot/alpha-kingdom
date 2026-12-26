@@ -1709,3 +1709,32 @@ h3 {
   flex-wrap: wrap;
   gap: 0.45rem;
 }
+
+/* Light theme readability: headings and ghost buttons were going dark
+   on dark in places, and the header buttons wrapped on phones. */
+[data-theme='light'] .app-header {
+  background: color-mix(in srgb, #ffffff 94%, transparent);
+}
+[data-theme='light'] .card,
+[data-theme='light'] h1,
+[data-theme='light'] h2,
+[data-theme='light'] h3 {
+  color: var(--text);
+}
+[data-theme='light'] .btn-ghost {
+  color: var(--text);
+  background: #ffffff;
+}
+[data-theme='light'] .main-nav a {
+  color: var(--muted);
+}
+[data-theme='light'] .main-nav a[aria-current='page'] {
+  color: var(--gold);
+}
+@media (max-width: 640px) {
+  .app-header .btn {
+    white-space: nowrap;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.92rem;
+  }
+}
