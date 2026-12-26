@@ -9,7 +9,7 @@ import { sanitizeSearch } from '../utils/text';
 import type { Guild, MemberRow } from '../types/models';
 import { guildDisplayName, guildOptions, officialGuildName } from '../lib/guilds';
 import { localAccounts, nameKey } from '../lib/localAccounts';
-import { isBranchAdmin, localRankFor, localRolesFor } from '../lib/localAdmin';
+import { isBranchAdmin, localRankFor, localReports, localRolesFor } from '../lib/localAdmin';
 import { loadProgress } from '../lib/progress';
 
 export default function Members() {
@@ -51,6 +51,15 @@ export default function Members() {
       }
     };
     const rows = await fromDb();
+    const counts = await unwrap<Array<{ user_id: string; total: number }>>(
+      supabase.rpc('report_counts'),
+    ).catch(() => [] as Array<{ user_id: string; total: number }>);
+    const byId = new Map(counts.map((c) => [c.user_id, Number(c.total)]));
+    const localCount = (name: string) =>
+      localReports().filter(
+        (r) => r.reported === name && r.status !== 'closed' && r.status !== 'rejected',
+      ).length;
+    for (const r of rows) r.reports = byId.get(r.id) ?? localCount(r.username);
     // Members registered on this device show here too, once each.
     const seen = new Set(rows.map((r) => nameKey(r.username)));
     const needle = clean.toLowerCase();
@@ -74,6 +83,7 @@ export default function Members() {
             : '',
         avatar_url: (a as { avatar?: string }).avatar ?? null,
         points: loadProgress(a.id).balance,
+        reports: localCount(a.username),
         guilds: a.guildSlug ? { name: officialGuildName(a.guildSlug) } : null,
         rank_definitions: localRankFor(a.username),
       });
@@ -142,6 +152,7 @@ export default function Members() {
               {m.last_seen && Date.now() - new Date(m.last_seen).getTime() < 120000 && (
                 <span className="badge">🟢 فاتح دلوقتي</span>
               )}
+              <span className="badge">🚩 {t('profile.reportsCount')}: {m.reports ?? 0}</span>
               {typeof m.points === 'number' && (
                 <span className="badge">🪙 {m.points.toLocaleString('ar-EG')}</span>
               )}
