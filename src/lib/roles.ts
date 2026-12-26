@@ -11,13 +11,14 @@ export const ROLE_LEVELS: Record<string, number> = {
   admin: 5,
 };
 
+// المبرمجين تحت خالص في العرض، مع إنهم الأقوى فعليًا.
 export const HIERARCHY = [
-  { key: 'founder', name_ar: 'مبرمج', name_en: 'Programmer', icon: '👑' },
-  { key: 'vice_founder', name_ar: 'نائب المبرمج', name_en: 'Vice Programmer', icon: '♛' },
   { key: 'kingdom_founder', name_ar: 'المؤسس', name_en: 'Founder', icon: '🌟' },
   { key: 'emperor', name_ar: 'الإمبراطور', name_en: 'Emperor', icon: '♛' },
   { key: 'vice_emperor', name_ar: 'نائب الإمبراطور', name_en: 'Vice Emperor', icon: '⚜️' },
   { key: 'admiral', name_ar: 'أمير القسم', name_en: 'Guild Admiral', icon: '🛡️' },
+  { key: 'founder', name_ar: 'مبرمج', name_en: 'Programmer', icon: '👑' },
+  { key: 'vice_founder', name_ar: 'نائب المبرمج', name_en: 'Vice Programmer', icon: '♛' },
 ] as const;
 
 const ALL = [
