@@ -280,7 +280,8 @@
       "title_granted": "Your title is now: {{title}}",
       "position_assigned": "You are now: {{position}}",
       "role_granted": "You were appointed to an admin role.",
-      "news_published": "New kingdom news."
+      "news_published": "New kingdom news.",
+      "report_recorded": "🚩 A report was recorded against you by the administration. Reason: {{category}}. Your report count is now {{count}}."
     },
     "empty": "No notifications yet."
   },
@@ -418,7 +419,10 @@
     "invalid_url": "That link is not valid. Use a WhatsApp link starting with https://chat.whatsapp.com/ or https://wa.me/",
     "no_reports": "You have no reports or warnings to remove.",
     "already_reported": "You already have an open report on this member.",
-    "cannot_report_self": "You cannot report yourself."
+    "cannot_report_self": "You cannot report yourself.",
+    "already_answered": "You already answered today.",
+    "step_not_done": "You have not finished this step yet.",
+    "already_claimed": "You already claimed this step."
   },
   "reports": {
     "title": "Submit a report",

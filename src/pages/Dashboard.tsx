@@ -12,6 +12,8 @@ import { loadProgress } from '../lib/progress';
 import { localRankFor } from '../lib/localAdmin';
 import { listLocalNews, mergeNews, stampToday } from '../lib/localContent';
 import DailyBanner from './DailyBanner';
+import DailyQuestion from './DailyQuestion';
+import OnboardingCard from './OnboardingCard';
 
 export default function Dashboard() {
   const { t, i18n } = useTranslation();
@@ -86,6 +88,8 @@ export default function Dashboard() {
         {!isPresident && isAdmin && <span className="badge ms-2">{t('dashboard.admin')}</span>}
       </h1>
       <DailyBanner onClaim={() => setTick((n) => n + 1)} />
+      <OnboardingCard />
+      <DailyQuestion />
       {info.loading && !d && <p className="muted">{t('common.loading')}</p>}
       {d && (
         <>

@@ -280,7 +280,8 @@
       "title_granted": "بقى لقبك: {{title}}",
       "position_assigned": "بقيت: {{position}}",
       "role_granted": "تم تعيينك في منصب إداري.",
-      "news_published": "خبر جديد في المملكة."
+      "news_published": "خبر جديد في المملكة.",
+      "report_recorded": "🚩 اتسجل عليك بلاغ من الإدارة. السبب: {{category}}. عدد بلاغاتك بقى {{count}}."
     },
     "empty": "مفيش إشعارات لسه."
   },
@@ -418,7 +419,10 @@
     "invalid_url": "الرابط مش صحيح. حط رابط واتساب يبدأ بـ https://chat.whatsapp.com/ أو https://wa.me/",
     "no_reports": "معندكش بلاغات أو إنذارات تتشال.",
     "already_reported": "أنت مبلغ عنه ولسه البلاغ مفتوح.",
-    "cannot_report_self": "مش تقدر تبلغ عن نفسك."
+    "cannot_report_self": "مش تقدر تبلغ عن نفسك.",
+    "already_answered": "جاوبت سؤال النهاردة خلاص.",
+    "step_not_done": "لسه ما خلصتش الخطوة دي.",
+    "already_claimed": "استلمت مكافأة الخطوة دي قبل كده."
   },
   "reports": {
     "title": "تقديم بلاغ",

@@ -84,6 +84,9 @@ export default function Notifications() {
               positionByKey(raw.position)?.[lang === 'ar' ? 'name_ar' : 'name_en'] ?? raw.position,
           }
         : {}),
+      ...(typeof raw.category === 'string'
+        ? { category: t(`reports.categories.${raw.category}`, { defaultValue: raw.category }) }
+        : {}),
       ...(n.type === 'title_granted' && !raw.title
         ? { title: lang === 'ar' ? 'من غير لقب' : 'no title' }
         : {}),

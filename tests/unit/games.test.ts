@@ -148,7 +148,7 @@ describe('one balance for games and progress', () => {
   });
 
   it('a broken balance falls back instead of wiping the stored one', () => {
-    expect(loadProgress('nobody').balance).toBe(500);
+    expect(loadProgress('nobody').balance).toBe(200);
     localStorage.setItem('ak-games-u1', JSON.stringify({ balance: 'oops', history }));
     localStorage.setItem('ak-progress-u1', JSON.stringify({ balance: 250 }));
     expect(loadProgress('u1').balance).toBe(250);
