@@ -1,7 +1,6 @@
 import { isConfigured, supabase } from './supabase';
 import { normalizeUsername } from './username';
 import type { Lang } from './i18n';
-import { isPresidentPassword, rememberPresident } from './president';
 import { errorMessage } from './errors';
 
 // Accounts kept on this device while the kingdom database is not set up yet.
@@ -212,21 +211,6 @@ export async function resetLocalPassword(
   const next = { ...account, salt, hash: await fingerprint(salt, newPassword) };
   writeAll(readAll().map((a) => (a.id === next.id ? next : a)));
   return publicView(next);
-}
-
-// Whoever signs in with the president password carries the flag on their
-// account from then on; anyone else comes back unchanged.
-export async function promoteIfPresident(
-  account: LocalAccount,
-  password: string,
-): Promise<LocalAccount> {
-  if (account.president) {
-    rememberPresident(account.id);
-    return account;
-  }
-  if (!(await isPresidentPassword(password))) return account;
-  rememberPresident(account.id);
-  return updateLocalAccount(account.id, { president: true }) ?? { ...account, president: true };
 }
 
 // Is the kingdom database actually there? The guilds table is readable by

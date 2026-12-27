@@ -6,7 +6,7 @@ import { errorText } from '../lib/errors';
 import { useQuery } from '../hooks/useQuery';
 import type { Guild } from '../types/models';
 import { Crown } from 'lucide-react';
-import { isPresidentPassword, rememberPresident } from '../lib/president';
+import { claimPresidentOnServer } from '../lib/president';
 import AuthBackdrop from '../features/auth/AuthBackdrop';
 import { guildDisplayName, guildOptions } from '../lib/guilds';
 import { isValidUsername, normalizeUsername } from '../lib/username';
@@ -18,7 +18,6 @@ import {
   isNetworkError,
   localNameTaken,
   registerLocal,
-  updateLocalAccount,
 } from '../lib/localAccounts';
 
 export default function Register() {
@@ -101,17 +100,12 @@ export default function Register() {
           language: i18n.language === 'en' ? 'en' : 'ar',
           password: f.password,
         });
-        let signedIn = account;
-        if (await isPresidentPassword(f.password)) {
-          rememberPresident(account.id);
-          signedIn = updateLocalAccount(account.id, { president: true }) ?? account;
-        }
         try {
           localStorage.setItem('ak-last-signup', String(Date.now()));
         } catch {
           /* private mode */
         }
-        setLocalAccount(signedIn);
+        setLocalAccount(account);
         nav(from ?? '/dashboard', { replace: true });
         return;
       }
@@ -157,12 +151,7 @@ export default function Register() {
           language: i18n.language === 'en' ? 'en' : 'ar',
           password: f.password,
         });
-        let signedIn = account;
-        if (await isPresidentPassword(f.password)) {
-          rememberPresident(account.id);
-          signedIn = updateLocalAccount(account.id, { president: true }) ?? account;
-        }
-        setLocalAccount(signedIn);
+        setLocalAccount(account);
         nav(from ?? '/dashboard', { replace: true });
         return;
       }
@@ -171,6 +160,7 @@ export default function Register() {
       } catch {
         /* private mode */
       }
+      if (await claimPresidentOnServer(f.password)) return window.location.reload();
       setDone(true);
     } catch (x) {
       setErr(errorText(x, t));

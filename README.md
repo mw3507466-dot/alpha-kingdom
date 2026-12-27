@@ -16,7 +16,7 @@ See [CHANGELOG.md](CHANGELOG.md) for recent changes.
 Easiest method, no tools to install:
 
 1. Open your Supabase project → **SQL Editor**.
-2. If the database was set up before, run only the new `…0016_security_fixes.sql`. Otherwise run each file from `supabase/migrations/` **in filename order** (`…0001_schema.sql` up to the last file). Paste the file contents and press **Run**.
+2. New database: run every file in `supabase/migrations/` **in filename order**. Existing database: run only the files you have not run yet, in order (latest: `…0041_security_fixes_2.sql`). Paste each file and press **Run**.
 3. Run `supabase/seed.sql` (branches + sample Help Center articles).
 
 Alternative with the Supabase CLI: `supabase login`, `supabase link --project-ref <project-id>`, `supabase db push`, then run `seed.sql` in the SQL editor.
@@ -44,7 +44,21 @@ Repository → **Settings → Pages → Build and deployment → Source: GitHub 
 
 ### President password
 
-It no longer grants anything on a connected database. Appoint the owner with step 5.
+Run migration 0042, then set a new password once in the SQL editor:
+
+```sql
+select public.set_president_password('put-a-long-new-password-here');
+```
+
+An account that registers or signs in with that same password becomes president. It cannot be removed from the site; remove one with:
+
+```sql
+delete from public.user_roles where user_id = (select id from public.profiles where username = 'NAME')
+  and role_id = (select id from public.roles where key = 'president');
+delete from public.guild_positions where position_key = 'programmer'
+  and user_id = (select id from public.profiles where username = 'NAME');
+```
+
 Check who already holds a top role and remove strangers:
 
 ```sql

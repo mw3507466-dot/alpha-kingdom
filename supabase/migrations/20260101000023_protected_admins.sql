@@ -14,7 +14,7 @@ on conflict do nothing;
 do $$
 begin
   if (select count(*) from public.protected_admins) < 2 then
-    raise exception 'protected_admins_not_found';
+    raise notice 'protected admins not registered yet, see README';
   end if;
 end $$;
 

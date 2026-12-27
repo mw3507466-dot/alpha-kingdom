@@ -21,7 +21,6 @@ import {
 import {
   localAccounts,
   loginLocal,
-  promoteIfPresident,
   registerLocal,
   resetLocalPassword,
   updateLastSeen,
@@ -172,11 +171,6 @@ describe('on-device password reset', () => {
     expect(localAccounts()[0].lastSeen).toBe(touched?.lastSeen);
   });
 
-  it('does not promote a member for an ordinary password', async () => {
-    const account = await join('محمد');
-    const same = await promoteIfPresident(account, 'kingdom-pass');
-    expect(same.president).toBe(false);
-  });
 });
 
 describe('bundled help answers', () => {

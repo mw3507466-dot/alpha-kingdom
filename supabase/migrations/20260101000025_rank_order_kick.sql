@@ -1,7 +1,13 @@
 -- Empty ranks, ordered authority, strong/light admins, salary every 10 days.
-alter table public.guild_positions disable trigger protected_admin_position;
-delete from public.guild_positions;
-alter table public.guild_positions enable trigger protected_admin_position;
+do $$
+begin
+  -- first run only: running this file again must not wipe the positions
+  if to_regprocedure('public.user_position_order(uuid)') is null then
+    alter table public.guild_positions disable trigger protected_admin_position;
+    delete from public.guild_positions;
+    alter table public.guild_positions enable trigger protected_admin_position;
+  end if;
+end $$;
 
 create or replace function public.position_rank_order(p_key text) returns int
 language sql immutable as $$

@@ -4,16 +4,16 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { errorText } from '../lib/errors';
 import { Crown } from 'lucide-react';
-import { isPresidentPassword, rememberPresident } from '../lib/president';
+import { claimPresidentOnServer } from '../lib/president';
 import AuthBackdrop from '../features/auth/AuthBackdrop';
 import { loginEmail } from '../lib/account';
+import { normalizeUsername } from '../lib/username';
 import { useAuth } from '../features/auth/AuthContext';
 import {
   backendDown,
   databaseReady,
   isNetworkError,
   loginLocal,
-  updateLocalAccount,
 } from '../lib/localAccounts';
 
 export default function Login() {
@@ -41,16 +41,18 @@ export default function Login() {
       // A wrong password is still refused, in Arabic, like the server's.
       if (!(await databaseReady())) {
         const account = await loginLocal(identifier, password);
-        let signedIn = account;
-        if (await isPresidentPassword(password)) {
-          rememberPresident(account.id);
-          signedIn = updateLocalAccount(account.id, { president: true }) ?? account;
-        }
-        setLocalAccount(signedIn);
+        setLocalAccount(account);
         nav(from ?? '/dashboard');
         return;
       }
-      const email = loginEmail(identifier);
+      let email = loginEmail(identifier);
+      if (!identifier.includes('@')) {
+        // A renamed member still signs in with the address made from the old name.
+        const { data: alias } = await supabase.rpc('login_alias', {
+          p_username: normalizeUsername(identifier),
+        });
+        if (typeof alias === 'string' && alias) email = alias;
+      }
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
         // Only a dead/missing database falls back to the device account;
@@ -62,16 +64,13 @@ export default function Login() {
           const missing = x instanceof Error && x.message === 'local_user_not_found';
           throw missing && isNetworkError(error) ? error : x;
         });
-        let signedIn = account;
-        if (await isPresidentPassword(password)) {
-          rememberPresident(account.id);
-          signedIn = updateLocalAccount(account.id, { president: true }) ?? account;
-        }
-        setLocalAccount(signedIn);
+        setLocalAccount(account);
         nav(from ?? '/dashboard');
         return;
       }
       nav(from ?? '/dashboard');
+      // Reload so the new president tools show up straight away.
+      if (await claimPresidentOnServer(password)) window.location.reload();
     } catch (x) {
       setErr(errorText(x, t));
     } finally {

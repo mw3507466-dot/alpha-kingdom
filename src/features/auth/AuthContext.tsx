@@ -10,7 +10,6 @@ import {
 import type { Session } from '@supabase/supabase-js';
 import { supabase, unwrap, isConfigured } from '../../lib/supabase';
 import { applyLanguage, applyTheme, type Lang } from '../../lib/i18n';
-import { rememberedPresident } from '../../lib/president';
 import {
   currentLocalAccount,
   databaseReady,
@@ -162,7 +161,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const seats = await supabase
         .from('guild_positions')
         .select('position_key')
-        .in('holder_name', [p.username, p.anime_nickname]);
+        .eq('user_id', id);
       const orders = (seats.data ?? [])
         .map((r) => POSITION_ORDER[r.position_key as string])
         .filter((n): n is number => typeof n === 'number');
@@ -281,7 +280,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const level = roleLevel(roleKeys, isAdmiral);
   const isPresident = isTopSeat(
     roleKeys,
-    rememberedPresident(uid) || Boolean(localAccount?.president && isLocal),
+    Boolean(localAccount?.president && isLocal),
   );
   const isStrongAdmin = isPresident || (positionOrder !== null && positionOrder <= 9);
   const isLightAdmin = positionOrder !== null && positionOrder >= 10 && positionOrder <= 21;
