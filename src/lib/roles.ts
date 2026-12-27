@@ -15,7 +15,7 @@ export const ROLE_LEVELS: Record<string, number> = {
   admin: 5,
 };
 
-// المبرمجين تحت خالص في العرض، مع إنهم الأقوى فعليًا.
+// الرئيس ونائبه تحت خالص في العرض، مع إنهم الأقوى فعليًا.
 export const HIERARCHY = [
   { key: 'kingdom_founder', name_ar: 'المؤسس', name_en: 'Founder', icon: '🌟' },
   { key: 'vice_kingdom_founder', name_ar: 'نائب المؤسس', name_en: 'Vice Founder', icon: '🌟' },
@@ -25,8 +25,8 @@ export const HIERARCHY = [
   { key: 'vice_lord', name_ar: 'نواب اللورد', name_en: 'Vice Lords', icon: '🔱' },
   { key: 'marquis', name_ar: 'الماركيز', name_en: 'Marquis', icon: '🎭' },
   { key: 'admiral', name_ar: 'أمير القسم', name_en: 'Guild Admiral', icon: '🛡️' },
-  { key: 'founder', name_ar: 'مبرمج', name_en: 'Programmer', icon: '👑' },
-  { key: 'vice_founder', name_ar: 'نائب المبرمج', name_en: 'Vice Programmer', icon: '♛' },
+  { key: 'founder', name_ar: 'الرئيس', name_en: 'President', icon: '👑' },
+  { key: 'vice_founder', name_ar: 'نائب الرئيس', name_en: 'Vice President', icon: '♛' },
 ] as const;
 
 const ALL = [

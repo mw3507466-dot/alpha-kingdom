@@ -26,7 +26,7 @@ describe('hierarchy', () => {
       expect(isTopSeat([key])).toBe(true);
     expect(isTopSeat(['admin'])).toBe(false);
     expect(topRoleName(['emperor'], 'ar')).toContain('الإمبراطور');
-    expect(topRoleName(['founder'], 'ar')).toContain('مبرمج');
+    expect(topRoleName(['founder'], 'ar')).toContain('الرئيس');
     expect(permissionsFor(['founder'])).toEqual(
       expect.arrayContaining(['wallets.adjust', 'settings.manage', 'audit.view']),
     );
@@ -36,7 +36,7 @@ describe('hierarchy', () => {
 describe('kingdom assistant', () => {
   it('answers from kingdom data', () => {
     expect(assistantAnswer('إيه أقسام المملكة؟', 'ar')).toContain('ZERO');
-    expect(assistantAnswer('مين الإمبراطور؟', 'ar')).toContain('مبرمج');
+    expect(assistantAnswer('مين الإمبراطور؟', 'ar')).toContain('الرئيس');
     expect(assistantAnswer('how do I earn points?', 'en')).toContain('blackjack');
     expect(assistantAnswer('الألعاب فيها نرد؟', 'ar')).not.toContain('نرد');
     expect(assistantAnswer('المرتب بيتصرف امتى؟', 'ar')).toContain('10 أيام');

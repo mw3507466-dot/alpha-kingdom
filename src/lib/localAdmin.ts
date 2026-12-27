@@ -22,8 +22,8 @@ export const LOCAL_ROLES: LocalRole[] = [
   {
     id: 'local-role-vice_founder',
     key: 'vice_founder',
-    name_ar: 'نائب المبرمج',
-    name_en: 'Vice Programmer',
+    name_ar: 'نائب الرئيس',
+    name_en: 'Vice President',
     level: 1,
   },
   {
@@ -72,15 +72,15 @@ export const LOCAL_RANKS: Rank[] = [
   { id: 'local-rank-7', level: 7, name_ar: 'نائب أدميرال', name_en: 'Vice Admiral' },
   { id: 'local-rank-8', level: 8, name_ar: 'أدميرال', name_en: 'Admiral' },
   { id: 'local-rank-9', level: 9, name_ar: 'الإمبراطور', name_en: 'Emperor' },
-  { id: 'local-rank-10', level: 10, name_ar: 'مبرمج', name_en: 'Programmer' },
+  { id: 'local-rank-10', level: 10, name_ar: 'رئيس', name_en: 'President' },
 ];
 
 // Database rows win; the on-device list only fills an empty answer.
-// The top seat shows as «مبرمج» on the site whatever the database row says.
+// The top seat shows as «رئيس» on the site whatever the database row says.
 const seatNames: Record<string, [string, string]> = {
-  founder: ['مبرمج', 'Programmer'],
-  president: ['مبرمج', 'Programmer'],
-  vice_founder: ['نائب المبرمج', 'Vice Programmer'],
+  founder: ['رئيس', 'President'],
+  president: ['رئيس', 'President'],
+  vice_founder: ['نائب الرئيس', 'Vice President'],
 };
 
 const ROLE_ORDER = ['vice_founder', 'kingdom_founder', 'vice_kingdom_founder', 'emperor', 'vice_emperor', 'lord', 'vice_lord', 'marquis', 'admiral', 'admin'];
@@ -99,7 +99,7 @@ export const roleOptions = (fromDb: LocalRole[] | null | undefined): LocalRole[]
 
 export const rankOptions = (fromDb: Rank[] | null | undefined): Rank[] =>
   (fromDb && fromDb.length > 0 ? fromDb : LOCAL_RANKS).map((r) =>
-    r.level === 10 ? { ...r, name_ar: 'مبرمج', name_en: 'Programmer' } : r,
+    r.level === 10 ? { ...r, name_ar: 'رئيس', name_en: 'President' } : r,
   );
 
 const BRANCH_ADMINS_KEY = 'ak-branch-admins';

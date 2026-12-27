@@ -49,7 +49,7 @@ beforeAll(() => {
 beforeEach(() => localStorage.clear());
 
 describe('admin lists before the database is set up', () => {
-  it('branch choices are the six official sections with flags', () => {
+  it('branch choices are the seven official sections with flags', () => {
     const choices = guildOptions([]);
     expect(choices.map((g) => g.slug)).toEqual([
       'zero',
@@ -58,12 +58,13 @@ describe('admin lists before the database is set up', () => {
       'eclipse',
       'stellar',
       'nova',
+      'programmers',
     ]);
     expect(`${GUILD_FLAGS} ${guildDisplayName(choices[0].name)}`).toBe('🇲🇦 🇪🇬 『 A.L.F. ♛ ZERO 』');
   });
 
-  it('position structure holds 21 seats and role/rank lists are never empty', () => {
-    expect(ALL_POSITIONS).toHaveLength(21);
+  it('position structure holds 19 seats and role/rank lists are never empty', () => {
+    expect(ALL_POSITIONS).toHaveLength(19);
     expect(roleOptions([]).map((r) => r.key)).toEqual([
       'vice_founder',
       'kingdom_founder',
@@ -80,11 +81,11 @@ describe('admin lists before the database is set up', () => {
     // Database rows win over the on-device list.
     const dbRole = [{ id: 'x', key: 'admin', name_ar: 'أدمن', name_en: 'Admin', level: 5 }];
     expect(roleOptions(dbRole).map((r) => r.key)).toContain('vice_kingdom_founder');
-    // The top seats always show as programmer / vice programmer.
+    // The top seats always show as president / vice president.
     const dbVice = [
       { id: 'y', key: 'vice_founder', name_ar: 'نائب المؤسس', name_en: 'Vice Founder', level: 1 },
     ];
-    expect(roleOptions(dbVice)[0].name_ar).toBe('نائب المبرمج');
+    expect(roleOptions(dbVice)[0].name_ar).toBe('نائب الرئيس');
   });
 
   it('branch admin, role and rank grants persist on the device', () => {
@@ -116,21 +117,21 @@ describe('admin lists before the database is set up', () => {
     });
     render(<Admin />);
 
-    // Branch-admins select: placeholder + the six sections.
+    // Branch-admins select: placeholder + the seven sections.
     const branchSelects = await screen.findAllByLabelText('القسم');
     const branchSelect = branchSelects[0] as HTMLSelectElement;
-    await waitFor(() => expect(branchSelect.options.length).toBe(7));
+    await waitFor(() => expect(branchSelect.options.length).toBe(8));
     expect(branchSelect.options[1].textContent).toContain('『 A.L.F. ♛ ZERO 』');
-    expect(branchSelect.options[6].textContent).toContain('『 A.L.F. ♛ NOVA 』');
+    expect(branchSelect.options[7].textContent).toContain('قسم المبرمجين');
 
     // Administrative-positions select lists the seats, not just "المنصب".
     const roleSelect = screen.getAllByLabelText('المنصب')[0] as HTMLSelectElement;
     await waitFor(() => expect(roleSelect.options.length).toBe(11));
     expect([...roleSelect.options].map((o) => o.textContent)).toContain('أدمن');
 
-    // Kingdom positions select (president section) lists all 21 seats.
+    // Kingdom positions select (president section) lists all 19 seats.
     const positionSelects = screen.getAllByLabelText('المنصب') as HTMLSelectElement[];
-    const kingdomPositions = positionSelects.find((s) => s.options.length === 21);
+    const kingdomPositions = positionSelects.find((s) => s.options.length === 19);
     expect(kingdomPositions).toBeTruthy();
 
     // Grant branch admin locally and see the chip + stored value.

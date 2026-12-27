@@ -2,14 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { ALL_POSITIONS, POSITION_GROUPS, holdersFor, positionByKey } from '../../src/lib/hierarchy';
 
 describe('rank structure', () => {
-  it('has the four groups from the group description', () => {
+  it('has the three groups from the group description', () => {
     expect(POSITION_GROUPS.map((g) => g.key)).toEqual([
       'sovereignty',
       'dreamland',
       'royal',
-      'programmers',
     ]);
-    expect(ALL_POSITIONS.length).toBe(21);
+    expect(ALL_POSITIONS.length).toBe(19);
   });
 
   it('ranks start empty in every branch', () => {

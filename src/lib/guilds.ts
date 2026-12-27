@@ -1,6 +1,6 @@
 import type { Guild } from '../types/models';
 
-// The six official branches, in the order they are shown everywhere.
+// The seven official branches, in the order they are shown everywhere.
 export const OFFICIAL_GUILDS = [
   { slug: 'zero', name: 'ZERO' },
   { slug: 'king', name: 'KING' },
@@ -8,6 +8,7 @@ export const OFFICIAL_GUILDS = [
   { slug: 'eclipse', name: 'ECLIPSE' },
   { slug: 'stellar', name: 'STELLAR' },
   { slug: 'nova', name: 'NOVA' },
+  { slug: 'programmers', name: 'قسم المبرمجين' },
 ] as const;
 
 const officialNames = new Set<string>(OFFICIAL_GUILDS.map((g) => g.name));
@@ -32,7 +33,7 @@ export const sortGuilds = <T extends { slug: string; name: string }>(list: T[]):
 export const officialGuildName = (slug: string | null | undefined) =>
   OFFICIAL_GUILDS.find((g) => g.slug === slug)?.name ?? '';
 
-// Register options: the six branches always show, even if the guilds
+// Register options: the seven branches always show, even if the guilds
 // table is empty. Real branches keep their id, the rest use official-<slug>.
 export const guildOptions = (fromDb: Guild[] | null | undefined): Guild[] => {
   const db = fromDb ?? [];

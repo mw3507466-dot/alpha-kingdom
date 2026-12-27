@@ -338,7 +338,7 @@ export default function Admin() {
       reports.reload();
     });
 
-  // The six branches always list, even before the database is set up.
+  // The seven branches always list, even before the database is set up.
   // A branch with an official-<slug> id lives on this device only. The
   // president sees every branch; another admin only his own, and when his
   // branch is unknown the section stays hidden rather than wide open.

@@ -29,8 +29,8 @@ export function assistantAnswer(question: string, lang: string): string {
   }
   if (has('مرتب', 'راتب', 'salary')) {
     return ar
-      ? 'المرتبات نقاط افتراضية بيحددها ويصرفها المبرمج أو المؤسس أو نائب المؤسس بس، وكل عضو مرتب كل 10 أيام على الأقل بين كل صرفة والتانية. مرتبك بيبان في لوحة التحكم لو متعين لك مرتب.'
-      : 'Salaries are virtual points set and paid only by the programmer, the founder, or the vice founder, at most once every 10 days per member. Your salary shows on the dashboard if one is set for you.';
+      ? 'المرتبات نقاط افتراضية بيحددها ويصرفها الرئيس أو المؤسس أو نائب المؤسس بس، وكل عضو مرتب كل 10 أيام على الأقل بين كل صرفة والتانية. مرتبك بيبان في لوحة التحكم لو متعين لك مرتب.'
+      : 'Salaries are virtual points set and paid only by the president, the founder, or the vice founder, at most once every 10 days per member. Your salary shows on the dashboard if one is set for you.';
   }
   if (
     has(
@@ -75,8 +75,8 @@ export function assistantAnswer(question: string, lang: string): string {
       '\n',
     );
     return ar
-      ? `الهيكل الإداري:\n${seats}\nوكل فرع فيه أكتر من أدمن، والمبرمج هو اللي يعيّن شاغلي المناصب. تفاصيل الرتب في صفحة الرتب.`
-      : `The hierarchy:\n${seats}\nEvery branch has several admins, and the programmer appoints who holds each seat. Rank details are on the Ranks page.`;
+      ? `الهيكل الإداري:\n${seats}\nوكل فرع فيه أكتر من أدمن، والرئيس هو اللي يعيّن شاغلي المناصب. تفاصيل الرتب في صفحة الرتب.`
+      : `The hierarchy:\n${seats}\nEvery branch has several admins, and the president appoints who holds each seat. Rank details are on the Ranks page.`;
   }
   if (
     has('ألعاب', 'العاب', 'لعبة', 'كازينو', 'نقاط', 'فلوس', 'game', 'casino', 'points', 'money')
@@ -92,7 +92,7 @@ export function assistantAnswer(question: string, lang: string): string {
   }
   if (has('قانون', 'قواعد', 'إنذار', 'انذار', 'طرد', 'rule', 'warn', 'kick', 'ban')) {
     return ar
-      ? 'القواعد في صفحة القواعد. الأدمن يدي إنذار ويطلب الطرد، والمبرمج يوافق أو يرفض. الطرد النهائي للقيادة العليا بس.'
+      ? 'القواعد في صفحة القواعد. الأدمن يدي إنذار ويطلب الطرد، والرئيس يوافق أو يرفض. الطرد النهائي للقيادة العليا بس.'
       : 'Rules are on the Rules page. Admins warn and request kicks; the top leadership approves or rejects. Permanent kicks are top-seat only.';
   }
   if (has('واتساب', 'جروب', 'انضم', 'whatsapp', 'join', 'group')) {
@@ -111,6 +111,6 @@ export function assistantAnswer(question: string, lang: string): string {
       : 'Welcome to Alpha Kingdom 👑 Ask me about branches, ranks, games or rules.';
   }
   return ar
-    ? 'أقدر أجاوبك عن الأقسام الستة، الرتب، الألعاب، سؤال اليوم، المرتبات، تغيير اليوزر، الإبلاغ، بداية العضو الجديد، والقوانين. جرّب تسأل عن واحدة منهم.'
-    : 'I can answer about the six branches, ranks, games, the daily question, salaries, username changes, reporting, new-member steps, and rules. Try one of those.';
+    ? 'أقدر أجاوبك عن الأقسام السبعة، الرتب، الألعاب، سؤال اليوم، المرتبات، تغيير اليوزر، الإبلاغ، بداية العضو الجديد، والقوانين. جرّب تسأل عن واحدة منهم.'
+    : 'I can answer about the seven branches, ranks, games, the daily question, salaries, username changes, reporting, new-member steps, and rules. Try one of those.';
 }

@@ -322,9 +322,9 @@ export const LOCAL_FAQ: FaqArticle[] = [
     question_ar: 'إيه أقسام المملكة وإزاي أنضم لقسم؟',
     question_en: 'What are the kingdom branches and how do I join one?',
     answer_ar:
-      'المملكة فيها ستة أقسام: ZERO وKING وFIRE وECLIPSE وSTELLAR وNOVA. بتختار قسمك وانت بتعمل الحساب، وتقدر تشوف أعضاء كل قسم وأدمنه من صفحة الأقسام. تغيير القسم بعد التسجيل بيكون عن طريق الإدارة.',
+      'المملكة فيها سبعة أقسام: ZERO وKING وFIRE وECLIPSE وSTELLAR وNOVA وقسم المبرمجين. بتختار قسمك وانت بتعمل الحساب، وتقدر تشوف أعضاء كل قسم وأدمنه من صفحة الأقسام. تغيير القسم بعد التسجيل بيكون عن طريق الإدارة.',
     answer_en:
-      'The kingdom has six branches: ZERO, KING, FIRE, ECLIPSE, STELLAR and NOVA. You pick your branch when you register, and the Guilds page shows each branch with its members and admins. Moving to another branch later goes through the admins.',
+      'The kingdom has seven branches: ZERO, KING, FIRE, ECLIPSE, STELLAR, NOVA and the Programmers section. You pick your branch when you register, and the Guilds page shows each branch with its members and admins. Moving to another branch later goes through the admins.',
   },
   {
     id: 'local-faq-ranks',
@@ -332,9 +332,9 @@ export const LOCAL_FAQ: FaqArticle[] = [
     question_ar: 'إيه الفرق بين الرتبة والمنصب الإداري؟',
     question_en: 'What is the difference between a rank and an admin position?',
     answer_ar:
-      'الرتبة لقب شرفي بيزيد مع نشاطك وبتطلب ترقيته من صفحة الرتب. المنصب الإداري مسؤولية: مبرمج ونائب مبرمج وإمبراطور ونائب إمبراطور وأمير قسم، وكل فرع فيه أكتر من أدمن بيساعدوا في إدارته. المبرمج هو اللي يعيّن شاغلي المناصب.',
+      'الرتبة لقب شرفي بيزيد مع نشاطك وبتطلب ترقيته من صفحة الرتب. المنصب الإداري مسؤولية: رئيس ونائب رئيس وإمبراطور ونائب إمبراطور وأمير قسم، وكل فرع فيه أكتر من أدمن بيساعدوا في إدارته. الرئيس هو اللي يعيّن شاغلي المناصب.',
     answer_en:
-      'A rank is an honour title that grows with your activity; you request a promotion from the Ranks page. An admin position is a responsibility: programmer, vice programmer, emperor, vice emperor and branch admiral, with several admins helping run each branch. The programmer appoints who holds each position.',
+      'A rank is an honour title that grows with your activity; you request a promotion from the Ranks page. An admin position is a responsibility: president, vice president, emperor, vice emperor and branch admiral, with several admins helping run each branch. The president appoints who holds each position.',
   },
   {
     id: 'local-faq-positions',
@@ -342,9 +342,9 @@ export const LOCAL_FAQ: FaqArticle[] = [
     question_ar: 'إزاي أعرف مين شاغل المناصب في قسمي؟',
     question_en: 'How do I see who holds the positions in my branch?',
     answer_ar:
-      'صفحة القيادة فيها الهيكل الإداري وشاغلي كل منصب، وصفحة كل قسم فيها أعضاؤه وأدمنه. لو المنصب مكتوب جنبه إنه متاح يبقى لسه ما اتعيّن فيه حد، والتعيين من المبرمج بس.',
+      'صفحة القيادة فيها الهيكل الإداري وشاغلي كل منصب، وصفحة كل قسم فيها أعضاؤه وأدمنه. لو المنصب مكتوب جنبه إنه متاح يبقى لسه ما اتعيّن فيه حد، والتعيين من الرئيس بس.',
     answer_en:
-      'The Leadership page lists the hierarchy and who holds each seat, and each branch page lists its members and admins. A seat marked vacant has nobody appointed yet, and only the programmer makes appointments.',
+      'The Leadership page lists the hierarchy and who holds each seat, and each branch page lists its members and admins. A seat marked vacant has nobody appointed yet, and only the president makes appointments.',
   },
   {
     id: 'local-faq-games',
