@@ -192,13 +192,13 @@ export default function ProfilePage() {
           <Link className="btn btn-ghost" to={`/reports?user=${encodeURIComponent(p.username)}`}>
             🚩 {t('profile.report')}
           </Link>
-        ) : (reports ?? 0) > 0 ? (
+        ) : profile?.id === p.id && (reports ?? 0) > 0 ? (
           <Link className="btn btn-gold" to="/shop">
             ⚠️ {lang === 'ar' ? 'مراجعة البلاغ' : 'Report review'}
           </Link>
         ) : null}
       </div>
-      {profile && profile.id !== p.id && (
+      {profile && isAdmin && profile.id !== p.id && (
         <div className="card flex flex-wrap items-center justify-between gap-3">
           <p>
             {lang === 'ar'

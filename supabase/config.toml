@@ -7,4 +7,4 @@ major_version = 15
 enabled = true
 enable_signup = true
 [auth.email]
-enable_confirmations = true
+enable_confirmations = false

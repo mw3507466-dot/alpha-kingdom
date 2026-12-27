@@ -8,7 +8,7 @@ import { SHOP, type ShopItem } from '../lib/rewards';
 import { loadProgress, saveProgress, type Progress } from '../lib/progress';
 import { addLedger } from '../lib/localContent';
 import { adoptServerBalance } from '../lib/walletSync';
-import { errorText, isBackendDown } from '../lib/errors';
+import { errorText } from '../lib/errors';
 import { localReports, setLocalReportStatus } from '../lib/localAdmin';
 
 export default function Shop() {
@@ -89,7 +89,7 @@ export default function Shop() {
         p_price: item.price,
         p_title: '',
       });
-      if (!uid.startsWith('local-') && error && !isBackendDown(error.message)) {
+      if (!uid.startsWith('local-') && error) {
         saveProgress(uid, before);
         addLedger(uid, item.price, 'shop', ar ? item.ar : item.en);
         setProgress(before);
@@ -103,10 +103,14 @@ export default function Shop() {
               r.reported === profile?.username && r.status !== 'closed' && r.status !== 'rejected',
           )
           .at(-1);
-        if (open && (uid.startsWith('local-') || error)) {
+        if (open && uid.startsWith('local-')) {
           try { setLocalReportStatus(open.id, 'closed', profile?.username ?? ''); } catch { /* خلاص */ }
         }
         setMyReports((n) => (n === null ? n : Math.max(0, n - 1)));
+      }
+      const ownedNow = loadProgress(uid);
+      if (!ownedNow.owned.includes(item.key)) {
+        saveProgress(uid, { ...ownedNow, owned: [...ownedNow.owned, item.key] });
       }
       setMsg({ ok: true, text: t('shop.bought') });
       await adoptServerBalance(uid);

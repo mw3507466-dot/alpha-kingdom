@@ -33,12 +33,14 @@ export default function DailyQuestion() {
   const { profile, isAdmin, isLocal } = useAuth();
   const uid = profile?.id ?? '';
   const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState({ q: '', c: ['', '', '', ''], a: 0 });
 
   const q = useQuery(`daily-question:${uid}`, async (): Promise<Daily> => {
     if (!isLocal) {
-      const data = await unwrap<Daily>(supabase.rpc('get_daily_question')).catch(() => null);
-      if (data) return data;
+      // Server members never fall back to the on-device questions: an
+      // answer saved only here would look registered but earn nothing.
+      return unwrap<Daily>(supabase.rpc('get_daily_question'));
     }
     const today = dayKey();
     const idx = Math.floor(Date.parse(today) / 86400000) % LOCAL_QUESTIONS.length;
@@ -62,6 +64,8 @@ export default function DailyQuestion() {
   });
 
   async function answer(choice: number) {
+    if (busy) return;
+    setBusy(true);
     setMsg('');
     if (isLocal) {
       const key = `ak-daily-answers:${uid}`;
@@ -69,11 +73,13 @@ export default function DailyQuestion() {
       saved[dayKey()] = choice;
       localStorage.setItem(key, JSON.stringify(saved));
       q.reload();
+      setBusy(false);
       return;
     }
     const { error } = await supabase.rpc('answer_daily_question', { p_choice: choice });
     if (error) setMsg(errorText(error.message, t));
     q.reload();
+    setBusy(false);
   }
 
   async function addQuestion() {
@@ -87,7 +93,18 @@ export default function DailyQuestion() {
   }
 
   const d = q.data;
-  if (!d) return null;
+  if (!d) {
+    if (q.error)
+      return (
+        <section className="card space-y-3">
+          <p className="muted">{errorText(q.error, t)}</p>
+          <button className="btn btn-ghost" onClick={() => q.reload()}>
+            {ar ? 'حاول تاني' : 'Try again'}
+          </button>
+        </section>
+      );
+    return null;
+  }
   return (
     <section className="card space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -100,7 +117,7 @@ export default function DailyQuestion() {
           <button
             key={i}
             className={`btn ${d.my_choice === i ? 'btn-gold' : 'btn-ghost'}`}
-            disabled={d.my_choice !== null}
+            disabled={d.my_choice !== null || busy}
             onClick={() => void answer(i)}
           >
             {choice}

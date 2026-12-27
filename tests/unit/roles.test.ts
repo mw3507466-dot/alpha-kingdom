@@ -37,7 +37,12 @@ describe('kingdom assistant', () => {
   it('answers from kingdom data', () => {
     expect(assistantAnswer('إيه أقسام المملكة؟', 'ar')).toContain('ZERO');
     expect(assistantAnswer('مين الإمبراطور؟', 'ar')).toContain('مبرمج');
-    expect(assistantAnswer('how do I earn points?', 'en')).toContain('casino');
+    expect(assistantAnswer('how do I earn points?', 'en')).toContain('blackjack');
+    expect(assistantAnswer('الألعاب فيها نرد؟', 'ar')).not.toContain('نرد');
+    expect(assistantAnswer('المرتب بيتصرف امتى؟', 'ar')).toContain('10 أيام');
+    expect(assistantAnswer('إيه سؤال اليوم؟', 'ar')).toContain('50 نقطة');
+    expect(assistantAnswer('ازاي أعمل بلاغ؟', 'ar')).toContain('للأدمن بس');
+    expect(assistantAnswer('اغير اليوزر ازاي؟', 'ar')).toContain('يتحجز');
   });
 });
 

@@ -7,6 +7,31 @@ export function assistantAnswer(question: string, lang: string): string {
   const ar = lang === 'ar';
   const has = (...words: string[]) => words.some((w) => q.includes(w));
 
+  if (has('سؤال اليوم', 'سؤال المملكة', 'daily question')) {
+    return ar
+      ? 'سؤال المملكة اليومي في لوحة التحكم: 4 اختيارات وتختار إجابة واحدة بس. النتيجة بتظهر تاني يوم، والإجابة الصح بتاخد 50 نقطة، وكل يوم صح ورا بعض بيكبر سلسلة الصح بتاعتك.'
+      : "The daily kingdom question is on the dashboard: 4 choices, one answer only. The result shows the next day, a correct answer earns 50 points, and consecutive correct days grow your streak.";
+  }
+  if (has('بلاغ', 'إبلاغ', 'ابلاغ', 'report')) {
+    return ar
+      ? 'الإبلاغ للأدمن بس، من بروفايل العضو أو صفحة البلاغات. اللي اتبلغ عنه بيعرف السبب وعدد البلاغات من غير ما يعرف مين بلّغ. لو انت عضو عادي وعندك مشكلة، كلم الدعم الفني.'
+      : 'Reporting is for admins only, from a member profile or the Reports page. The reported member sees the reason and the count, never who reported them. Regular members should contact Support instead.';
+  }
+  if (has('يوزر', 'اسم المستخدم', 'تغيير الاسم', 'username')) {
+    return ar
+      ? 'تغيير اليوزر من الإعدادات مرة كل 10 أيام، والدخول بيبقى باليوزر الحالي بس. الاسم القديم بيتحجز لك يوم واحد تقدر ترجع له فيه، وبعدها يتفتح لغيرك.'
+      : 'You can change your username in Settings once every 10 days, and you log in with the current username only. Your old name is held for you for one day so you can switch back, then it opens up for others.';
+  }
+  if (has('عضو جديد', 'بداية', 'ابدأ', 'ابدا', 'onboarding', 'new member')) {
+    return ar
+      ? 'العضو الجديد بيبدأ بـ200 عملة، وفيه 3 خطوات كل واحدة بـ100: حط صورتك ونبذة عنك، العب أول لعبة، وجاوب سؤال اليوم.'
+      : 'New members start with 200 coins, plus 3 steps worth 100 each: add your photo and bio, play your first game, and answer the daily question.';
+  }
+  if (has('مرتب', 'راتب', 'salary')) {
+    return ar
+      ? 'المرتبات نقاط افتراضية بيحددها ويصرفها المبرمج أو المؤسس أو نائب المؤسس بس، وكل عضو مرتب كل 10 أيام على الأقل بين كل صرفة والتانية. مرتبك بيبان في لوحة التحكم لو متعين لك مرتب.'
+      : 'Salaries are virtual points set and paid only by the programmer, the founder, or the vice founder, at most once every 10 days per member. Your salary shows on the dashboard if one is set for you.';
+  }
   if (
     has(
       'قسم',
@@ -57,13 +82,13 @@ export function assistantAnswer(question: string, lang: string): string {
     has('ألعاب', 'العاب', 'لعبة', 'كازينو', 'نقاط', 'فلوس', 'game', 'casino', 'points', 'money')
   ) {
     return ar
-      ? 'الكازينو في صفحة الألعاب 🎰: بلاك جاك ونرد وتخمين وسلوت وعجلة حظ، وكمان ألعاب مهارة مكسبها على قد أدائك بحد يومي. كله بنقاط افتراضية بس، وفيه مهام وإنجازات ومتجر ألقاب.'
-      : 'The Games page has a casino 🎰 (blackjack, dice, guess, slots and wheel) plus skill games: penalty kicks, target hunt, memory cards, reaction and dodge. Virtual points only, and skill rewards follow your performance with a daily cap.';
+      ? 'ألعاب صفحة الألعاب 🎰: بلاك جاك وتخمين وسلوت وعجلة حظ، وكمان ألعاب مهارة مكسبها على قد أدائك بحد يومي. كله بنقاط افتراضية بس، وفيه مهام وإنجازات ومتجر ألقاب.'
+      : 'The Games page has blackjack, guess, slots and wheel, plus skill games: penalty kicks, target hunt, memory cards, reaction and dodge. Virtual points only, and skill rewards follow your performance with a daily cap.';
   }
-  if (has('راتب', 'لقب', 'salary', 'title')) {
+  if (has('لقب', 'title')) {
     return ar
-      ? 'الرواتب نقاط افتراضية بيحددها المبرمج لو فعّلها لعضو، ومش مضمونة ولا بتتصرف لوحدها. الألقاب بتتمنح من الإدارة أو تشتريها من المتجر بالنقاط.'
-      : 'Salaries are virtual points the programmer sets for a member when he enables them; they are not guaranteed and never pay out on their own. Titles are granted by admins or bought in the shop with points.';
+      ? 'الألقاب بتتمنح من الإدارة أو تشتري تغيير اللقب من المتجر بالنقاط.'
+      : 'Titles are granted by admins, or you can buy a title change in the shop with points.';
   }
   if (has('قانون', 'قواعد', 'إنذار', 'انذار', 'طرد', 'rule', 'warn', 'kick', 'ban')) {
     return ar
@@ -72,13 +97,13 @@ export function assistantAnswer(question: string, lang: string): string {
   }
   if (has('واتساب', 'جروب', 'انضم', 'whatsapp', 'join', 'group')) {
     return ar
-      ? 'لو الإدارة حطت روابط انضمام للأقسام هتلاقيها في صفحة كل قسم وفي الدعم الفني. الموقع نفسه ميديرش جروبات واتساب ولا يقدر يضيفك لجروب، هو بيعرض الروابط اللي الإدارة حطتها بس.'
+      ? 'روابط انضمام الأقسام، لو الإدارة حطتها، هتلاقيها في صفحة كل قسم. وجهات الدعم الفني في صفحة الدعم وكل بطاقة فيها زرار واتساب. الموقع نفسه ميديرش جروبات واتساب ولا يقدر يضيفك لجروب.'
       : 'If the admins have added branch join links, they show on the branch page and in Support. The site does not manage WhatsApp groups and cannot add you to one; it only shows links the admins put there.';
   }
   if (has('سجل', 'حساب', 'دخول', 'register', 'login', 'account', 'email', 'بريد')) {
     return ar
-      ? 'التسجيل بالاسم وكلمة السر بس، البريد الإلكتروني اختياري. اختار قسمك واكتب اسمك زي ما هو في الجروب، بالرموز والإيموجي عادي.'
-      : 'Register with just a name and password; email is optional. Pick your branch and write your group name as-is, decorations included.';
+      ? 'التسجيل باليوزر وكلمة السر بس، البريد الإلكتروني واختيار القسم اختياريين. اكتب اسمك زي ما هو في الجروب، بالرموز والإيموجي عادي.'
+      : 'Register with just a username and password; email and branch are optional. Write your group name as-is, decorations included.';
   }
   if (has('سلام', 'مرحب', 'هلا', 'hello', 'hi')) {
     return ar
@@ -86,6 +111,6 @@ export function assistantAnswer(question: string, lang: string): string {
       : 'Welcome to Alpha Kingdom 👑 Ask me about branches, ranks, games or rules.';
   }
   return ar
-    ? 'أقدر أجاوبك عن الأقسام الستة، الهيكل الإداري والرتب، الألعاب والنقاط، الألقاب، والقوانين. جرّب تسأل عن واحدة منهم.'
-    : 'I can answer about the six branches, hierarchy and ranks, games and points, titles, and rules. Try one of those.';
+    ? 'أقدر أجاوبك عن الأقسام الستة، الرتب، الألعاب، سؤال اليوم، المرتبات، تغيير اليوزر، الإبلاغ، بداية العضو الجديد، والقوانين. جرّب تسأل عن واحدة منهم.'
+    : 'I can answer about the six branches, ranks, games, the daily question, salaries, username changes, reporting, new-member steps, and rules. Try one of those.';
 }

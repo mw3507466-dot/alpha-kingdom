@@ -1777,6 +1777,35 @@ h3 {
 [data-theme='light'] .main-nav a[aria-current='page'] {
   color: var(--gold);
 }
+/* The game stages and auth backdrop stay dark in light theme, so
+   their text must stay light instead of inheriting the dark ink. */
+[data-theme='light'] .casino-stage,
+[data-theme='light'] .skill-stage,
+[data-theme='light'] .auth-shell {
+  color: #f5ecd7;
+}
+[data-theme='light'] .casino-stage .muted,
+[data-theme='light'] .skill-stage .muted,
+[data-theme='light'] .auth-shell .muted {
+  color: #d8c9a3;
+}
+[data-theme='light'] .casino-stage h1,
+[data-theme='light'] .casino-stage h2,
+[data-theme='light'] .casino-stage h3,
+[data-theme='light'] .skill-stage h1,
+[data-theme='light'] .skill-stage h2,
+[data-theme='light'] .skill-stage h3,
+[data-theme='light'] .auth-shell h1,
+[data-theme='light'] .auth-shell h2,
+[data-theme='light'] .auth-shell h3 {
+  color: #f5ecd7;
+}
+[data-theme='light'] {
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+}
 @media (max-width: 640px) {
   .app-header .btn {
     white-space: nowrap;

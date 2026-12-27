@@ -62,6 +62,10 @@ export function isBackendDown(e: unknown): boolean {
   );
 }
 
+export function isNetworkError(e: unknown): boolean {
+  return /failed to fetch|network|load failed/i.test(errorMessage(e));
+}
+
 export function errorText(e: unknown, t: TFunction): string {
   const msg = errorMessage(e);
   if (/failed to fetch|network|load failed/i.test(msg)) return t('errors.offline');

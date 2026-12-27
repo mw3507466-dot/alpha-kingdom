@@ -83,7 +83,15 @@ export default function HelpCenter() {
   // below are the help center, search and categories included.
   const fromDb = (arts.data ?? []).length > 0;
   const articles: FaqArticle[] = fromDb ? (arts.data as FaqArticle[]) : LOCAL_FAQ;
-  const categories = (cats.data ?? []).length > 0 ? cats.data! : LOCAL_FAQ_CATEGORIES;
+  // Articles and categories must come from the same source, or the
+  // category ids never match and every category looks empty. Empty
+  // categories are hidden either way.
+  const allCategories = fromDb
+    ? (cats.data ?? [])
+    : LOCAL_FAQ_CATEGORIES;
+  const categories = allCategories.filter((c) =>
+    articles.some((a) => a.category_id === c.id),
+  );
   const shown = cat ? articles.filter((a) => a.category_id === cat) : articles;
   const hits = query.trim() ? searchLocalFaq(query, lang, articles) : null;
   const results = hits?.slice(page * PAGE, page * PAGE + PAGE);

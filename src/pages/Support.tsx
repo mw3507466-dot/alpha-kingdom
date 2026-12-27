@@ -10,7 +10,7 @@ import type { Contact } from '../types/models';
 // wa.me/<username>, which is WhatsApp's own username link form.
 function whatsappLink(c: LocalContact): string | null {
   const url = c.url?.trim();
-  if (url && /^https:\/\//i.test(url)) return url;
+  if (url && /^https:\/\/(wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)\//i.test(url)) return url;
   const value = c.value.trim();
   if (value.startsWith('@')) {
     const name = value.slice(1).trim().toLowerCase();
@@ -48,7 +48,7 @@ export function ContactList() {
     return q.loading ? (
       <p className="muted">{t('common.loading')}</p>
     ) : (
-      <p className="muted">{t('common.empty')}</p>
+      <p className="muted">{t('support.empty')}</p>
     );
   return (
     <div className="grid gap-3 sm:grid-cols-2">
@@ -75,7 +75,7 @@ export function ContactList() {
           </div>
           {copyFailed === c.id && (
             <p className="error text-sm mt-2" role="alert">
-              {t('errors.generic')}
+              {t('support.copyFailed')}
             </p>
           )}
         </div>

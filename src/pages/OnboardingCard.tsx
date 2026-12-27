@@ -20,11 +20,13 @@ export default function OnboardingCard() {
   const { profile, isLocal } = useAuth();
   const uid = profile?.id ?? '';
   const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
 
   const q = useQuery(`onboarding:${uid}`, async (): Promise<Status> => {
     if (!isLocal) {
-      const data = await unwrap<Status>(supabase.rpc('onboarding_status')).catch(() => null);
-      if (data) return data;
+      // No on-device fallback for server members: local claimed state
+      // could hide the card before the server ever paid the steps.
+      return unwrap<Status>(supabase.rpc('onboarding_status'));
     }
     const claimed = JSON.parse(localStorage.getItem(`ak-onboarding:${uid}`) ?? '[]') as string[];
     const answers = JSON.parse(localStorage.getItem(`ak-daily-answers:${uid}`) ?? '{}') as object;
@@ -46,6 +48,8 @@ export default function OnboardingCard() {
   const doneCount = steps.filter((s) => d.claimed.includes(s.key)).length;
 
   async function claim(step: string) {
+    if (busy) return;
+    setBusy(true);
     setMsg('');
     if (isLocal) {
       const key = `ak-onboarding:${uid}`;
@@ -58,12 +62,14 @@ export default function OnboardingCard() {
         window.dispatchEvent(new Event('ak-balance-changed'));
       }
       q.reload();
+      setBusy(false);
       return;
     }
     const { error } = await supabase.rpc('claim_onboarding_step', { p_step: step });
     if (error) setMsg(errorText(error.message, t));
     else window.dispatchEvent(new Event('ak-balance-changed'));
     q.reload();
+    setBusy(false);
   }
 
   return (
@@ -80,7 +86,7 @@ export default function OnboardingCard() {
               <span className="muted text-sm">(+100 🪙)</span>
             </p>
             {claimed ? null : step.done ? (
-              <button className="btn btn-gold" onClick={() => void claim(step.key)}>
+              <button className="btn btn-gold" disabled={busy} onClick={() => void claim(step.key)}>
                 {ar ? 'استلم 100' : 'Claim 100'}
               </button>
             ) : (
