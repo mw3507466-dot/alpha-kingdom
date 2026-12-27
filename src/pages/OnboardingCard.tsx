@@ -41,7 +41,7 @@ export default function OnboardingCard() {
   const steps = [
     { key: 'profile', done: d.profile, to: '/settings', label: ar ? 'حط صورتك ونبذة عنك' : 'Add your photo and bio' },
     { key: 'game', done: d.game, to: '/games', label: ar ? 'العب أول لعبة' : 'Play your first game' },
-    { key: 'daily', done: d.daily, to: '/', label: ar ? 'جاوب سؤال اليوم' : "Answer today's question" },
+    { key: 'daily', done: d.daily, to: '/dashboard', label: ar ? 'جاوب سؤال اليوم' : "Answer today's question" },
   ];
   const doneCount = steps.filter((s) => d.claimed.includes(s.key)).length;
 

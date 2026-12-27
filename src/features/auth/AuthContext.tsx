@@ -305,8 +305,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLocal,
       setLocalAccount,
       can: (p) =>
-        isStrongAdmin ||
-        allPermissions.includes(p) ||
+        (p === 'salaries.manage'
+          ? roleKeys.some((k) =>
+              ['founder', 'president', 'kingdom_founder', 'vice_kingdom_founder'].includes(k),
+            )
+          : isStrongAdmin || allPermissions.includes(p)) ||
         (isLightAdmin &&
           ['members.view', 'members.warn', 'members.ban', 'guilds.manage_members'].includes(p)),
       refresh: async () => {

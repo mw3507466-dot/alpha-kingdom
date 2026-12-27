@@ -75,10 +75,6 @@ export default function Shop() {
         setMsg({ ok: false, text: t('shop.loginNeeded') });
         return;
       }
-      if (item.key === 'warning_review' && myReports === 0) {
-        setMsg({ ok: false, text: t('shop.noReports') });
-        return;
-      }
       if (progress.balance < item.price) {
         setMsg({ ok: false, text: t('games.noBalance') });
         return;
