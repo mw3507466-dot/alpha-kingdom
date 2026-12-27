@@ -244,7 +244,7 @@
   "support": {
     "title": "Technical support and official contacts",
     "note": "Contact is always started by you. This website cannot read, monitor, or send WhatsApp messages and has no access to WhatsApp groups.",
-    "openWhatsapp": "Open WhatsApp chat",
+    "openWhatsapp": "WhatsApp",
     "empty": "No contacts added yet. The programmer can add them from the admin panel.",
     "copyFailed": "Copy failed. Copy the value from the screen yourself."
   },

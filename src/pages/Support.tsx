@@ -5,6 +5,21 @@ import { useQuery } from '../hooks/useQuery';
 import { mergeContacts, readLocalContacts, type LocalContact } from '../lib/localContent';
 import type { Contact } from '../types/models';
 
+// Every support card gets a WhatsApp button: a saved link wins, a
+// phone number becomes wa.me/<digits>, and an @username becomes
+// wa.me/<username>, which is WhatsApp's own username link form.
+function whatsappLink(c: LocalContact): string | null {
+  const url = c.url?.trim();
+  if (url && /^https:\/\//i.test(url)) return url;
+  const value = c.value.trim();
+  if (value.startsWith('@')) {
+    const name = value.slice(1).trim().toLowerCase();
+    return /^[a-z0-9._]{3,35}$/.test(name) ? `https://wa.me/${name}` : null;
+  }
+  const digits = value.replace(/\D/g, '');
+  return digits.length >= 7 ? `https://wa.me/${digits}` : null;
+}
+
 export function ContactList() {
   const { t, i18n } = useTranslation();
   const [copied, setCopied] = useState('');
@@ -47,10 +62,10 @@ export function ContactList() {
             <button className="btn btn-ghost" onClick={() => void copy(c)}>
               {copied === c.id ? t('common.copied') : t('common.copy')}
             </button>
-            {c.url && /^https:\/\//i.test(c.url.trim()) && (
+            {whatsappLink(c) && (
               <a
                 className="btn btn-gold"
-                href={c.url.trim()}
+                href={whatsappLink(c) as string}
                 target="_blank"
                 rel="noopener noreferrer"
               >
