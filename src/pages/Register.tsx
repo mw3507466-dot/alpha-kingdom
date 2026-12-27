@@ -10,7 +10,7 @@ import { claimPresidentOnServer } from '../lib/president';
 import AuthBackdrop from '../features/auth/AuthBackdrop';
 import { guildDisplayName, guildOptions } from '../lib/guilds';
 import { isValidUsername, normalizeUsername } from '../lib/username';
-import { internalEmail, isEmail } from '../lib/account';
+import { isEmail, randomInternalEmail } from '../lib/account';
 import { useAuth } from '../features/auth/AuthContext';
 import {
   backendDown,
@@ -122,9 +122,9 @@ export default function Register() {
       if (!free) return setErr(t('auth.usernameTaken'));
       const chosen = chosenGuild;
       const { error } = await supabase.auth.signUp({
-        // Email is optional: without one, a stable internal address is used
-        // and the member logs in with their name.
-        email: f.email.trim() ? f.email.trim().toLowerCase() : internalEmail(username),
+        // Email is optional: without one, a random internal address is
+        // used and the member logs in with their current name.
+        email: f.email.trim() ? f.email.trim().toLowerCase() : randomInternalEmail(),
         password: f.password,
         options: {
           emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}login`,

@@ -6,7 +6,7 @@ import { errorText } from '../lib/errors';
 import { Crown } from 'lucide-react';
 import { claimPresidentOnServer } from '../lib/president';
 import AuthBackdrop from '../features/auth/AuthBackdrop';
-import { loginEmail } from '../lib/account';
+import { loginEmailFor } from '../lib/account';
 import { normalizeUsername } from '../lib/username';
 import { useAuth } from '../features/auth/AuthContext';
 import {
@@ -45,14 +45,24 @@ export default function Login() {
         nav(from ?? '/dashboard');
         return;
       }
-      let email = loginEmail(identifier);
+      // Name login uses the current username only; an old name has no
+      // alias anymore and is refused instead of opening the account.
+      let alias: unknown = null;
       if (!identifier.includes('@')) {
-        // A renamed member still signs in with the address made from the old name.
-        const { data: alias } = await supabase.rpc('login_alias', {
+        const res = await supabase.rpc('login_alias', {
           p_username: normalizeUsername(identifier),
         });
-        if (typeof alias === 'string' && alias) email = alias;
+        if (res.error && backendDown(res.error) && !isNetworkError(res.error)) {
+          const account = await loginLocal(identifier, password);
+          setLocalAccount(account);
+          nav(from ?? '/dashboard');
+          return;
+        }
+        if (res.error) return setErr(errorText(res.error, t));
+        alias = res.data;
       }
+      const email = loginEmailFor(identifier, alias);
+      if (!email) return setErr(t('errors.username_not_found'));
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
         // Only a dead/missing database falls back to the device account;

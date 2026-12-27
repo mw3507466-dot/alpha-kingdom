@@ -298,7 +298,7 @@
     "contactNote": "Optional. It will show on your profile for anyone who wants to reach you.",
     "displayName": "Display name",
     "username": "Username",
-    "usernameNote": "If you change it, log in with the new username on the same account.",
+    "usernameNote": "You can change your username once every 10 days, and you log in with the new one on the same account. Your old name is held for you for one day so you can switch back, then it opens up for others.",
     "usernameInvalid": "Username must be 2 to 40 characters.",
     "usernameTaken": "That username is taken."
   },
@@ -413,6 +413,9 @@
     "no_salary": "This member has no salary set.",
     "local_user_not_found": "That name is not registered on this device yet. Create an account first or check the name.",
     "username_taken": "That username is already taken.",
+    "username_change_too_soon": "Too soon: you can change your username once every 10 days.",
+    "username_held": "That name is held for its owner for one day. Try another or wait.",
+    "username_not_found": "That name is not registered. Check your current username or create an account.",
     "email_taken": "That email is already registered; log in with it.",
     "offline": "Cannot reach the server. Check your connection and try again.",
     "backend_down": "The database is not set up yet, so work is saved on this device only.",

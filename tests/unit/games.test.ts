@@ -10,7 +10,8 @@ import {
   wheelPayout,
   type Card,
 } from '../../src/lib/games';
-import { internalEmail, isEmail, loginEmail } from '../../src/lib/account';
+import { isEmail, loginEmailFor, randomInternalEmail } from '../../src/lib/account';
+import { errorText } from '../../src/lib/errors';
 import {
   dodgeReward,
   emptySkillStats,
@@ -174,14 +175,27 @@ describe('one balance for games and progress', () => {
 });
 
 describe('signup without email', () => {
-  it('derives a stable internal email from the name', () => {
-    expect(internalEmail('محمد علي')).toBe(internalEmail('  محمد   علي '));
-    expect(isEmail(internalEmail('『 A.L.F. ♛ ZERO 』'))).toBe(true);
-    expect(internalEmail('محمد')).not.toBe(internalEmail('علي'));
+  it('uses a random internal email, not one made from the name', () => {
+    const a = randomInternalEmail();
+    const b = randomInternalEmail();
+    expect(isEmail(a)).toBe(true);
+    expect(a.endsWith('@alpha-kingdom.app')).toBe(true);
+    expect(a).not.toBe(b);
   });
-  it('login accepts a name or a real email', () => {
-    expect(loginEmail('محمد')).toBe(internalEmail('محمد'));
-    expect(loginEmail('Me@Example.com')).toBe('me@example.com');
+  it('login by name needs the current alias, old names are refused', () => {
+    expect(loginEmailFor('شارلوك', 'member-x@alpha-kingdom.app')).toBe(
+      'member-x@alpha-kingdom.app',
+    );
+    expect(loginEmailFor('محمود', null)).toBeNull();
+    expect(loginEmailFor('محمود', '')).toBeNull();
+    expect(loginEmailFor('Me@Example.com', null)).toBe('me@example.com');
+  });
+  it('username change errors have their own messages', () => {
+    const t = ((k: string) => k) as never;
+    expect(errorText(new Error('username_change_too_soon'), t)).toBe(
+      'errors.username_change_too_soon',
+    );
+    expect(errorText(new Error('username_held'), t)).toBe('errors.username_held');
   });
 });
 

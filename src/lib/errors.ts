@@ -22,6 +22,8 @@ const MAP: Array<[string, string]> = [
   ['Invalid login credentials', 'invalid_credentials'],
   ['invalid_credentials', 'invalid_credentials'],
   ['local_user_not_found', 'local_user_not_found'],
+  ['username_change_too_soon', 'username_change_too_soon'],
+  ['username_held', 'username_held'],
   ['username_taken', 'username_taken'],
   ['email_taken', 'email_taken'],
   ['Email not confirmed', 'email_not_confirmed'],
