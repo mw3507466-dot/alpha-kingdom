@@ -33,7 +33,17 @@ export const LOCAL_ROLES: LocalRole[] = [
     name_en: 'Founder',
     level: 2,
   },
+  {
+    id: 'local-role-vice_kingdom_founder',
+    key: 'vice_kingdom_founder',
+    name_ar: 'نائب المؤسس',
+    name_en: 'Vice Founder',
+    level: 3,
+  },
   { id: 'local-role-emperor', key: 'emperor', name_ar: 'الإمبراطور', name_en: 'Emperor', level: 2 },
+  { id: 'local-role-lord', key: 'lord', name_ar: 'اللورد', name_en: 'Lord', level: 4 },
+  { id: 'local-role-vice_lord', key: 'vice_lord', name_ar: 'نواب اللورد', name_en: 'Vice Lords', level: 4 },
+  { id: 'local-role-marquis', key: 'marquis', name_ar: 'الماركيز', name_en: 'Marquis', level: 5 },
   {
     id: 'local-role-vice_emperor',
     key: 'vice_emperor',
@@ -73,12 +83,13 @@ const seatNames: Record<string, [string, string]> = {
   vice_founder: ['نائب المبرمج', 'Vice Programmer'],
 };
 
-const ROLE_ORDER = ['vice_founder', 'kingdom_founder', 'emperor', 'vice_emperor', 'admiral', 'admin'];
+const ROLE_ORDER = ['vice_founder', 'kingdom_founder', 'vice_kingdom_founder', 'emperor', 'vice_emperor', 'lord', 'vice_lord', 'marquis', 'admiral', 'admin'];
 export const roleOptions = (fromDb: LocalRole[] | null | undefined): LocalRole[] => {
   const base = fromDb && fromDb.length > 0 ? fromDb : LOCAL_ROLES;
-  const withFounder = base.some((r) => r.key === 'kingdom_founder')
-    ? base
-    : [...base, LOCAL_ROLES.find((r) => r.key === 'kingdom_founder')!];
+  const withFounder = [
+    ...base,
+    ...LOCAL_ROLES.filter((r) => !base.some((b) => b.key === r.key)),
+  ];
   return withFounder
     .map((r) =>
       seatNames[r.key] ? { ...r, name_ar: seatNames[r.key][0], name_en: seatNames[r.key][1] } : r,

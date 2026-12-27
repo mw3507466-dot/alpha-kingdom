@@ -931,6 +931,8 @@ export default function Admin() {
                   {t('admin.setTitle')}
                 </button>
               </div>
+              {can('salaries.manage') && (
+              <>
               <div className="grid gap-3 sm:grid-cols-3">
                 <input
                   className="input"
@@ -965,6 +967,8 @@ export default function Admin() {
                   <span className="ok">{t('admin.salariesPaid', { count: paidCount })}</span>
                 )}
               </div>
+              </>
+              )}
             </>
           )}
         </section>
