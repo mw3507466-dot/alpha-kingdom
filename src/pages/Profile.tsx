@@ -189,7 +189,7 @@ export default function ProfilePage() {
             <span className="brand">
               {guildDisplayName(p.guilds?.name ?? officialGuildName(p.pending_guild_slug))}
             </span>{' '}
-            · {displayRankName(p.rank_definitions, lang)}
+            {position !== 'المبرمجين' && position !== 'Programmers' ? ` · ${displayRankName(p.rank_definitions, lang)}` : ''}
           </p>
           {position && (
             <p className="mt-1">
