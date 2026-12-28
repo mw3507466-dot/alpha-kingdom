@@ -43,6 +43,7 @@ export default function Register() {
     terms: false,
   });
   const [err, setErr] = useState('');
+  const [fieldErr, setFieldErr] = useState<{ field: string; text: string } | null>(null);
   const [nameFree, setNameFree] = useState<boolean | null>(null);
   const honeypot = useRef<HTMLInputElement>(null);
   // Debounced availability hint, so typing does not spam the check.
@@ -73,17 +74,44 @@ export default function Register() {
     };
   }, [f.username]);
   const [busy, setBusy] = useState(false);
-  const set = (k: keyof typeof f, v: string | boolean) => setF((s) => ({ ...s, [k]: v }));
+  const set = (k: keyof typeof f, v: string | boolean) => {
+    setF((s) => ({ ...s, [k]: v }));
+    setFieldErr((cur) => (cur?.field === k ? null : cur));
+  };
+
+  // Field errors sit under their own field, and the field is scrolled to
+  // and focused so the problem is where the member is looking.
+  const fieldIds: Record<string, string> = {
+    username: 'u',
+    email: 'e',
+    password: 'p',
+    confirm: 'c',
+    terms: 'terms',
+  };
+  function fail(field: string, text: string) {
+    setFieldErr({ field, text });
+    const el = document.getElementById(fieldIds[field] ?? '');
+    if (el && typeof el.scrollIntoView === 'function')
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el?.focus({ preventScroll: true });
+  }
+  const fieldError = (field: string) =>
+    fieldErr?.field === field ? (
+      <p className="error text-sm" role="alert" id={`${fieldIds[field]}-error`}>
+        {fieldErr.text}
+      </p>
+    ) : null;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setErr('');
+    setFieldErr(null);
     const username = normalizeUsername(f.username);
-    if (!isValidUsername(username)) return setErr(t('auth.usernameInvalid'));
-    if (f.password.length < 8) return setErr(t('auth.weakPassword'));
-    if (f.password !== f.confirm) return setErr(t('auth.passwordMismatch'));
-    if (f.email.trim() && !isEmail(f.email)) return setErr(t('auth.emailInvalid'));
-    if (!f.terms) return setErr(t('auth.termsRequired'));
+    if (!isValidUsername(username)) return fail('username', t('auth.usernameInvalid'));
+    if (f.email.trim() && !isEmail(f.email)) return fail('email', t('auth.emailInvalid'));
+    if (f.password.length < 8) return fail('password', t('auth.weakPassword'));
+    if (f.password !== f.confirm) return fail('confirm', t('auth.passwordMismatch'));
+    if (!f.terms) return fail('terms', t('auth.termsRequired'));
     if (honeypot.current?.value) return setErr(t('errors.generic')); // bots fill every field
     setBusy(true);
     try {
@@ -119,7 +147,7 @@ export default function Register() {
       const free = await unwrap<boolean>(
         supabase.rpc('is_username_available', { p_username: username }),
       ).catch(() => true);
-      if (!free) return setErr(t('auth.usernameTaken'));
+      if (!free) return fail('username', t('auth.usernameTaken'));
       const chosen = chosenGuild;
       const { error } = await supabase.auth.signUp({
         // Email is optional: without one, a random internal address is
@@ -196,7 +224,7 @@ export default function Register() {
             <span className="auth-chip">{t('auth.chipSalary')}</span>
           </div>
         </div>
-        <form onSubmit={submit} className="auth-card space-y-4">
+        <form onSubmit={submit} className="auth-card space-y-4" noValidate>
           <h2 className="text-2xl font-semibold">{t('auth.registerTitle')}</h2>
           <div>
             <label className="label" htmlFor="u">
@@ -207,9 +235,12 @@ export default function Register() {
               className="input"
               required
               autoComplete="username"
+              aria-invalid={fieldErr?.field === 'username'}
+              aria-describedby={fieldErr?.field === 'username' ? 'u-error' : undefined}
               value={f.username}
               onChange={(e) => set('username', e.target.value)}
             />
+            {fieldError('username')}
             <p className="muted text-sm">{t('auth.usernameHint')}</p>
             {nameFree === true && <p className="ok text-sm">{t('auth.usernameFree')}</p>}
             {nameFree === false && <p className="error text-sm">{t('auth.usernameTaken')}</p>}
@@ -223,9 +254,13 @@ export default function Register() {
               className="input"
               type="email"
               autoComplete="email"
+              aria-invalid={fieldErr?.field === 'email'}
+              aria-describedby={fieldErr?.field === 'email' ? 'e-error' : undefined}
               value={f.email}
               onChange={(e) => set('email', e.target.value)}
             />
+            <p className="muted text-sm">{t('auth.emailRecoveryHint')}</p>
+            {fieldError('email')}
           </div>
           <div>
             <label className="label" htmlFor="n">
@@ -267,9 +302,12 @@ export default function Register() {
               type="password"
               required
               autoComplete="new-password"
+              aria-invalid={fieldErr?.field === 'password'}
+              aria-describedby={fieldErr?.field === 'password' ? 'p-error' : undefined}
               value={f.password}
               onChange={(e) => set('password', e.target.value)}
             />
+            {fieldError('password')}
           </div>
           <div>
             <label className="label" htmlFor="c">
@@ -281,9 +319,12 @@ export default function Register() {
               type="password"
               required
               autoComplete="new-password"
+              aria-invalid={fieldErr?.field === 'confirm'}
+              aria-describedby={fieldErr?.field === 'confirm' ? 'c-error' : undefined}
               value={f.confirm}
               onChange={(e) => set('confirm', e.target.value)}
             />
+            {fieldError('confirm')}
           </div>
           <input
             ref={honeypot}
@@ -294,14 +335,20 @@ export default function Register() {
             aria-hidden="true"
             style={{ position: 'absolute', left: '-9999px', opacity: 0 }}
           />
-          <label className="flex gap-2 items-start text-sm">
-            <input
-              type="checkbox"
-              checked={f.terms}
-              onChange={(e) => set('terms', e.target.checked)}
-            />{' '}
-            {t('auth.terms')}
-          </label>
+          <div>
+            <label className="flex gap-2 items-start text-sm">
+              <input
+                id="terms"
+                type="checkbox"
+                aria-invalid={fieldErr?.field === 'terms'}
+                aria-describedby={fieldErr?.field === 'terms' ? 'terms-error' : undefined}
+                checked={f.terms}
+                onChange={(e) => set('terms', e.target.checked)}
+              />{' '}
+              {t('auth.terms')}
+            </label>
+            {fieldError('terms')}
+          </div>
           {err && (
             <p className="error" role="alert">
               {err}

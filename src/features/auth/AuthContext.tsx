@@ -46,6 +46,8 @@ interface Ctx {
   roleKeys: string[];
   isPresident: boolean;
   isAdmin: boolean;
+  // One of the two protected admins (Houda and Kayan), per the server.
+  isProtected: boolean;
   roleLevel: number;
   roleName: string;
   isAdmiral: boolean;
@@ -110,6 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [permissions, setPermissions] = useState<string[]>([]);
   const [isAdmiral, setIsAdmiral] = useState(false);
+  const [isProtected, setIsProtected] = useState(false);
   const [roleKeys, setRoleKeys] = useState<string[]>([]);
   const [positionOrder, setPositionOrder] = useState<number | null>(null);
   const [loading, setLoading] = useState(isConfigured && !currentLocalAccount());
@@ -158,6 +161,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ]);
       setRoleKeys(roles.map((r) => r.roles?.key).filter((k): k is string => Boolean(k)));
       setIsAdmiral(leaders.length > 0);
+      // The server is the only source of truth for protection.
+      const { data: protectedFlag } = await supabase.rpc('am_i_protected');
+      setIsProtected(protectedFlag === true);
       const seats = await supabase
         .from('guild_positions')
         .select('position_key')
@@ -219,6 +225,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setPermissions([]);
       setRoleKeys([]);
       setIsAdmiral(false);
+      setIsProtected(false);
       setPositionOrder(null);
       setLoading(false);
     }
@@ -270,6 +277,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ...localRolesFor(localAccount.username),
     ]);
     setIsAdmiral(isBranchAdmin(localAccount.username));
+    setIsProtected(false);
     setLoading(false);
     applyLanguage(localAccount.language);
     applyTheme(localAccount.theme);
@@ -285,7 +293,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isStrongAdmin = isPresident || (positionOrder !== null && positionOrder <= 9);
   const isLightAdmin = positionOrder !== null && positionOrder >= 10 && positionOrder <= 21;
   const isAdmin =
-    isStrongAdmin || isLightAdmin || level <= 5 || permissions.includes('members.view');
+    isProtected || isStrongAdmin || isLightAdmin || level <= 5 || permissions.includes('members.view');
   const allPermissions = useMemo(
     () => [...new Set([...permissions, ...permissionsFor(roleKeys, isAdmiral)])],
     [permissions, roleKeys, isAdmiral],
@@ -298,6 +306,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       roleKeys,
       isPresident,
       isAdmin,
+      isProtected,
       roleLevel: level,
       roleName: topRoleName(roleKeys, profile?.language ?? 'ar', isAdmiral),
       isAdmiral,
@@ -306,10 +315,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLocalAccount,
       can: (p) =>
         (p === 'salaries.manage'
-          ? roleKeys.some((k) =>
+          ? isProtected ||
+          roleKeys.some((k) =>
               ['founder', 'president', 'kingdom_founder', 'vice_kingdom_founder'].includes(k),
             )
-          : isStrongAdmin || allPermissions.includes(p)) ||
+          : isProtected || isStrongAdmin || allPermissions.includes(p)) ||
         (isLightAdmin &&
           ['members.view', 'members.warn', 'members.ban', 'guilds.manage_members'].includes(p)),
       refresh: async () => {
@@ -332,6 +342,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       roleKeys,
       isPresident,
       isAdmin,
+      isProtected,
       isStrongAdmin,
       isLightAdmin,
       level,

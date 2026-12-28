@@ -78,12 +78,12 @@ export default function Home() {
         </p>
       </section>
       <section className="card card-3d">
-        <h2 className="brand text-xl mb-1">🏆 صدارة الجروبات</h2>
+        <h2 className="brand text-xl mb-1">{t('home.leaderboard')}</h2>
         <p className="muted text-sm mb-3">
-          الجروب اللي يجمع نقاط أكتر يتصدر. العب واكسب عشان جروبك يطلع فوق.
+          {t('home.leaderboardNote')}
         </p>
         {guilds.length === 0 ? (
-          <p className="muted">لسه مفيش جروبات في الصدارة.</p>
+          <p className="muted">{t('home.leaderboardEmpty')}</p>
         ) : (
           <ol className="space-y-2">
             {[...guilds]

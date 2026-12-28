@@ -161,6 +161,7 @@ export function ForgotPassword() {
   return (
     <form onSubmit={submit} className="card max-w-md mx-auto space-y-4">
       <h1 className="text-2xl font-semibold">{t('auth.forgotTitle')}</h1>
+      <p className="muted text-sm">{t('auth.forgotEmailOnly')}</p>
       <div>
         <label className="label" htmlFor="fe">
           {t('auth.email')}
@@ -183,9 +184,14 @@ export function ForgotPassword() {
       <button className="btn btn-gold w-full" disabled={busy || ready === null}>
         {busy ? t('common.loading') : t('auth.sendReset')}
       </button>
-      <Link to="/login" className="underline text-sm">
-        {t('nav.login')}
-      </Link>
+      <div className="flex flex-wrap gap-3 text-sm">
+        <Link to="/support" className="underline">
+          {t('auth.contactSupport')}
+        </Link>
+        <Link to="/login" className="underline">
+          {t('nav.login')}
+        </Link>
+      </div>
     </form>
   );
 }

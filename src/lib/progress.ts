@@ -2,7 +2,7 @@
 // is ready; until then everything still works on the device.
 //
 // The balance lives in two stores: ak-progress (shop/rewards/daily/wallet)
-// and ak-games (casino history and skill stats). They must never drift
+// and ak-games (games history and skill stats). They must never drift
 // apart, so the games balance is the one everyone reads, and every write
 // below updates both stores while keeping the other fields untouched.
 export interface Progress {

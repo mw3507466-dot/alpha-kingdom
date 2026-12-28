@@ -61,7 +61,13 @@ export default function Assistant() {
           placeholder={t('assistant.placeholder')}
           aria-label={t('assistant.placeholder')}
         />
-        <button className="btn btn-gold shrink-0">{t('assistant.send')}</button>
+        <button
+          className="btn btn-gold shrink-0"
+          disabled={!input.trim()}
+          title={!input.trim() ? t('assistant.writeQuestion') : undefined}
+        >
+          {t('assistant.send')}
+        </button>
       </form>
     </div>
   );

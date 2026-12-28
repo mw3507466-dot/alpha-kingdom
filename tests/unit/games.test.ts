@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   blackjackPayout,
-  dicePayout,
-  dieTransform,
   guessPayout,
   handValue,
   slotStrip,
@@ -61,10 +59,8 @@ describe('blackjack', () => {
   });
 });
 
-describe('casino payouts', () => {
-  it('dice, guess, slots and wheel', () => {
-    expect(dicePayout(6, 2, 10)).toBe(20);
-    expect(dicePayout(3, 3, 10)).toBe(10);
+describe('games payouts', () => {
+  it('guess, slots and wheel', () => {
     expect(guessPayout(7, 7, 10)).toBe(80);
     expect(guessPayout(7, 2, 10)).toBe(0);
     expect(slotsPayout(['👑', '👑', '👑'], 10)).toBe(200);
@@ -74,21 +70,7 @@ describe('casino payouts', () => {
   });
 });
 
-describe('dice and slots scenes', () => {
-  it('the die only ever spins whole turns, so the rolled face shows', () => {
-    for (let spins = 0; spins <= 5; spins++) {
-      for (let value = 1; value <= 6; value++) {
-        const [, x, y] = dieTransform(value, spins).match(
-          /rotateX\((-?\d+)deg\) rotateY\((-?\d+)deg\)/,
-        )!;
-        expect(Number(x) % 360).toBe(0);
-        expect(Number(y) % 360).toBe(0);
-      }
-    }
-    expect(dieTransform(6, 1)).toContain('rotateY(720deg) rotateX(0deg) rotateY(180deg)');
-    expect(dieTransform(3, 3)).toContain('rotateY(2160deg) rotateX(0deg) rotateY(-90deg)');
-  });
-
+describe('slots scene', () => {
   it('a slot strip lands on its result and never starts on it', () => {
     let roll = 0;
     const strip = slotStrip('👑', () => (roll += 0.37) % 1);

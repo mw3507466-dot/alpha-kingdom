@@ -15,17 +15,19 @@ import { WHEEL_ODDS, skillWinTier, spinWheel, wheelArcs, winTier } from '../../s
 const state = (patch: Partial<DailyState>): DailyState => ({ ...emptyDaily(), ...patch });
 
 describe('wheel odds', () => {
-  it('weights are 72/14/7/4/3 and arcs match them', () => {
+  it('weights are 65/26/4/3/2 and arcs match them', () => {
     expect(WHEEL_ODDS.map((o) => [o.mult, o.weight])).toEqual([
-      [0, 72],
-      [2, 14],
-      [3, 7],
-      [5, 4],
-      [10, 3],
+      [0, 65],
+      [2, 26],
+      [3, 4],
+      [5, 3],
+      [10, 2],
     ]);
     expect(WHEEL_ODDS.reduce((sum, o) => sum + o.weight, 0)).toBe(100);
+    // Members win 35% of spins.
+    expect(WHEEL_ODDS.filter((o) => o.mult > 0).reduce((sum, o) => sum + o.weight, 0)).toBe(35);
     const arcs = wheelArcs();
-    expect(arcs[0].end - arcs[0].start).toBeCloseTo(259.2);
+    expect(arcs[0].end - arcs[0].start).toBeCloseTo(234);
     expect(arcs[4].end).toBeCloseTo(360);
     // Average return stays just under the bet.
     const ev = WHEEL_ODDS.reduce((sum, o) => sum + (o.mult * o.weight) / 100, 0);
@@ -35,14 +37,14 @@ describe('wheel odds', () => {
   it('weighted rolls land in the right multiplier at the boundaries', () => {
     const at = (roll: number) => spinWheel(() => roll).mult;
     expect(at(0)).toBe(0);
-    expect(at(0.7199)).toBe(0);
-    expect(at(0.72)).toBe(2);
-    expect(at(0.8599)).toBe(2);
-    expect(at(0.86)).toBe(3);
-    expect(at(0.9299)).toBe(3);
-    expect(at(0.93)).toBe(5);
-    expect(at(0.9699)).toBe(5);
-    expect(at(0.97)).toBe(10);
+    expect(at(0.6499)).toBe(0);
+    expect(at(0.65)).toBe(2);
+    expect(at(0.9099)).toBe(2);
+    expect(at(0.91)).toBe(3);
+    expect(at(0.9499)).toBe(3);
+    expect(at(0.95)).toBe(5);
+    expect(at(0.9799)).toBe(5);
+    expect(at(0.98)).toBe(10);
     expect(at(0.9999)).toBe(10);
   });
 
@@ -166,7 +168,7 @@ describe('weekly halving', () => {
 });
 
 describe('win effect tiers', () => {
-  it('casino tiers follow payout over bet', () => {
+  it('games tiers follow payout over bet', () => {
     expect(winTier(0, 10)).toBe('loss');
     expect(winTier(15, 10)).toBe('small');
     expect(winTier(20, 10)).toBe('medium');

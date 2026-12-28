@@ -7,6 +7,11 @@ export function assistantAnswer(question: string, lang: string): string {
   const ar = lang === 'ar';
   const has = (...words: string[]) => words.some((w) => q.includes(w));
 
+  if (has('مبرمج', 'programmer')) {
+    return ar
+      ? 'المبرمجين في القايمة اللي فوق، دوس «المبرمجين» هتفتح صفحة بطاقاتهم وأرقام ويوزرات واتساب بتاعتهم. هم مش قسم من أقسام المملكة الستة.'
+      : 'The programmers are in the top menu: tap Programmers to open their cards with WhatsApp numbers and usernames. They are not one of the six kingdom branches.';
+  }
   if (has('سؤال اليوم', 'سؤال المملكة', 'daily question')) {
     return ar
       ? 'سؤال المملكة اليومي في لوحة التحكم: 4 اختيارات وتختار إجابة واحدة بس. النتيجة بتظهر تاني يوم، والإجابة الصح بتاخد 50 نقطة، وكل يوم صح ورا بعض بيكبر سلسلة الصح بتاعتك.'
@@ -79,7 +84,7 @@ export function assistantAnswer(question: string, lang: string): string {
       : `The hierarchy:\n${seats}\nEvery branch has several admins, and the president appoints who holds each seat. Rank details are on the Ranks page.`;
   }
   if (
-    has('ألعاب', 'العاب', 'لعبة', 'كازينو', 'نقاط', 'فلوس', 'game', 'casino', 'points', 'money')
+    has('ألعاب', 'العاب', 'لعبة', 'نقاط', 'فلوس', 'game', 'points', 'money')
   ) {
     return ar
       ? 'ألعاب صفحة الألعاب 🎰: بلاك جاك وتخمين وسلوت وعجلة حظ، وكمان ألعاب مهارة مكسبها على قد أدائك بحد يومي. كله بنقاط افتراضية بس، وفيه مهام وإنجازات ومتجر ألقاب.'
@@ -105,12 +110,12 @@ export function assistantAnswer(question: string, lang: string): string {
       ? 'التسجيل باليوزر وكلمة السر بس، البريد الإلكتروني واختيار القسم اختياريين. اكتب اسمك زي ما هو في الجروب، بالرموز والإيموجي عادي.'
       : 'Register with just a username and password; email and branch are optional. Write your group name as-is, decorations included.';
   }
-  if (has('سلام', 'مرحب', 'هلا', 'hello', 'hi')) {
+  if (has('سلام', 'مرحب', 'هلا', 'hello') || /\bhi\b/.test(q)) {
     return ar
       ? 'أهلًا بيك في مملكة ألفا 👑 اسألني عن الأقسام أو الرتب أو الألعاب أو القوانين.'
       : 'Welcome to Alpha Kingdom 👑 Ask me about branches, ranks, games or rules.';
   }
   return ar
-    ? 'أقدر أجاوبك عن الأقسام السبعة، الرتب، الألعاب، سؤال اليوم، المرتبات، تغيير اليوزر، الإبلاغ، بداية العضو الجديد، والقوانين. جرّب تسأل عن واحدة منهم.'
-    : 'I can answer about the seven branches, ranks, games, the daily question, salaries, username changes, reporting, new-member steps, and rules. Try one of those.';
+    ? 'أقدر أجاوبك عن الأقسام الستة والمبرمجين، الرتب، الألعاب، سؤال اليوم، المرتبات، تغيير اليوزر، الإبلاغ، بداية العضو الجديد، والقوانين. جرّب تسأل عن واحدة منهم.'
+    : 'I can answer about the six branches and the programmers, ranks, games, the daily question, salaries, username changes, reporting, new-member steps, and rules. Try one of those.';
 }

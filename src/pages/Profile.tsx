@@ -12,6 +12,7 @@ import { localAccounts, nameKey } from '../lib/localAccounts';
 import { loadProgress } from '../lib/progress';
 import { isBranchAdmin, localRankFor, localReports, localRolesFor } from '../lib/localAdmin';
 import { HIERARCHY } from '../lib/roles';
+import { topPositionName } from '../lib/hierarchy';
 
 interface P {
   id: string;
@@ -120,7 +121,12 @@ export default function ProfilePage() {
       .map((r) => r.roles)
       .filter(Boolean)
       .sort((a, b) => (a!.level ?? 99) - (b!.level ?? 99))[0];
-    const position = topRole ? (lang === 'ar' ? topRole.name_ar : topRole.name_en) : '';
+    const seatRows = await unwrap<Array<{ guild_slug: string; position_key: string }>>(
+      supabase.from('guild_positions').select('guild_slug, position_key').eq('user_id', p.id),
+    ).catch(() => []);
+    const position =
+      topPositionName(seatRows, lang) ||
+      (topRole ? (lang === 'ar' ? topRole.name_ar : topRole.name_en) : '');
     return { p, hist, wallet, reports, position };
   });
   if (q.loading) return <p className="muted">{t('common.loading')}</p>;
@@ -224,18 +230,18 @@ export default function ProfilePage() {
               target="_blank"
               rel="noreferrer"
             >
-              💬 واتساب
+              {t('support.openWhatsapp')}
             </a>
-          ) : (
+          ) : /^@?[a-z0-9._]{3,35}$/i.test(p.contact.trim()) ? (
             <a
               className="btn btn-gold"
-              href={`https://wa.me/${encodeURIComponent(p.contact.trim().replace(/^@/, ''))}`}
+              href={`https://wa.me/${p.contact.trim().replace(/^@/, '').toLowerCase()}`}
               target="_blank"
               rel="noreferrer"
             >
-              💬 واتساب
+              {t('support.openWhatsapp')}
             </a>
-          )}
+          ) : null}
         </div>
       )}
       <div className="card">
@@ -246,12 +252,6 @@ export default function ProfilePage() {
         <div className="card">
           <p className="muted text-sm">{t('profile.balance')}</p>
           <p>{fmtNumber(wallet.balance, lang)}</p>
-        </div>
-      )}
-      {p.id === profile?.id && !!p.salary && (
-        <div className="card">
-          <p className="muted text-sm">{t('profile.salary')}</p>
-          <p>{fmtNumber(p.salary, lang)}</p>
         </div>
       )}
       <div className="card">

@@ -739,8 +739,8 @@ export default function SkillGames({ stats, onFinish }: { stats: SkillStats; onF
         ))}
       </div>
 
-      <div className="casino-stage skill-stage mt-4">
-        <div className="casino-felt" aria-hidden="true" />
+      <div className="games-stage skill-stage mt-4">
+        <div className="games-felt" aria-hidden="true" />
         {game === 'penalty' && <Penalty onFinish={onFinish} />}
         {game === 'target' && <TargetHunt onFinish={onFinish} />}
         {game === 'memory' && <MemoryCards onFinish={onFinish} />}

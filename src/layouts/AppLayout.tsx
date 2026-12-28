@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Bell, LogOut, Moon, Sun, Languages } from 'lucide-react';
@@ -17,12 +17,22 @@ export default function AppLayout() {
     can,
     isAdmiral,
     isAdmin,
+    isProtected,
     isPresident,
     isLocal,
     setLocalAccount,
     signOut,
   } = useAuth();
   const { pathname } = useLocation();
+  const navRef = useRef<HTMLElement>(null);
+
+  // On phones the nav is one swipeable row: bring the current page's
+  // item into view instead of leaving it hidden off the edge.
+  useEffect(() => {
+    const active = navRef.current?.querySelector('[aria-current="page"]');
+    if (active && typeof active.scrollIntoView === 'function')
+      active.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }, [pathname, session, profile?.username]);
   const nav = useNavigate();
   const lang = i18n.language as Lang;
   const [theme, setTheme] = useState<'dark' | 'light'>(
@@ -131,6 +141,7 @@ export default function AppLayout() {
           </div>
         </div>
         <nav
+          ref={navRef}
           className="main-nav max-w-6xl mx-auto px-4 pb-2 flex gap-1"
           aria-label="التنقل الرئيسي"
         >
@@ -149,6 +160,9 @@ export default function AppLayout() {
           )}
           <NavLink to="/guilds" className={link}>
             {t('nav.guilds')}
+          </NavLink>
+          <NavLink to="/programmers" className={link}>
+            {t('nav.programmers')}
           </NavLink>
           <NavLink to="/members" className={link}>
             {t('nav.members')}
@@ -196,6 +210,11 @@ export default function AppLayout() {
           {session && (
             <NavLink to="/settings" className={link}>
               {t('nav.settings')}
+            </NavLink>
+          )}
+          {session && isProtected && (
+            <NavLink to="/control" className={link}>
+              👑 {t('nav.control')}
             </NavLink>
           )}
           {(can('members.view') || isAdmiral || isAdmin) && (

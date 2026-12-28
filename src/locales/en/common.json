@@ -6,6 +6,7 @@
     "home": "Home",
     "dashboard": "Dashboard",
     "guilds": "Guilds",
+    "programmers": "Programmers",
     "members": "Members",
     "ranks": "Ranks",
     "news": "News",
@@ -27,7 +28,8 @@
     "games": "Games",
     "rewards": "Tasks & achievements",
     "shop": "Shop",
-    "assistant": "Kingdom assistant"
+    "assistant": "Kingdom assistant",
+    "control": "Control panel"
   },
   "common": {
     "loading": "Loading…",
@@ -45,7 +47,9 @@
     "note": "Note",
     "date": "Date",
     "backendMissing": "The backend is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.",
-    "notFound": "This page does not exist."
+    "notFound": "This page does not exist.",
+    "retry": "Try again",
+    "clear": "Clear"
   },
   "status": {
     "pending": "Pending",
@@ -97,13 +101,19 @@
     "createdLogin": "Account created 👑 Log in with your name and password.",
     "slowDown": "Wait a bit and try again.",
     "usernameFree": "Name is available ✅",
-    "loginForGuilds": "Branches are for members only. Log in first and you will go straight back to the branch."
+    "loginForGuilds": "Branches are for members only. Log in first and you will go straight back to the branch.",
+    "emailRecoveryHint": "Optional, but we need it to email you a reset link if you forget your password. Without it, you will need support or an admin.",
+    "forgotEmailOnly": "A reset link can only be sent if you registered with a real email. If you registered with a username only, contact support or an admin for help.",
+    "contactSupport": "Contact support"
   },
   "home": {
     "title": "A single home for every guild.",
     "subtitle": "Manage membership, ranks, news, and the virtual economy of the Alpha Kingdom community.",
     "guildsTitle": "Our guilds",
-    "registeredMembers": "Registered members of the kingdom"
+    "registeredMembers": "Registered members of the kingdom",
+    "leaderboard": "🏆 Branch leaderboard",
+    "leaderboardNote": "The branch with the most points leads. Play and win to lift yours.",
+    "leaderboardEmpty": "No branches on the leaderboard yet."
   },
   "dashboard": {
     "welcome": "Welcome, {{name}}",
@@ -171,13 +181,18 @@
     "positionOpen": "「 Open 」",
     "announcements": "📭 Announcements Platform",
     "newspaper": "📰 Kingdom Newspaper",
-    "groupLinks": "Group Links"
+    "groupLinks": "Group Links",
+    "previewNote": "Browse the branches and their descriptions. Participation, members and links are for signed-in members.",
+    "previewEnter": "Preview branch →",
+    "joinToParticipate": "Register or log in to participate and see members and branch links."
   },
   "members": {
     "title": "Member directory",
     "searchPlaceholder": "Search by username or nickname",
     "allGuilds": "All guilds",
-    "titleLabel": "Title"
+    "titleLabel": "Title",
+    "serverError": "We could not load the server members, so what is shown may only be accounts on this device.",
+    "retry": "Retry"
   },
   "profile": {
     "bio": "Biography",
@@ -241,12 +256,17 @@
     "salary": "Salary",
     "game": "Games"
   },
+  "programmers": {
+    "title": "Programmers",
+    "note": "Programmer cards with their WhatsApp numbers and usernames. Contact is always started by you."
+  },
   "support": {
     "title": "Technical support and official contacts",
     "note": "Contact is always started by you. This website cannot read, monitor, or send WhatsApp messages and has no access to WhatsApp groups.",
     "openWhatsapp": "WhatsApp",
     "empty": "No contacts added yet. The president can add them from the admin panel.",
-    "copyFailed": "Copy failed. Copy the value from the screen yourself."
+    "copyFailed": "Copy failed. Copy the value from the screen yourself.",
+    "loadFailed": "Could not load the cards from the server."
   },
   "help": {
     "title": "Help Center",
@@ -259,7 +279,8 @@
     "wasHelpful": "Was this helpful?",
     "thanks": "Thanks for your feedback.",
     "helpful": "Helpful",
-    "notHelpful": "Not helpful"
+    "notHelpful": "Not helpful",
+    "showAll": "Show all"
   },
   "notifications": {
     "title": "Notifications",
@@ -373,9 +394,13 @@
     "guildArchive": "Archive branches",
     "unarchive": "Unarchive",
     "positions": "Kingdom Positions",
+    "shopRequests": "Shop service requests",
+    "shopDone": "Done ✅",
+    "shopReject": "Reject and refund",
+    "shopNoRequests": "No pending requests.",
     "positionsNote": "Only the president can add or remove position holders in each branch.",
     "position": "Position",
-    "holderName": "Holder name",
+    "holderName": "Registered member username",
     "addHolder": "Add holder",
     "removeHolder": "Remove",
     "localMode": "The database is not set up yet, so every change here is saved on this device only until it is ready.",
@@ -405,6 +430,8 @@
     "founder_role_not_grantable": "The President role cannot be granted.",
     "cannot_modify_self": "You cannot change your own roles.",
     "role_not_found": "Role not found.",
+    "member_not_registered": "That member is not registered.",
+    "position_not_saved": "The assignment was not saved, try again.",
     "user_not_found": "Member not found.",
     "president_code_invalid": "Invalid president code.",
     "already_warned": "This member was warned recently.",
@@ -425,7 +452,10 @@
     "cannot_report_self": "You cannot report yourself.",
     "already_answered": "You already answered today.",
     "step_not_done": "You have not finished this step yet.",
-    "already_claimed": "You already claimed this step."
+    "already_claimed": "You already claimed this step.",
+    "already_requested": "You already have a pending request for this service.",
+    "already_handled": "This request was already handled.",
+    "use_shop_request": "This service is requested from the shop."
   },
   "reports": {
     "title": "Submit a report",
@@ -461,12 +491,11 @@
     "websiteOnly": "Sanctions apply to this website only. The website cannot manage WhatsApp groups."
   },
   "games": {
-    "title": "Kingdom Casino 🎰",
+    "title": "Kingdom Games 🎮",
     "note": "Play and win kingdom points. Virtual points only, no real money.",
     "balance": "Your balance",
     "bet": "Bet",
     "blackjack": "🃏 Blackjack",
-    "dice": "🎲 Dice",
     "guess": "🎯 Guess the number",
     "slots": "🎰 Slots",
     "wheel": "🎡 Wheel of luck",
@@ -532,7 +561,8 @@
     "survived": "You survived!",
     "crash": "You hit a rock",
     "history": "Latest results",
-    "wheelOdds": "Wheel odds"
+    "wheelOdds": "Wheel odds",
+    "skillRefused": "The server refused the skill reward; your server balance is unchanged."
   },
   "assistant": {
     "title": "Kingdom assistant 🤖",
@@ -543,7 +573,8 @@
     "qBranches": "What are the branches?",
     "qRanks": "What is the hierarchy?",
     "qGames": "How do I earn points?",
-    "qRules": "What are the rules and warnings?"
+    "qRules": "What are the rules and warnings?",
+    "writeQuestion": "Write your question first"
   },
   "rewards": {
     "title": "Tasks & achievements 🏆",
@@ -553,6 +584,7 @@
     "daily": "Daily",
     "weekly": "Weekly",
     "claim": "Claim",
+    "do": "Do it",
     "done": "Done ✅",
     "locked": "Locked",
     "claimed": "You received {{amount}} points 👑",
@@ -571,9 +603,40 @@
     "savePrice": "Save price",
     "priceSaved": "Price saved ✅",
     "reportsOnYou": "You have {{count}} reports; buying removes one",
-    "noReports": "You have no reports"
+    "noReports": "You have no reports",
+    "detailPlaceholder": "Details (wanted title, branch, or who to meet)",
+    "requestSent": "Your request went to the admins ✅ Track it here",
+    "myRequests": "My requests",
+    "pending": "Waiting ⏳",
+    "done": "Done ✅",
+    "rejected": "Rejected, points refunded ↩️"
   },
   "recovery": {
     "localNote": "Email password recovery needs the database. Until it is ready, change your password on this device with your current password."
+  },
+  "control": {
+    "title": "Control panel 👑",
+    "subtitle": "For the two protected admins only: members, points, requests, reports and the audit log in one place.",
+    "members": "Members & points",
+    "requests": "Pending shop requests",
+    "reports": "Open reports",
+    "audit": "Audit log",
+    "balance": "Points",
+    "adjust": "Adjust points",
+    "delta": "Amount (+ or -)",
+    "reason": "Reason",
+    "apply": "Apply",
+    "done": "Done",
+    "rejectRefund": "Reject & refund",
+    "closeReport": "Close report",
+    "protected": "Protected 👑",
+    "noRequests": "No pending requests.",
+    "noReports": "No open reports.",
+    "noAudit": "The log is empty.",
+    "actor": "Who",
+    "action": "Action",
+    "when": "When",
+    "reported": "Reported",
+    "reporter": "Reporter"
   }
 }

@@ -8,8 +8,6 @@ import {
   SLOT_SYMBOLS,
   WIN_FX,
   blackjackPayout,
-  dicePayout,
-  dieTransform,
   drawCard,
   guessPayout,
   handValue,
@@ -34,7 +32,7 @@ import {
   type SkillStats,
 } from '../lib/skillGames';
 
-type GameKey = 'blackjack' | 'dice' | 'guess' | 'slots' | 'wheel';
+type GameKey = 'blackjack' | 'guess' | 'slots' | 'wheel';
 interface Result {
   game: GameKey | SkillGameKey;
   bet: number;
@@ -64,45 +62,6 @@ function PlayingCard({ card, faceDown, delay }: { card: Card; faceDown?: boolean
         </div>
         <div className="playing-card-face playing-card-back">♛</div>
       </div>
-    </div>
-  );
-}
-
-const PIPS: Record<number, string> = {
-  1: '●',
-  2: '● ●',
-  3: '●●●',
-  4: '●● ●●',
-  5: '●●●●●',
-  6: '●●● ●●●',
-};
-
-function Die({ value, spins, rolling }: { value: number; spins: number; rolling: boolean }) {
-  const faces: [number, string][] = [
-    [1, 'translateZ(39px)'],
-    [6, 'rotateY(180deg) translateZ(39px)'],
-    [3, 'rotateY(90deg) translateZ(39px)'],
-    [4, 'rotateY(-90deg) translateZ(39px)'],
-    [5, 'rotateX(90deg) translateZ(39px)'],
-    [2, 'rotateX(-90deg) translateZ(39px)'],
-  ];
-  return (
-    <div>
-      <div className={`die-scene${rolling ? ' die-bounce' : ''}`}>
-        <div
-          className="die"
-          style={{
-            transform: dieTransform(value, spins),
-          }}
-        >
-          {faces.map(([n, place]) => (
-            <div key={n} className="die-face" style={{ transform: place }}>
-              <span className="pips">{PIPS[n]}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="die-shadow" />
     </div>
   );
 }
@@ -169,8 +128,6 @@ export default function Games() {
   const [playing, setPlaying] = useState(false);
   const [round, setRound] = useState(0);
   // simple-game scenes
-  const [dice, setDice] = useState<[number, number]>([6, 1]);
-  const [diceSpins, setDiceSpins] = useState(0);
   const [reels, setReels] = useState<string[][]>([['👑'], ['💎'], ['⭐']]);
   const [reelOn, setReelOn] = useState(false);
   const [slotSpin, setSlotSpin] = useState(0);
@@ -181,7 +138,7 @@ export default function Games() {
   const [fx, setFx] = useState<{ amount: number; tier: WinTier; key: number } | null>(null);
   const [shake, setShake] = useState(false);
 
-  // Casino rounds settle after an animation and skill runs can finish in
+  // Game rounds settle after an animation and skill runs can finish in
   // between, so anything a settle reads must come from refs holding the
   // latest values, never from the render the round started in.
   const balanceRef = useRef(100);
@@ -400,11 +357,16 @@ export default function Games() {
       void supabase
         .rpc('settle_skill_game', { p_game: game, p_score: score, p_reward: finished.reward })
         .then(
-          ({ data }) => {
+          async ({ data, error }) => {
             if (typeof data === 'number' && Number.isFinite(data))
               save(balanceRef.current + (data - next), historyRef.current, skillStatsRef.current);
+            else if (error) {
+              const server = await adoptServerBalance(uid);
+              if (server !== null) save(server, historyRef.current, skillStatsRef.current);
+              setMsg(t('games.skillRefused'));
+            }
           },
-          () => undefined,
+          () => setMsg(t('games.skillRefused')),
         );
     }
     return finished.reward;
@@ -494,14 +456,7 @@ export default function Games() {
     let sceneMs = 1000;
     let cycler: ReturnType<typeof setInterval> | null = null;
     try {
-      if (key === 'dice') {
-        const mine = 1 + Math.floor(Math.random() * 6);
-        const house = 1 + Math.floor(Math.random() * 6);
-        setDice([mine, house]);
-        setDiceSpins((s) => s + 1);
-        payout = dicePayout(mine, house, wager);
-        sceneMs = 1050;
-      } else if (key === 'guess') {
+      if (key === 'guess') {
         const rolled = 1 + Math.floor(Math.random() * 10);
         setGuessSpinning(true);
         cycler = setInterval(() => setGuessShown(1 + Math.floor(Math.random() * 10)), 90);
@@ -601,9 +556,9 @@ export default function Games() {
         </div>
 
         <div
-          className={`casino-stage${shake ? ' stage-shake' : ''}${fx ? ` stage-win-${fx.tier}` : ''}`}
+          className={`games-stage${shake ? ' stage-shake' : ''}${fx ? ` stage-win-${fx.tier}` : ''}`}
         >
-          <div className="casino-felt" aria-hidden="true" />
+          <div className="games-felt" aria-hidden="true" />
           {fx && <WinFx amount={fx.amount} tier={fx.tier} fxKey={fx.key} />}
 
           {game === 'blackjack' && (
@@ -647,33 +602,6 @@ export default function Games() {
                   {t('games.deal')}
                 </button>
               )}
-            </div>
-          )}
-
-          {game === 'dice' && (
-            <div className="space-y-3 text-center">
-              <div className="dice-row" dir="ltr">
-                <div>
-                  <Die value={dice[0]} spins={diceSpins} rolling={busy} />
-                  <p className="muted mt-1">
-                    {t('games.you')}: {dice[0]}
-                  </p>
-                </div>
-                <span className="text-2xl brand">×</span>
-                <div>
-                  <Die value={dice[1]} spins={diceSpins} rolling={busy} />
-                  <p className="muted mt-1">
-                    {t('games.dealer')}: {dice[1]}
-                  </p>
-                </div>
-              </div>
-              <button
-                className="btn btn-gold"
-                disabled={busy}
-                onClick={() => void playSimple('dice')}
-              >
-                {t('games.play')}
-              </button>
             </div>
           )}
 

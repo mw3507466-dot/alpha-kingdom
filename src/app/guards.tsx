@@ -64,3 +64,13 @@ export function RequireAdminArea({ children }: { children: ReactNode }) {
     return <p className="error">{t('admin.noAccess')}</p>;
   return <>{children}</>;
 }
+
+// Control panel: the two protected admins only. The server enforces the
+// same rule in control_overview() and the audit log policy.
+export function RequireProtected({ children }: { children: ReactNode }) {
+  const { isProtected, loading } = useAuth();
+  const { t } = useTranslation();
+  if (loading) return <p className="muted">{t('common.loading')}</p>;
+  if (!isProtected) return <p className="error">{t('admin.noAccess')}</p>;
+  return <>{children}</>;
+}

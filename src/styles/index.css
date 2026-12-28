@@ -300,8 +300,8 @@ a.card:hover,
   }
 }
 
-/* Casino 3D: cards, dice, wheel, slots and win effects. CSS only. */
-.casino-stage {
+/* Games 3D: cards, dice, wheel, slots and win effects. CSS only. */
+.games-stage {
   position: relative;
   perspective: 1100px;
   border-radius: 16px;
@@ -315,7 +315,7 @@ a.card:hover,
   padding: 1.25rem 1rem;
   overflow: hidden;
 }
-.casino-felt {
+.games-felt {
   position: absolute;
   inset: auto -10% -46% -10%;
   height: 62%;
@@ -1156,7 +1156,7 @@ body {
 }
 main,
 .card,
-.casino-stage,
+.games-stage,
 .skill-section {
   min-width: 0;
   max-width: 100%;
@@ -1195,7 +1195,7 @@ main,
   .card {
     padding: 0.9rem;
   }
-  .casino-stage {
+  .games-stage {
     padding: 0.9rem 0.6rem;
   }
   .skill-stage {
@@ -1320,7 +1320,7 @@ main,
   }
 }
 
-/* Casino floor: dim room, warm light over the tables, neon only as an
+/* Games floor: dim room, warm light over the tables, neon only as an
    accent. Flashing is saved for wins, never for idle pages. */
 :root,
 [data-theme='dark'] {
@@ -1335,6 +1335,20 @@ main,
   --amber: #ffb84d;
 }
 [data-theme='light'] {
+  /* Restate the whole light palette: the dark block above redefines
+     --bg/--surface later in the file, and without these the cards stayed
+     dark while the text went dark too. */
+  --bg: #faf6ea;
+  --surface: #ffffff;
+  --surface-2: #f1e7cd;
+  --text: #171204;
+  --muted: #6b5a33;
+  --border: #ddcb96;
+  --primary: #7a5c0e;
+  --gold: #8a6510;
+  --gold-ink: #ffffff;
+  --danger: #b42318;
+  --ok: #1a7a3c;
   --felt: #14532d;
   --burgundy: #6d1226;
   --neon-pink: #c2185b;
@@ -1386,7 +1400,7 @@ body {
     radial-gradient(720px 360px at 50% -6%, rgba(255, 184, 77, 0.26), transparent 65%),
     linear-gradient(180deg, #2a0d16, #050d09);
 }
-.casino-stage,
+.games-stage,
 .skill-stage {
   background:
     radial-gradient(560px 280px at 50% -4%, rgba(255, 184, 77, 0.3), transparent 64%),
@@ -1402,7 +1416,7 @@ body {
     inset 0 -30px 60px rgba(0, 0, 0, 0.55),
     0 24px 48px rgba(0, 0, 0, 0.5);
 }
-.casino-felt {
+.games-felt {
   background: radial-gradient(closest-side, rgba(20, 120, 72, 0.5), transparent);
 }
 .skill-section {
@@ -1485,14 +1499,14 @@ body {
     0 24px 48px rgba(0, 0, 0, 0.5);
 }
 .stage-win-big {
-  animation: casino-flash 0.55s ease 2;
+  animation: games-flash 0.55s ease 2;
 }
 .stage-win-jackpot {
   animation:
-    casino-flash 0.45s ease 4,
+    games-flash 0.45s ease 4,
     stage-shake 0.5s ease 2;
 }
-@keyframes casino-flash {
+@keyframes games-flash {
   0%,
   100% {
     box-shadow:
@@ -1582,7 +1596,7 @@ body {
   }
 }
 /* The win show floats over the whole screen so skill-game wins below
-   the casino stage celebrate where the player is looking. */
+   the games stage celebrate where the player is looking. */
 .fx-layer {
   position: fixed;
   z-index: 60;
@@ -1628,14 +1642,14 @@ body {
   text-align: center;
   overflow-wrap: break-word;
 }
-.casino-stage > *,
+.games-stage > *,
 .skill-stage > * {
   max-width: 100%;
   min-width: 0;
 }
 @media (max-width: 640px) {
   .skill-section,
-  .casino-stage {
+  .games-stage {
     padding-inline: 0.6rem;
   }
   .goal-3d,
@@ -1779,19 +1793,19 @@ h3 {
 }
 /* The game stages and auth backdrop stay dark in light theme, so
    their text must stay light instead of inheriting the dark ink. */
-[data-theme='light'] .casino-stage,
+[data-theme='light'] .games-stage,
 [data-theme='light'] .skill-stage,
 [data-theme='light'] .auth-shell {
   color: #f5ecd7;
 }
-[data-theme='light'] .casino-stage .muted,
+[data-theme='light'] .games-stage .muted,
 [data-theme='light'] .skill-stage .muted,
 [data-theme='light'] .auth-shell .muted {
   color: #d8c9a3;
 }
-[data-theme='light'] .casino-stage h1,
-[data-theme='light'] .casino-stage h2,
-[data-theme='light'] .casino-stage h3,
+[data-theme='light'] .games-stage h1,
+[data-theme='light'] .games-stage h2,
+[data-theme='light'] .games-stage h3,
 [data-theme='light'] .skill-stage h1,
 [data-theme='light'] .skill-stage h2,
 [data-theme='light'] .skill-stage h3,
@@ -1812,4 +1826,32 @@ h3 {
     padding: 0.45rem 0.65rem;
     font-size: 0.92rem;
   }
+}
+
+/* Light theme: pale cards that sit inside the still-dark stages and the
+   auth shell keep dark ink, instead of the stage's light text. */
+[data-theme='light'] .auth-card,
+[data-theme='light'] .games-stage .card,
+[data-theme='light'] .skill-stage .card {
+  color: var(--text);
+}
+[data-theme='light'] .auth-card h1,
+[data-theme='light'] .auth-card h2,
+[data-theme='light'] .auth-card h3,
+[data-theme='light'] .games-stage .card h1,
+[data-theme='light'] .games-stage .card h2,
+[data-theme='light'] .games-stage .card h3,
+[data-theme='light'] .skill-stage .card h1,
+[data-theme='light'] .skill-stage .card h2,
+[data-theme='light'] .skill-stage .card h3 {
+  color: var(--text);
+}
+[data-theme='light'] .auth-card .muted,
+[data-theme='light'] .games-stage .card .muted,
+[data-theme='light'] .skill-stage .card .muted {
+  color: var(--muted);
+}
+[data-theme='light'] .input {
+  background: #ffffff;
+  color: var(--text);
 }

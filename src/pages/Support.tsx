@@ -25,9 +25,7 @@ export function ContactList() {
   const [copied, setCopied] = useState('');
   const [copyFailed, setCopyFailed] = useState('');
   const q = useQuery('contacts', () =>
-    unwrap<Contact[]>(supabase.from('support_contacts').select('*').order('sort_order')).catch(
-      () => [] as Contact[],
-    ),
+    unwrap<Contact[]>(supabase.from('support_contacts').select('*').order('sort_order')),
   );
   // Contacts the admin panel saved on this device fill in while the
   // database table is not there; database contacts win when they exist.
@@ -44,12 +42,17 @@ export function ContactList() {
       setCopyFailed(c.id);
     }
   }
-  if (contacts.length === 0)
-    return q.loading ? (
-      <p className="muted">{t('common.loading')}</p>
-    ) : (
-      <p className="muted">{t('support.empty')}</p>
-    );
+  if (contacts.length === 0) {
+    if (q.loading) return <p className="muted">{t('common.loading')}</p>;
+    if (q.error)
+      return (
+        <div className="card space-y-3">
+          <p className="error" role="alert">{t('support.loadFailed')}</p>
+          <button className="btn btn-ghost" onClick={() => q.reload()}>{t('common.retry')}</button>
+        </div>
+      );
+    return <p className="muted">{t('support.empty')}</p>;
+  }
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {contacts.map((c) => (
@@ -58,6 +61,9 @@ export function ContactList() {
           <p className="text-lg select-all" dir="ltr">
             {c.value}
           </p>
+          {(i18n.language === 'ar' ? c.note_ar : c.note_en) && (
+            <p className="muted text-sm">{i18n.language === 'ar' ? c.note_ar : c.note_en}</p>
+          )}
           <div className="flex gap-2 mt-2 flex-wrap">
             <button className="btn btn-ghost" onClick={() => void copy(c)}>
               {copied === c.id ? t('common.copied') : t('common.copy')}

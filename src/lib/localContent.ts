@@ -158,6 +158,8 @@ export interface LocalContact {
   label_en: string;
   value: string;
   url: string | null;
+  note_ar?: string | null;
+  note_en?: string | null;
   sort_order: number;
 }
 
@@ -184,6 +186,8 @@ export function mergeContacts(db: Contact[], local: LocalContact[]): LocalContac
     label_en: c.label_en,
     value: c.value,
     url: c.url,
+    note_ar: c.note_ar ?? null,
+    note_en: c.note_en ?? null,
     sort_order: i,
   }));
   return [...fromDb, ...local.filter((c) => !seen.has(c.value.trim().toLowerCase()))];
@@ -322,9 +326,9 @@ export const LOCAL_FAQ: FaqArticle[] = [
     question_ar: 'إيه أقسام المملكة وإزاي أنضم لقسم؟',
     question_en: 'What are the kingdom branches and how do I join one?',
     answer_ar:
-      'المملكة فيها سبعة أقسام: ZERO وKING وFIRE وECLIPSE وSTELLAR وNOVA وقسم المبرمجين. بتختار قسمك وانت بتعمل الحساب، وتقدر تشوف أعضاء كل قسم وأدمنه من صفحة الأقسام. تغيير القسم بعد التسجيل بيكون عن طريق الإدارة.',
+      'المملكة فيها ستة أقسام: ZERO وKING وFIRE وECLIPSE وSTELLAR وNOVA، والمبرمجين ليهم قايمة فوق لوحدهم. بتختار قسمك وانت بتعمل الحساب، وتقدر تشوف أعضاء كل قسم وأدمنه من صفحة الأقسام. تغيير القسم بعد التسجيل بيكون عن طريق الإدارة.',
     answer_en:
-      'The kingdom has seven branches: ZERO, KING, FIRE, ECLIPSE, STELLAR, NOVA and the Programmers section. You pick your branch when you register, and the Guilds page shows each branch with its members and admins. Moving to another branch later goes through the admins.',
+      'The kingdom has six branches: ZERO, KING, FIRE, ECLIPSE, STELLAR and NOVA. The programmers are in the top menu, not a branch. You pick your branch when you register, and the Guilds page shows each branch with its members and admins. Moving to another branch later goes through the admins.',
   },
   {
     id: 'local-faq-ranks',

@@ -11,6 +11,18 @@ import { adoptServerBalance } from '../lib/walletSync';
 import { errorText } from '../lib/errors';
 import { localReports, setLocalReportStatus } from '../lib/localAdmin';
 
+// Services the admins carry out by hand: buying one sends them a request.
+const REQUEST_KEYS = ['title_change', 'guild_visit', 'high_rank_meeting'];
+
+interface MyRequest {
+  id: string;
+  item_key: string;
+  price: number;
+  detail: string | null;
+  status: 'pending' | 'done' | 'rejected';
+  created_at: string;
+}
+
 export default function Shop() {
   const { t, i18n } = useTranslation();
   const ar = i18n.language === 'ar';
@@ -21,6 +33,8 @@ export default function Shop() {
   const [progress, setProgress] = useState<Progress>(() => loadProgress(uid || 'guest'));
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [myReports, setMyReports] = useState<number | null>(null);
+  const [details, setDetails] = useState<Record<string, string>>({});
+  const [myRequests, setMyRequests] = useState<MyRequest[]>([]);
   const buying = useRef(false);
 
   useEffect(() => {
@@ -42,7 +56,8 @@ export default function Shop() {
     if (!uid || uid.startsWith('local-')) {
       setMyReports(
         localReports().filter(
-          (r) => r.reported === profile?.username && r.status !== 'closed' && r.status !== 'rejected',
+          (r) =>
+            r.reported === profile?.username && r.status !== 'closed' && r.status !== 'rejected',
         ).length,
       );
       return;
@@ -51,6 +66,19 @@ export default function Shop() {
       if (!error && typeof data === 'number') setMyReports(data);
     });
   }, [uid, profile?.username]);
+
+  useEffect(() => {
+    if (!uid || uid.startsWith('local-')) return;
+    void supabase
+      .from('shop_requests')
+      .select('id, item_key, price, detail, status, created_at')
+      .eq('user_id', uid)
+      .order('created_at', { ascending: false })
+      .limit(20)
+      .then(({ data }) => {
+        if (data) setMyRequests(data as MyRequest[]);
+      });
+  }, [uid, msg]);
 
   async function savePrice(item: ShopItem) {
     const price = Math.floor(Number(drafts[item.key]));
@@ -84,11 +112,17 @@ export default function Shop() {
       setProgress(next);
       saveProgress(uid, next);
       addLedger(uid, -item.price, 'shop', ar ? item.ar : item.en);
-      const { error } = await supabase.rpc('buy_shop_item', {
-        p_key: item.key,
-        p_price: item.price,
-        p_title: '',
-      });
+      const isRequest = REQUEST_KEYS.includes(item.key);
+      const { error } = isRequest
+        ? await supabase.rpc('request_shop_service', {
+            p_key: item.key,
+            p_detail: (details[item.key] ?? '').trim(),
+          })
+        : await supabase.rpc('buy_shop_item', {
+            p_key: item.key,
+            p_price: item.price,
+            p_title: '',
+          });
       if (!uid.startsWith('local-') && error) {
         saveProgress(uid, before);
         addLedger(uid, item.price, 'shop', ar ? item.ar : item.en);
@@ -104,7 +138,11 @@ export default function Shop() {
           )
           .at(-1);
         if (open && uid.startsWith('local-')) {
-          try { setLocalReportStatus(open.id, 'closed', profile?.username ?? ''); } catch { /* خلاص */ }
+          try {
+            setLocalReportStatus(open.id, 'closed', profile?.username ?? '');
+          } catch {
+            /* خلاص */
+          }
         }
         setMyReports((n) => (n === null ? n : Math.max(0, n - 1)));
       }
@@ -112,7 +150,20 @@ export default function Shop() {
       if (!ownedNow.owned.includes(item.key)) {
         saveProgress(uid, { ...ownedNow, owned: [...ownedNow.owned, item.key] });
       }
-      setMsg({ ok: true, text: t('shop.bought') });
+      if (isRequest && uid.startsWith('local-')) {
+        setMyRequests((rows) => [
+          {
+            id: `local-${Date.now()}`,
+            item_key: item.key,
+            price: item.price,
+            detail: (details[item.key] ?? '').trim() || null,
+            status: 'pending' as const,
+            created_at: new Date().toISOString(),
+          },
+          ...rows,
+        ]);
+      }
+      setMsg({ ok: true, text: isRequest ? t('shop.requestSent') : t('shop.bought') });
       await adoptServerBalance(uid);
       setProgress(loadProgress(uid));
     } finally {
@@ -129,9 +180,7 @@ export default function Shop() {
         </div>
         <div className="card text-center">
           <p className="muted text-sm">{t('games.balance')}</p>
-          <p className="text-3xl brand">
-            {session ? `${fmtNumber(progress.balance, i18n.language)} 🪙` : '—'}
-          </p>
+          <p className="text-3xl brand">{`${fmtNumber(progress.balance, i18n.language)} 🪙`}</p>
         </div>
       </div>
       {!session && (
@@ -174,12 +223,48 @@ export default function Shop() {
                 </button>
               </div>
             )}
-            <button className="btn btn-gold w-full" onClick={() => void buy(item)}>
-              {t('shop.buy')}
+            {REQUEST_KEYS.includes(item.key) && (
+              <input
+                className="input w-full"
+                disabled={!session}
+                maxLength={200}
+                placeholder={t('shop.detailPlaceholder')}
+                value={details[item.key] ?? ''}
+                onChange={(e) => setDetails((d) => ({ ...d, [item.key]: e.target.value }))}
+                aria-label={t('shop.detailPlaceholder')}
+              />
+            )}
+            <button
+              className="btn btn-gold w-full"
+              disabled={
+                !session ||
+                myRequests.some((r) => r.item_key === item.key && r.status === 'pending')
+              }
+              title={!session ? t('shop.loginNeeded') : undefined}
+              onClick={() => void buy(item)}
+            >
+              {session ? t('shop.buy') : t('nav.login')}
             </button>
           </article>
         ))}
       </div>
+      {myRequests.length > 0 && (
+        <section className="card space-y-2">
+          <h2 className="font-semibold">{t('shop.myRequests')}</h2>
+          {myRequests.map((r) => {
+            const item = SHOP.find((i) => i.key === r.item_key);
+            return (
+              <p key={r.id} className="flex flex-wrap justify-between gap-2">
+                <span>
+                  {item ? (ar ? item.ar : item.en) : r.item_key}
+                  {r.detail ? ` — ${r.detail}` : ''}
+                </span>
+                <span className="muted">{t(`shop.${r.status}`)}</span>
+              </p>
+            );
+          })}
+        </section>
+      )}
     </div>
   );
 }

@@ -38,9 +38,9 @@ describe('member flow before the database is set up', () => {
     expect(await screen.findByText('الأعضاء المسجلون في المملكة')).toBeInTheDocument();
     await waitFor(() => expect(document.body.textContent).toContain('👑 0'));
 
-    // Branches are locked for guests.
+    // Guests can preview the branches; participation needs an account.
     go('/guilds');
-    expect(await screen.findByText(/الأقسام للأعضاء بس/)).toBeInTheDocument();
+    expect(await screen.findByText(/تقدر تتصفح الأقسام/)).toBeInTheDocument();
 
     // Register into ZERO and land on the dashboard, already logged in.
     go('/register');
@@ -77,13 +77,14 @@ describe('member flow before the database is set up', () => {
     expect(await screen.findByText('بطل المملكة')).toBeInTheDocument();
     expect(document.body.textContent).toContain('『 A.L.F. ♛ ZERO 』');
 
-    // Logout locks the branches again.
+    // After logout the branch is a preview again, with a way back in.
     fireEvent.click(screen.getByRole('button', { name: /تسجيل الخروج/ }));
     await waitFor(() =>
       expect(screen.getAllByRole('link', { name: 'إنشاء حساب' }).length).toBeGreaterThan(0),
     );
     go('/guilds/zero');
-    expect(await screen.findByText(/الأقسام للأعضاء بس/)).toBeInTheDocument();
+    expect(await screen.findByText(/سجّل أو ادخل عشان تشارك/)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('link', { name: 'تسجيل الدخول' }).at(-1)!);
 
     // Wrong password is refused in Arabic; the right one returns to ZERO.
     fireEvent.change(screen.getByLabelText('اسم المستخدم أو البريد الإلكتروني'), {
@@ -109,7 +110,7 @@ describe('member flow before the database is set up', () => {
     // The wheel shows its real odds.
     fireEvent.click(screen.getByRole('button', { name: /عجلة الحظ/ }));
     expect(await screen.findByText(/نسب عجلة الحظ/)).toBeInTheDocument();
-    expect(document.body.textContent).toContain('×0 72%');
-    expect(document.body.textContent).toContain('×10 3%');
+    expect(document.body.textContent).toContain('×0 65%');
+    expect(document.body.textContent).toContain('×10 2%');
   }, 30_000);
 });

@@ -81,4 +81,6 @@ export interface Contact {
   kind: 'username' | 'phone';
   value: string;
   url: string | null;
+  note_ar?: string | null;
+  note_en?: string | null;
 }

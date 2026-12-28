@@ -1,4 +1,4 @@
-// Casino games with virtual points only. Pure logic, easy to test.
+// Games with virtual points only. Pure logic, easy to test.
 export const BETS = [5, 10, 25, 50, 100];
 export const MAX_BET = 500;
 
@@ -52,23 +52,6 @@ export function blackjackPayout(player: Card[], dealer: Card[], bet: number): nu
   return 0;
 }
 
-// Where each die value sits on the cube, and how to turn the cube to show
-// it. The spin added on top must be whole turns on both axes: a half turn
-// would leave the opposite face showing instead of the rolled one.
-const DIE_TURNS: Record<number, string> = {
-  1: 'rotateX(0deg) rotateY(0deg)',
-  2: 'rotateX(90deg) rotateY(0deg)',
-  3: 'rotateX(0deg) rotateY(-90deg)',
-  4: 'rotateX(0deg) rotateY(90deg)',
-  5: 'rotateX(-90deg) rotateY(0deg)',
-  6: 'rotateX(0deg) rotateY(180deg)',
-};
-
-export function dieTransform(value: number, spins: number): string {
-  const turn = DIE_TURNS[value] ?? DIE_TURNS[1];
-  return `rotateX(${spins * 720}deg) rotateY(${spins * 720}deg) ${turn}`;
-}
-
 export function dicePayout(player: number, house: number, bet: number): number {
   if (player > house) return bet * 2;
   if (player === house) return bet;
@@ -100,14 +83,15 @@ export function slotsPayout(reels: string[], bet: number): number {
 }
 
 // Wheel of luck odds, in percent. The wheel is drawn with arcs of exactly
-// these sizes, so what members see is what they get. Average return is
+// these sizes, so what members see is what they get. Members win 35% of
+// spins, with the big multipliers rarer so the average return stays
 // 0.99 of the bet: the house edge is small but real.
 export const WHEEL_ODDS: { mult: number; weight: number; color: string }[] = [
-  { mult: 0, weight: 72, color: '#3d0a14' },
-  { mult: 2, weight: 14, color: '#0d5c36' },
-  { mult: 3, weight: 7, color: '#0e5a6d' },
-  { mult: 5, weight: 4, color: '#5b2a86' },
-  { mult: 10, weight: 3, color: '#b8860b' },
+  { mult: 0, weight: 65, color: '#3d0a14' },
+  { mult: 2, weight: 26, color: '#0d5c36' },
+  { mult: 3, weight: 4, color: '#0e5a6d' },
+  { mult: 5, weight: 3, color: '#5b2a86' },
+  { mult: 10, weight: 2, color: '#b8860b' },
 ];
 
 // Where each multiplier sits on the wheel, degrees clockwise from the top.

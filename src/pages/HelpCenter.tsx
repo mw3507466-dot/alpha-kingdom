@@ -86,12 +86,8 @@ export default function HelpCenter() {
   // Articles and categories must come from the same source, or the
   // category ids never match and every category looks empty. Empty
   // categories are hidden either way.
-  const allCategories = fromDb
-    ? (cats.data ?? [])
-    : LOCAL_FAQ_CATEGORIES;
-  const categories = allCategories.filter((c) =>
-    articles.some((a) => a.category_id === c.id),
-  );
+  const allCategories = fromDb ? (cats.data ?? []) : LOCAL_FAQ_CATEGORIES;
+  const categories = allCategories.filter((c) => articles.some((a) => a.category_id === c.id));
   const shown = cat ? articles.filter((a) => a.category_id === cat) : articles;
   const hits = query.trim() ? searchLocalFaq(query, lang, articles) : null;
   const results = hits?.slice(page * PAGE, page * PAGE + PAGE);
@@ -118,6 +114,17 @@ export default function HelpCenter() {
     setQuery(input);
   }
 
+  function clearSearch() {
+    setInput('');
+    setQuery('');
+    setPage(0);
+  }
+
+  function showAll() {
+    clearSearch();
+    setCat('');
+  }
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{t('help.title')}</h1>
@@ -130,6 +137,16 @@ export default function HelpCenter() {
           aria-label={t('common.search')}
         />
         <button className="btn btn-gold shrink-0">{t('common.search')}</button>
+        {(input || query) && (
+          <button type="button" className="btn btn-ghost shrink-0" onClick={clearSearch}>
+            {t('common.clear')}
+          </button>
+        )}
+        {(input || query || cat) && (
+          <button type="button" className="btn btn-ghost shrink-0" onClick={showAll}>
+            {t('help.showAll')}
+          </button>
+        )}
       </form>
 
       {query && (

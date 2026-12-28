@@ -115,6 +115,24 @@ export const POSITION_ORDER: Record<string, number> = {
 };
 export const positionByKey = (key: string) => ALL_POSITIONS.find((p) => p.key === key);
 
+// The member's highest guild seat, for their profile badge. Guild
+// positions live in guild_positions, not user_roles, so the profile
+// must read them or an assignment never shows there.
+export function topPositionName(
+  rows: Array<{ guild_slug: string; position_key: string }>,
+  lang: string,
+): string {
+  const top = [...rows]
+    .filter((r) => positionByKey(r.position_key))
+    .sort(
+      (a, b) =>
+        (POSITION_ORDER[a.position_key] ?? 99) - (POSITION_ORDER[b.position_key] ?? 99),
+    )[0];
+  if (!top) return '';
+  const pos = positionByKey(top.position_key)!;
+  return lang === 'ar' ? pos.name_ar : pos.name_en;
+}
+
 // slug -> position key -> holder names (president edits kept on this device
 // until the database table is there)
 export type PositionHolders = Record<string, Record<string, string[]>>;
@@ -167,6 +185,22 @@ export async function fetchDbHolders(): Promise<PositionHolders | null> {
   return out;
 }
 
+// Only a registered member can hold a position, by their current
+// username. A random name or an old display nickname is refused here
+// and again on the server, so no free-text holder is ever stored.
+async function registeredUsername(name: string): Promise<string> {
+  const clean = name.trim();
+  const pattern = clean.replace(/[\\%_]/g, (c) => `\\${c}`);
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('username')
+    .ilike('username', pattern)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data?.username) throw new Error('member_not_registered');
+  return data.username as string;
+}
+
 // Add or remove one holder. A one-person seat replaces its old holder.
 // The database decides first; a refused change is reported, not hidden
 // behind a local-only edit nobody else can see.
@@ -176,22 +210,32 @@ export async function setHolder(
   name: string,
   remove: boolean,
 ): Promise<PositionHolders> {
+  const holder = remove ? name.trim() : await registeredUsername(name);
   const local = localHolders();
   const db = await fetchDbHolders();
   const current = holdersFor(slug, position, local, db);
   const next = remove
-    ? current.filter((n) => n !== name)
+    ? current.filter((n) => n !== holder)
     : position.multi
-      ? [...new Set([...current, name])]
-      : [name];
+      ? [...new Set([...current, holder])]
+      : [holder];
   const { error } = await supabase.rpc('set_guild_position', {
     p_guild_slug: slug,
     p_position_key: position.key,
-    p_holder_name: name,
+    p_holder_name: holder,
     p_remove: remove,
     p_replace: !remove && !position.multi,
   });
-  if (error && !backendDown(error)) throw error;
+  // Removing a stale local holder may finish on this device, but an
+  // assignment the server refused must never look done.
+  if (error && !(remove && backendDown(error))) throw error;
+  if (!remove) {
+    // "Done" only once the holder is really visible in the shared list.
+    const saved = await fetchDbHolders();
+    if (!saved?.[slug]?.[position.key]?.includes(holder)) {
+      throw new Error('position_not_saved');
+    }
+  }
   local[slug] = { ...(local[slug] ?? {}), [position.key]: next };
   saveLocalHolders(local);
   return local;

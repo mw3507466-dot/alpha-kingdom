@@ -7,7 +7,7 @@ import { errorText } from '../lib/errors';
 import { fmtDate, fmtNumber } from '../lib/format';
 import type { TxRow } from '../types/models';
 import { loadProgress } from '../lib/progress';
-import { backendDown, localAccounts, nameKey } from '../lib/localAccounts';
+import { localAccounts, nameKey } from '../lib/localAccounts';
 import { listLedger, parseAmount, transferLocal } from '../lib/localContent';
 
 // Re-exported so other pages can put a line in a member's wallet history
@@ -71,20 +71,15 @@ export default function Wallet() {
       if (isLocal) {
         sendLocal(n);
       } else {
-        try {
-          await unwrap<string>(
-            supabase.rpc('transfer_funds', {
-              p_recipient_username: to.trim(),
-              p_amount: n,
-              p_idempotency_key: key,
-            }),
-          );
-        } catch (x) {
-          // No database yet: move the points between the accounts on this
-          // device instead of refusing the transfer outright.
-          if (!backendDown(x)) throw x;
-          sendLocal(n);
-        }
+        // A server account never falls back to a device transfer: the
+        // server balance would stay put and the points could move twice.
+        await unwrap<string>(
+          supabase.rpc('transfer_funds', {
+            p_recipient_username: to.trim(),
+            p_amount: n,
+            p_idempotency_key: key,
+          }),
+        );
       }
       setMsg({ ok: true, text: t('wallet.success') });
       setTo('');

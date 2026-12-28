@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '../lib/supabase';
+import { supabase, unwrap } from '../lib/supabase';
+import { useQuery } from '../hooks/useQuery';
 import { useAuth } from '../features/auth/AuthContext';
 import { fmtDay, fmtNumber } from '../lib/format';
-import { ACHIEVEMENTS, EVENTS, TASKS, eventWeek, periodKey } from '../lib/rewards';
+import { ACHIEVEMENTS, EVENTS, TASKS, eventWeek, periodKey, taskDestination } from '../lib/rewards';
 import { loadProgress, saveProgress, type Progress } from '../lib/progress';
 import { cairoDay, mondayOf } from '../lib/daily';
 import { addLedger, listLedger, stampedToday } from '../lib/localContent';
 import { adoptServerBalance } from '../lib/walletSync';
-import { errorText, isBackendDown } from '../lib/errors';
+import { errorText } from '../lib/errors';
 
 interface GameResult {
   bet: number;
@@ -31,6 +32,18 @@ export default function Rewards() {
   }, [uid]);
 
   const loginNeeded = t('rewards.loginNeeded');
+
+  // The branch task opens the member's own branch: the pending slug when
+  // there is one, otherwise look the slug up from the branch id.
+  const guildId = profile?.guild_id ?? '';
+  const guildSlugQuery = useQuery(`rewards-guild:${guildId}`, async () => {
+    if (!guildId) return '';
+    const rows = await unwrap<Array<{ slug: string }>>(
+      supabase.from('guilds').select('slug').eq('id', guildId).limit(1),
+    ).catch(() => [] as Array<{ slug: string }>);
+    return rows[0]?.slug ?? '';
+  });
+  const guildSlug = profile?.pending_guild_slug || guildSlugQuery.data || null;
 
   function update(next: Progress) {
     setProgress(next);
@@ -125,7 +138,7 @@ export default function Rewards() {
       p_title: title,
     });
     if (uid.startsWith('local-')) return;
-    if (error && !isBackendDown(error.message) && !error.message.includes('already_claimed')) {
+    if (error && !error.message.includes('already_claimed')) {
       saveProgress(uid, progress); // refused: undo the claim on this device
       addLedger(uid, -reward, 'reward', key);
       setMsg({ ok: false, text: errorText(error.message, t) });
@@ -160,9 +173,7 @@ export default function Rewards() {
         <h1 className="text-3xl font-bold brand">{t('rewards.title')}</h1>
         <div className="card text-center">
           <p className="muted text-sm">{t('games.balance')}</p>
-          <p className="text-3xl brand">
-            {session ? `${fmtNumber(progress.balance, i18n.language)} 🪙` : '—'}
-          </p>
+          <p className="text-3xl brand">{`${fmtNumber(progress.balance, i18n.language)} 🪙`}</p>
           {session && progress.title && <p className="badge mt-1">{progress.title}</p>}
         </div>
       </div>
@@ -185,7 +196,9 @@ export default function Rewards() {
         <div className="grid gap-3 sm:grid-cols-2">
           {TASKS.map((task) => {
             const stamp = `${task.key}:${periodKey(task.period)}`;
-            const done = Boolean(session) && progress.claimedTasks.includes(stamp);
+            const claimed = Boolean(session) && progress.claimedTasks.includes(stamp);
+            const done = claimed;
+            const ready = Boolean(session) && !claimed && taskDone(task.key);
             return (
               <article key={task.key} className="card flex items-center justify-between gap-3">
                 <div>
@@ -199,13 +212,26 @@ export default function Rewards() {
                     {t(`rewards.${task.period}`)} · +{task.reward} 🪙
                   </p>
                 </div>
-                <button
-                  className="btn btn-gold"
-                  disabled={done}
-                  onClick={() => void claim('task', task.key, task.reward)}
-                >
-                  {done ? t('rewards.done') : t('rewards.claim')}
-                </button>
+                {claimed ? (
+                  <button className="btn btn-gold" disabled>
+                    {t('rewards.done')}
+                  </button>
+                ) : ready ? (
+                  <button
+                    className="btn btn-gold"
+                    onClick={() => void claim('task', task.key, task.reward)}
+                  >
+                    {t('rewards.claim')}
+                  </button>
+                ) : session ? (
+                  <Link className="btn btn-gold" to={taskDestination(task, guildSlug)}>
+                    {t('rewards.do')}
+                  </Link>
+                ) : (
+                  <button className="btn btn-gold" disabled title={loginNeeded}>
+                    {t('nav.login')}
+                  </button>
+                )}
               </article>
             );
           })}
@@ -231,16 +257,19 @@ export default function Rewards() {
                 </div>
                 <button
                   className="btn btn-gold"
-                  disabled={done || (Boolean(session) && !open)}
+                  disabled={!session || done || !open}
+                  title={!session ? loginNeeded : undefined}
                   onClick={() =>
                     void claim('achievement', a.key, a.reward, (ar ? a.titleAr : a.titleEn) ?? '')
                   }
                 >
                   {done
                     ? t('rewards.done')
-                    : open || !session
-                      ? t('rewards.claim')
-                      : t('rewards.locked')}
+                    : !session
+                      ? t('nav.login')
+                      : open
+                        ? t('rewards.claim')
+                        : t('rewards.locked')}
                 </button>
               </article>
             );

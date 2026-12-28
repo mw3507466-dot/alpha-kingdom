@@ -20,37 +20,47 @@ export default function Members() {
     unwrap<Guild[]>(supabase.from('guilds').select('*').order('name')),
   );
   const clean = sanitizeSearch(term);
-  const q = useQuery(`members:${clean}:${guild}`, async () => {
+  const q = useQuery(`members:${clean}:${guild}:${guilds.data?.length ?? 0}`, async () => {
     const chosen = guildOptions(guilds.data).find((g) => g.slug === guild);
     const guildId = chosen && !chosen.id.startsWith('official-') ? chosen.id : '';
-    const fromDb = async (): Promise<MemberRow[]> => {
-      let query = supabase
-        .from('profiles')
-        .select(
-          'id, username, anime_nickname, title, avatar_url, last_seen, guilds(name), rank_definitions(*)',
-        )
-        .order('anime_nickname')
-        .limit(50);
-      if (clean) query = query.or(`username.ilike."%${clean}%",anime_nickname.ilike."%${clean}%"`);
-      if (guildId) query = query.eq('guild_id', guildId);
-      try {
-        return await unwrap<MemberRow[]>(query);
-      } catch {
-        // title column arrives with the president/admin migration
-        let plain = supabase
+    // Never swallow a server failure into an empty list: that made the
+    // directory show only this device's local account as if it were
+    // everyone. The caller shows a clear error with a retry instead.
+    const fromDb = async (): Promise<{ rows: MemberRow[]; serverFailed: boolean }> => {
+      const build = (cols: string) => {
+        let query = supabase
           .from('profiles')
-          .select(
-            'id, username, anime_nickname, avatar_url, last_seen, guilds(name), rank_definitions(*)',
-          )
+          .select(cols)
+          .neq('status', 'banned')
           .order('anime_nickname')
           .limit(50);
         if (clean)
-          plain = plain.or(`username.ilike."%${clean}%",anime_nickname.ilike."%${clean}%"`);
-        if (guildId) plain = plain.eq('guild_id', guildId);
-        return unwrap<MemberRow[]>(plain).catch(() => [] as MemberRow[]);
+          query = query.or(`username.ilike."%${clean}%",anime_nickname.ilike."%${clean}%"`);
+        if (guildId) query = query.eq('guild_id', guildId);
+        return query;
+      };
+      try {
+        const rows = await unwrap<MemberRow[]>(
+          build(
+            'id, username, anime_nickname, title, avatar_url, last_seen, guild_id, rank_id, status, guilds(name), rank_definitions(*)',
+          ),
+        );
+        return { rows, serverFailed: false };
+      } catch {
+        // Older database without the newer columns: read what exists.
+        try {
+          const rows = await unwrap<MemberRow[]>(
+            build(
+              'id, username, anime_nickname, avatar_url, last_seen, guild_id, rank_id, guilds(name), rank_definitions(*)',
+            ),
+          );
+          return { rows, serverFailed: false };
+        } catch {
+          return { rows: [], serverFailed: true };
+        }
       }
     };
-    const rows = await fromDb();
+    const { rows, serverFailed } = await fromDb();
     const counts = await unwrap<Array<{ user_id: string; total: number }>>(
       supabase.rpc('report_counts'),
     ).catch(() => [] as Array<{ user_id: string; total: number }>);
@@ -88,14 +98,24 @@ export default function Members() {
         rank_definitions: localRankFor(a.username),
       });
     }
-    return rows;
+    return { rows, serverFailed };
   });
+  const members = q.data?.rows;
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">
         {t('members.title')}
-        {q.data ? ` (${q.data.length})` : ''}
+        {members && !q.data?.serverFailed ? ` (${members.length})` : ''}
       </h1>
+      {q.loading && !members && <p className="muted">{t('common.loading')}</p>}
+      {q.data?.serverFailed && (
+        <div className="card" role="alert">
+          <p className="error">{t('members.serverError')}</p>
+          <button className="btn btn-gold mt-2" onClick={() => q.reload()}>
+            {t('members.retry')}
+          </button>
+        </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <input
           className="input"
@@ -118,9 +138,11 @@ export default function Members() {
           ))}
         </select>
       </div>
-      {q.data?.length === 0 && <p className="muted">{t('common.empty')}</p>}
+      {members?.length === 0 && !q.data?.serverFailed && (
+        <p className="muted">{t('common.empty')}</p>
+      )}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {q.data?.map((m) => (
+        {members?.map((m) => (
           <Link
             key={m.id}
             to={`/members/${encodeURIComponent(m.username)}`}
@@ -150,11 +172,11 @@ export default function Members() {
                 {m.rank_definitions ? ` · ${m.rank_definitions.level}` : ''}
               </span>
               {m.last_seen && Date.now() - new Date(m.last_seen).getTime() < 120000 && (
-                <span className="badge">🟢 فاتح دلوقتي</span>
+                <span className="badge">🟢 {t('guilds.activeNow')}</span>
               )}
               <span className="badge">🚩 {t('profile.reportsCount')}: {m.reports ?? 0}</span>
               {typeof m.points === 'number' && (
-                <span className="badge">🪙 {m.points.toLocaleString('ar-EG')}</span>
+                <span className="badge">🪙 {m.points.toLocaleString(i18n.language === 'ar' ? 'ar-EG' : 'en-GB')}</span>
               )}
             </div>
           </Link>

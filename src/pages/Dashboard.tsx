@@ -10,7 +10,7 @@ import { GUILD_FLAGS, guildDisplayName, officialGuildName } from '../lib/guilds'
 import { fetchKingdom } from '../lib/guildData';
 import { loadProgress } from '../lib/progress';
 import { localRankFor } from '../lib/localAdmin';
-import { listLocalNews, mergeNews, stampToday } from '../lib/localContent';
+import { listLocalNews, mergeNews } from '../lib/localContent';
 import DailyBanner from './DailyBanner';
 import DailyQuestion from './DailyQuestion';
 import OnboardingCard from './OnboardingCard';
@@ -55,11 +55,6 @@ export default function Dashboard() {
     return { rank, guild, wallet, news, memberCount: kingdom?.totalRegistered ?? 0 };
   });
 
-  // Opening the dashboard with a branch chosen counts as visiting it.
-  const guildSlug = profile?.pending_guild_slug ?? null;
-  useEffect(() => {
-    if (uid && (guildSlug || profile?.guild_id)) stampToday(uid, 'visit_branch');
-  }, [uid, guildSlug, profile?.guild_id]);
 
   // A claim anywhere (the banner below, the games page) refreshes the cards.
   useEffect(() => {

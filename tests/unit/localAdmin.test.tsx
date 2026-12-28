@@ -49,7 +49,7 @@ beforeAll(() => {
 beforeEach(() => localStorage.clear());
 
 describe('admin lists before the database is set up', () => {
-  it('branch choices are the seven official sections with flags', () => {
+  it('branch choices are the six official sections with flags', () => {
     const choices = guildOptions([]);
     expect(choices.map((g) => g.slug)).toEqual([
       'zero',
@@ -58,7 +58,6 @@ describe('admin lists before the database is set up', () => {
       'eclipse',
       'stellar',
       'nova',
-      'programmers',
     ]);
     expect(`${GUILD_FLAGS} ${guildDisplayName(choices[0].name)}`).toBe('🇲🇦 🇪🇬 『 A.L.F. ♛ ZERO 』');
   });
@@ -120,9 +119,9 @@ describe('admin lists before the database is set up', () => {
     // Branch-admins select: placeholder + the seven sections.
     const branchSelects = await screen.findAllByLabelText('القسم');
     const branchSelect = branchSelects[0] as HTMLSelectElement;
-    await waitFor(() => expect(branchSelect.options.length).toBe(8));
+    await waitFor(() => expect(branchSelect.options.length).toBe(7));
     expect(branchSelect.options[1].textContent).toContain('『 A.L.F. ♛ ZERO 』');
-    expect(branchSelect.options[7].textContent).toContain('قسم المبرمجين');
+    expect(branchSelect.options[6].textContent).toContain('NOVA');
 
     // Administrative-positions select lists the seats, not just "المنصب".
     const roleSelect = screen.getAllByLabelText('المنصب')[0] as HTMLSelectElement;

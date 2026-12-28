@@ -101,6 +101,7 @@ export default function Reports() {
           id="ru"
           className="input"
           maxLength={60}
+          required
           value={user}
           onChange={(e) => setUser(e.target.value)}
         />

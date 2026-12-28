@@ -82,7 +82,10 @@ export default function DailyQuestion() {
     setBusy(false);
   }
 
+  const [adding, setAdding] = useState(false);
   async function addQuestion() {
+    if (adding) return;
+    setAdding(true);
     const { error } = await supabase.rpc('add_daily_question', {
       p_question: draft.q,
       p_choices: draft.c,
@@ -90,6 +93,7 @@ export default function DailyQuestion() {
     });
     setMsg(error ? errorText(error.message, t) : ar ? 'اتضاف السؤال ✅' : 'Question added ✅');
     if (!error) setDraft({ q: '', c: ['', '', '', ''], a: 0 });
+    setAdding(false);
   }
 
   const d = q.data;
@@ -181,7 +185,7 @@ export default function DailyQuestion() {
                 </label>
               </div>
             ))}
-            <button className="btn btn-gold" onClick={() => void addQuestion()}>
+            <button className="btn btn-gold" disabled={adding} onClick={() => void addQuestion()}>
               {ar ? 'ضيف السؤال' : 'Add question'}
             </button>
           </div>

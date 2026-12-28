@@ -116,7 +116,10 @@ export default function Settings() {
           theme,
         })
         .eq('id', profile!.id);
-      if (error) return setMsg({ ok: false, text: errorText(error, t) });
+      if (error) {
+        await refresh();
+        return setMsg({ ok: false, text: errorText(error, t) });
+      }
       applyLanguage(language);
       applyTheme(theme);
       setMsg({ ok: true, text: t('common.saved') });

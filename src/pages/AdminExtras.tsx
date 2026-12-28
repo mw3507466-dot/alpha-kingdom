@@ -34,7 +34,7 @@ import { OFFICIAL_GUILDS } from '../lib/guilds';
 export default function AdminExtras() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const { can, isPresident, profile } = useAuth();
+  const { can, isPresident, profile, roleKeys } = useAuth();
   const actor = profile?.username ?? '';
   const [err, setErr] = useState('');
   const [ok, setOk] = useState(false);
@@ -43,6 +43,53 @@ export default function AdminExtras() {
   void localTick;
   const feedbackRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState<Record<string, Partial<Contact>>>({});
+  // Shop service requests only the top four seats carry out.
+  const [canShopRequests, setCanShopRequests] = useState(
+    (roleKeys ?? []).some((k) =>
+      ['kingdom_founder', 'vice_kingdom_founder', 'founder', 'vice_founder',
+       'emperor', 'vice_emperor', 'president'].includes(k),
+    ),
+  );
+  // The two protected admins manage requests too; the server knows who they are.
+  useEffect(() => {
+    void supabase.rpc('can_manage_shop_requests').then(({ data }) => {
+      if (data === true) setCanShopRequests(true);
+    });
+  }, []);
+  const [shopRequests, setShopRequests] = useState<Array<{
+    id: string; item_key: string; price: number; detail: string | null;
+    created_at: string; profiles: { username: string } | null;
+  }>>([]);
+  const [shopTick, setShopTick] = useState(0);
+  useEffect(() => {
+    if (!canShopRequests) return;
+    void supabase
+      .from('shop_requests')
+      .select('id, item_key, price, detail, created_at, profiles(username)')
+      .eq('status', 'pending')
+      .order('created_at', { ascending: true })
+      .then(({ data }) => {
+        if (data) {
+          setShopRequests(
+            (data as unknown as Array<Record<string, unknown>>).map((r) => ({
+              id: String(r.id), item_key: String(r.item_key), price: Number(r.price),
+              detail: (r.detail as string | null) ?? null,
+              created_at: String(r.created_at),
+              profiles: Array.isArray(r.profiles)
+                ? ((r.profiles[0] as { username: string } | undefined) ?? null)
+                : ((r.profiles as { username: string } | null) ?? null),
+            })),
+          );
+        }
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canShopRequests, shopTick]);
+  async function handleShopRequest(id: string, status: 'done' | 'rejected') {
+    const { error } = await supabase.rpc('handle_shop_request', { p_id: id, p_status: status });
+    if (error) { setErr(errorText(error.message, t)); return; }
+    setOk(true);
+    setShopTick((n) => n + 1);
+  }
   const [newContact, setNewContact] = useState({ label_ar: '', label_en: '', value: '', url: '' });
   const [links, setLinks] = useState<Record<string, string>>(() => {
     try {
@@ -340,6 +387,27 @@ export default function AdminExtras() {
         )}
       </div>
 
+      {canShopRequests && (
+        <section className="card space-y-3">
+          <h2 className="font-semibold">🛍️ {t('admin.shopRequests')}</h2>
+          {shopRequests.length === 0 && <p className="muted">{t('admin.shopNoRequests')}</p>}
+          {shopRequests.map((r) => (
+            <div key={r.id} className="flex flex-wrap items-center gap-2">
+              <span className="flex-1">
+                {r.profiles?.username ?? '—'} — {{ title_change: lang === 'ar' ? 'تغيير اللقب' : 'Title change', guild_visit: lang === 'ar' ? 'زيارة القسم' : 'Branch visit', high_rank_meeting: lang === 'ar' ? 'مقابلة رتبة عليا' : 'High-rank meeting' }[r.item_key] ?? r.item_key}
+                {r.detail ? ` — ${r.detail}` : ''} ({r.price} 🪙)
+              </span>
+              <button className="btn btn-gold" onClick={() => void handleShopRequest(r.id, 'done')}>
+                {t('admin.shopDone')}
+              </button>
+              <button className="btn btn-ghost" onClick={() => void handleShopRequest(r.id, 'rejected')}>
+                {t('admin.shopReject')}
+              </button>
+            </div>
+          ))}
+        </section>
+      )}
+
       {isPresident && (
         <section className="card card-3d space-y-3">
           <h2 className="font-semibold">👑 {t('admin.positions')}</h2>
@@ -405,7 +473,7 @@ export default function AdminExtras() {
                   aria-label={`${t('admin.removeHolder')} ${name}`}
                   onClick={() => void removeHolder(name)}
                 >
-                  ✕
+                  {t('admin.removeHolder')} ✕
                 </button>
               </span>
             ))}

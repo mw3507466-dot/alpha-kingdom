@@ -13,8 +13,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     key: 'first_game',
     icon: '🎰',
-    ar: 'أول لعبة في الكازينو',
-    en: 'First casino game',
+    ar: 'أول لعبة في الألعاب',
+    en: 'First games play',
     reward: 20,
   },
   {
@@ -46,15 +46,19 @@ export interface TaskItem {
   en: string;
   reward: number;
   period: 'daily' | 'weekly';
+  // Where the «نفّذ» button takes the member to do the task.
+  // visit_branch has none here: it depends on the member's own branch.
+  to?: string;
 }
 export const TASKS: TaskItem[] = [
   {
     key: 'play_game',
     icon: '🎲',
-    ar: 'العب لعبة واحدة في الكازينو',
-    en: 'Play one casino game',
+    ar: 'العب لعبة واحدة في الألعاب',
+    en: 'Play one game',
     reward: 15,
     period: 'daily',
+    to: '/games',
   },
   {
     key: 'visit_branch',
@@ -71,6 +75,7 @@ export const TASKS: TaskItem[] = [
     en: 'Read the kingdom news',
     reward: 10,
     period: 'daily',
+    to: '/news',
   },
   {
     key: 'win_3',
@@ -79,6 +84,7 @@ export const TASKS: TaskItem[] = [
     en: 'Win 3 games',
     reward: 60,
     period: 'weekly',
+    to: '/games',
   },
   {
     key: 'transfer',
@@ -87,6 +93,7 @@ export const TASKS: TaskItem[] = [
     en: 'Send points to a member',
     reward: 30,
     period: 'weekly',
+    to: '/wallet',
   },
 ];
 
@@ -99,10 +106,10 @@ export interface KingdomEvent {
 }
 export const EVENTS: KingdomEvent[] = [
   {
-    key: 'casino_night',
+    key: 'games_night',
     icon: '🎰',
-    ar: 'ليلة الكازينو: أعلى ربح الليلة ياخد الجائزة',
-    en: 'Casino night: biggest win takes the prize',
+    ar: 'ليلة الألعاب: أعلى ربح الليلة ياخد الجائزة',
+    en: 'Games night: biggest win takes the prize',
     prize: 500,
   },
   {
@@ -140,6 +147,13 @@ export const SHOP: ShopItem[] = [
     price: 5000,
   },
 ];
+
+// The page where a task is actually done. The branch task opens the
+// member's own branch when we know it, otherwise the branches list.
+export function taskDestination(task: TaskItem, guildSlug?: string | null): string {
+  if (task.key === 'visit_branch') return guildSlug ? `/guilds/${guildSlug}` : '/guilds';
+  return task.to ?? '/rewards';
+}
 
 // Task periods turn over on Cairo time, like the daily streak: a daily
 // task resets at Cairo midnight and a weekly one on Monday.

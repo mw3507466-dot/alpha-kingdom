@@ -2,7 +2,7 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AuthProvider } from '../features/auth/AuthContext';
 import AppLayout from '../layouts/AppLayout';
-import { RequireAdminArea, RequireAuth, RequireLogin } from './guards';
+import { RequireAdminArea, RequireAuth, RequireProtected } from './guards';
 import Home from '../pages/Home';
 import Login from '../pages/Login';
 import Register from '../pages/Register';
@@ -15,10 +15,12 @@ import Ranks from '../pages/Ranks';
 import News from '../pages/News';
 import Wallet from '../pages/Wallet';
 import Support from '../pages/Support';
+import Programmers from '../pages/Programmers';
 import HelpCenter from '../pages/HelpCenter';
 import Notifications from '../pages/Notifications';
 import Settings from '../pages/Settings';
 import Admin from '../pages/Admin';
+import Control from '../pages/Control';
 import Reports from '../pages/Reports';
 import Leadership from '../pages/Leadership';
 import Rules from '../pages/Rules';
@@ -50,14 +52,7 @@ export default function App() {
             <Route path="register" element={<Register />} />
             <Route path="forgot-password" element={<ForgotPassword />} />
             <Route path="reset-password" element={<ResetPassword />} />
-            <Route
-              path="guilds"
-              element={
-                <RequireLogin>
-                  <GuildDirectory />
-                </RequireLogin>
-              }
-            />
+            <Route path="guilds" element={<GuildDirectory />} />
             <Route path="ranks" element={<Ranks />} />
             <Route path="games" element={<Games />} />
             <Route path="rewards" element={<Rewards />} />
@@ -65,6 +60,7 @@ export default function App() {
             <Route path="assistant" element={<Assistant />} />
             <Route path="help" element={<HelpCenter />} />
             <Route path="support" element={<Support />} />
+            <Route path="programmers" element={<Programmers />} />
             <Route
               path="dashboard"
               element={
@@ -73,14 +69,7 @@ export default function App() {
                 </RequireAuth>
               }
             />
-            <Route
-              path="guilds/:slug"
-              element={
-                <RequireLogin>
-                  <GuildPage />
-                </RequireLogin>
-              }
-            />
+            <Route path="guilds/:slug" element={<GuildPage />} />
             <Route path="members" element={<Members />} />
             <Route
               path="members/:username"
@@ -132,6 +121,16 @@ export default function App() {
                   <RequireAdminArea>
                     <Admin />
                   </RequireAdminArea>
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="control"
+              element={
+                <RequireAuth>
+                  <RequireProtected>
+                    <Control />
+                  </RequireProtected>
                 </RequireAuth>
               }
             />
