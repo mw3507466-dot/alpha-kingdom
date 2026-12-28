@@ -158,7 +158,7 @@ export default function Ranks() {
                     >
                       {r.anime_nickname || r.username}
                     </Link>
-                    <TalkButton userId={r.user_id} username={r.username} />
+                    <TalkButton userId={r.user_id} username={r.username} hasContact={r.has_contact} />
                   </div>
                 ))}
               </li>
@@ -191,7 +191,7 @@ export default function Ranks() {
                 <Link className="underline" to={`/members/${encodeURIComponent(r.username ?? '')}`}>
                   {r.anime_nickname || r.username}
                 </Link>
-                <TalkButton userId={r.user_id} username={r.username} />
+                <TalkButton userId={r.user_id} username={r.username} hasContact={r.has_contact} />
               </div>
             </li>
           ))}

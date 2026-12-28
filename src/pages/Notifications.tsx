@@ -97,6 +97,12 @@ export default function Notifications() {
       ...(n.type === 'title_granted' && !raw.title
         ? { title: lang === 'ar' ? 'من غير لقب' : 'no title' }
         : {}),
+      ...(n.type === 'rank_approved' && !raw.to_rank
+        ? {
+            from_rank: lang === 'ar' ? 'رتبتك القديمة' : 'your old rank',
+            to_rank: lang === 'ar' ? 'رتبة جديدة' : 'a new rank',
+          }
+        : {}),
     };
     return notificationText(n.type, params, (key, values) =>
       i18n.exists(key) ? t(key, values) : null,

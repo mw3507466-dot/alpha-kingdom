@@ -290,7 +290,7 @@
     "types": {
       "transfer_received": "You received {{amount}} from {{from}}.",
       "balance_adjusted": "Your balance was adjusted by {{delta}}.",
-      "rank_approved": "Your rank was updated.",
+      "rank_approved": "Your rank changed from {{from_rank}} to {{to_rank}}.",
       "rank_rejected": "Your rank request was rejected.",
       "sanction_issued": "A moderation action was applied to your account.",
       "unknown": "You have a new notification.",

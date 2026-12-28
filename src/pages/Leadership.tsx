@@ -17,7 +17,7 @@ function Holder({ row }: { row: LeaderRow }) {
       <Link className="underline" to={`/members/${encodeURIComponent(row.username ?? '')}`}>
         {row.anime_nickname || row.username}
       </Link>
-      <TalkButton userId={row.user_id} username={row.username} />
+      <TalkButton userId={row.user_id} username={row.username} hasContact={row.has_contact} />
     </div>
   );
 }

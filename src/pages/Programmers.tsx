@@ -36,7 +36,7 @@ export default function Programmers() {
                   {r.contact}
                 </p>
               ) : null}
-              <TalkButton userId={r.user_id} username={r.username} />
+              <TalkButton userId={r.user_id} username={r.username} hasContact={r.has_contact} />
             </div>
           ))}
         </div>

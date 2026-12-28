@@ -290,7 +290,7 @@
     "types": {
       "transfer_received": "استلمت {{amount}} من {{from}}.",
       "balance_adjusted": "تم تعديل رصيدك بمقدار {{delta}}.",
-      "rank_approved": "تم تحديث رتبتك.",
+      "rank_approved": "تم تغيير رتبتك من {{from_rank}} إلى {{to_rank}}.",
       "rank_rejected": "تم رفض طلب الرتبة.",
       "sanction_issued": "تم تطبيق إجراء إشرافي على حسابك.",
       "unknown": "لديك إشعار جديد.",

@@ -22,9 +22,11 @@ function whatsappHref(contact: string): string | null {
 export default function TalkButton({
   userId,
   username,
+  hasContact,
 }: {
   userId: string | null;
   username: string | null;
+  hasContact?: boolean | null;
 }) {
   const { t } = useTranslation();
   const { session, profile } = useAuth();
@@ -33,6 +35,8 @@ export default function TalkButton({
   const [contact, setContact] = useState('');
   if (!userId || !username) return null;
   if (profile && profile.username === username) return null;
+  // No number saved means no button at all, just «غير متوفر».
+  if (hasContact === false) return <span className="muted text-sm">{t('talk.unavailable')}</span>;
 
   async function talk() {
     if (!session) {

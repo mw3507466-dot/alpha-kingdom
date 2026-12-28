@@ -261,6 +261,7 @@ export interface LeaderRow {
   username: string | null;
   anime_nickname: string | null;
   contact: string | null;
+  has_contact?: boolean | null;
 }
 
 // The protected programmers sit at the very bottom of every list, as if
