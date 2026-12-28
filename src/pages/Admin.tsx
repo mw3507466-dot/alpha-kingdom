@@ -479,6 +479,22 @@ export default function Admin() {
     );
   const assignRank = () =>
     run(async () => {
+      // The same select carries every seat from the kingdom list, not
+      // only the numbered ladder: role:<key> grants that seat.
+      if (rankId.startsWith('role:')) {
+        const key = rankId.slice(5);
+        try {
+          await unwrap<null>(
+            supabase.rpc('grant_role', { p_user: await targetId(member), p_role_key: key }),
+          );
+        } catch (x) {
+          if (!backendGone(x)) throw x;
+          if (!findLocalMember(member)) throw new Error('local_user_not_found');
+          setLocalRole(member, key, false);
+          appendLocalAudit('grant_role', member.trim(), actor);
+        }
+        return;
+      }
       const local = () => {
         if (!findLocalMember(member)) throw new Error('local_user_not_found');
         const level = rankOptions(ranks.data).find((r) => r.id === rankId)?.level;
@@ -874,11 +890,20 @@ export default function Admin() {
                   onChange={(e) => setRankId(e.target.value)}
                 >
                   <option value="">{t('admin.rank')}</option>
-                  {rankOptions(ranks.data).map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {pickName(r, lang)}
-                    </option>
-                  ))}
+                  <optgroup label={lang === 'ar' ? 'المناصب والرتب العليا' : 'Seats and high ranks'}>
+                    {roleOptions(roles.data).map((r) => (
+                      <option key={r.id} value={`role:${r.key}`}>
+                        {pickName(r, lang)}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label={lang === 'ar' ? 'نظام الرتب' : 'Rank ladder'}>
+                    {rankOptions(ranks.data).map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {pickName(r, lang)}
+                      </option>
+                    ))}
+                  </optgroup>
                 </select>
                 <button
                   className="btn btn-gold"

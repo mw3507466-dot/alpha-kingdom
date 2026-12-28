@@ -4,13 +4,19 @@ import CopyName from '../components/CopyName';
 import { useTranslation } from 'react-i18next';
 import { supabase, unwrap } from '../lib/supabase';
 import { useQuery } from '../hooks/useQuery';
-import { fmtDay, fmtNumber, pickName } from '../lib/format';
+import { fmtDay, fmtNumber } from '../lib/format';
 import { useAuth } from '../features/auth/AuthContext';
 import type { Rank } from '../types/models';
 import { guildDisplayName, officialGuildName } from '../lib/guilds';
 import { localAccounts, nameKey } from '../lib/localAccounts';
 import { loadProgress } from '../lib/progress';
-import { isBranchAdmin, localRankFor, localReports, localRolesFor } from '../lib/localAdmin';
+import {
+  displayRankName,
+  isBranchAdmin,
+  localRankFor,
+  localReports,
+  localRolesFor,
+} from '../lib/localAdmin';
 import { HIERARCHY } from '../lib/roles';
 import { topPositionName } from '../lib/hierarchy';
 
@@ -114,19 +120,30 @@ export default function ProfilePage() {
           (r) => r.reported === p.username && r.status !== 'closed' && r.status !== 'rejected',
         ).length,
     );
-    const roleRows = await unwrap<Array<{ roles: { name_ar: string; name_en: string; level: number } | null }>>(
-      supabase.from('user_roles').select('roles(name_ar, name_en, level)').eq('user_id', p.id),
+    const roleRows = await unwrap<
+      Array<{ roles: { key: string; name_ar: string; name_en: string; level: number } | null }>
+    >(
+      supabase.from('user_roles').select('roles(key, name_ar, name_en, level)').eq('user_id', p.id),
     ).catch(() => []);
+    // Plain admin is a permission, not a title to show on a profile, and
+    // the protected programmers show as «المبرمجين», never president.
     const topRole = roleRows
       .map((r) => r.roles)
-      .filter(Boolean)
+      .filter((r) => r && r.key !== 'admin')
       .sort((a, b) => (a!.level ?? 99) - (b!.level ?? 99))[0];
+    const roleName = topRole
+      ? ['founder', 'president', 'vice_founder'].includes(topRole.key)
+        ? lang === 'ar'
+          ? 'المبرمجين'
+          : 'Programmers'
+        : lang === 'ar'
+          ? topRole.name_ar
+          : topRole.name_en
+      : '';
     const seatRows = await unwrap<Array<{ guild_slug: string; position_key: string }>>(
       supabase.from('guild_positions').select('guild_slug, position_key').eq('user_id', p.id),
     ).catch(() => []);
-    const position =
-      topPositionName(seatRows, lang) ||
-      (topRole ? (lang === 'ar' ? topRole.name_ar : topRole.name_en) : '');
+    const position = topPositionName(seatRows, lang) || roleName;
     return { p, hist, wallet, reports, position };
   });
   if (q.loading) return <p className="muted">{t('common.loading')}</p>;
@@ -172,7 +189,7 @@ export default function ProfilePage() {
             <span className="brand">
               {guildDisplayName(p.guilds?.name ?? officialGuildName(p.pending_guild_slug))}
             </span>{' '}
-            · {pickName(p.rank_definitions, lang)}
+            · {displayRankName(p.rank_definitions, lang)}
           </p>
           {position && (
             <p className="mt-1">
@@ -262,7 +279,7 @@ export default function ProfilePage() {
           <ul className="space-y-1">
             {hist.map((h) => (
               <li key={h.id}>
-                {pickName(h.rank_definitions, lang)}{' '}
+                {displayRankName(h.rank_definitions, lang)}{' '}
                 <span className="muted text-sm">— {fmtDay(h.created_at, lang)}</span>
               </li>
             ))}

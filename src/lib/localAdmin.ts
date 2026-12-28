@@ -91,6 +91,21 @@ export const rankOptions = (fromDb: Rank[] | null | undefined): Rank[] =>
     .map((r) => (r.level === 1 ? { ...r, name_ar: 'عضو', name_en: 'Member' } : r))
     .sort((a, b) => a.level - b.level);
 
+// Old database rows still carry the president/emperor ladder names.
+// They never reach the screen: the protected programmers are
+// «المبرمجين», and there is no president rank at all.
+export function displayRankName(
+  rank: Rank | null | undefined,
+  lang: string,
+): string {
+  if (!rank) return '';
+  const ar = rank.name_ar ?? '';
+  if (ar.includes('رئيس') || (rank.name_en ?? '').toLowerCase().includes('president'))
+    return lang === 'ar' ? 'المبرمجين' : 'Programmers';
+  if (rank.level <= 1) return lang === 'ar' ? 'عضو' : 'Member';
+  return lang === 'ar' ? ar : (rank.name_en ?? ar);
+}
+
 const BRANCH_ADMINS_KEY = 'ak-branch-admins';
 const ROLES_KEY = 'ak-local-roles';
 const RANKS_KEY = 'ak-local-ranks';

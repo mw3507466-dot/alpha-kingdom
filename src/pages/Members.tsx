@@ -4,12 +4,17 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase, unwrap } from '../lib/supabase';
 import { useQuery } from '../hooks/useQuery';
-import { pickName } from '../lib/format';
 import { sanitizeSearch } from '../utils/text';
 import type { Guild, MemberRow } from '../types/models';
 import { guildDisplayName, guildOptions, officialGuildName } from '../lib/guilds';
 import { localAccounts, nameKey } from '../lib/localAccounts';
-import { isBranchAdmin, localRankFor, localReports, localRolesFor } from '../lib/localAdmin';
+import {
+  displayRankName,
+  isBranchAdmin,
+  localRankFor,
+  localReports,
+  localRolesFor,
+} from '../lib/localAdmin';
 import { loadProgress } from '../lib/progress';
 
 export default function Members() {
@@ -168,8 +173,10 @@ export default function Members() {
             <div className="member-stats">
               <span className="badge">🏰 {guildDisplayName(m.guilds?.name) || '—'}</span>
               <span className="badge">
-                🎖️ {pickName(m.rank_definitions, i18n.language) || '—'}
-                {m.rank_definitions ? ` · ${m.rank_definitions.level}` : ''}
+                🎖️ {displayRankName(m.rank_definitions, i18n.language) || '—'}
+                {m.rank_definitions && m.rank_definitions.level > 1 && m.rank_definitions.level <= 8
+                  ? ` · ${m.rank_definitions.level - 1}`
+                  : ''}
               </span>
               {m.last_seen && Date.now() - new Date(m.last_seen).getTime() < 120000 && (
                 <span className="badge">🟢 {t('guilds.activeNow')}</span>

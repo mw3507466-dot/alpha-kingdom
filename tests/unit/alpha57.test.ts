@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HIERARCHY, topRoleName } from '../../src/lib/roles';
 import { POSITION_GROUPS, holdersByTitle, programmerRows, type LeaderRow } from '../../src/lib/hierarchy';
-import { LOCAL_RANKS, rankOptions, roleOptions } from '../../src/lib/localAdmin';
+import { LOCAL_RANKS, displayRankName, rankOptions, roleOptions } from '../../src/lib/localAdmin';
 import { mathReward, sequenceReward, typingReward } from '../../src/lib/skillGames';
 import ar from '../../src/locales/ar/common.json';
 
@@ -58,5 +58,27 @@ describe('support warning', () => {
     expect(ar.support.warning).toContain('هتاخد إنذار أو طرد مؤبد');
     expect(ar.support.warning).not.toContain('ممكن تاخد');
     expect(JSON.stringify(ar)).not.toContain('منصة الإعلانات');
+  });
+});
+
+describe('old president rows never reach the screen', () => {
+  it('shows programmers instead of president and member instead of level one', () => {
+    expect(
+      displayRankName({ id: 'x', level: 10, name_ar: 'الرئيس', name_en: 'President' }, 'ar'),
+    ).toBe('المبرمجين');
+    expect(displayRankName({ id: 'y', level: 1, name_ar: 'مشرف متدرب', name_en: 'Trainee' }, 'ar')).toBe(
+      'عضو',
+    );
+    expect(displayRankName(null, 'ar')).toBe('');
+  });
+  it('admin seat list carries every kingdom seat', () => {
+    const keys = roleOptions([]).map((r) => r.key);
+    for (const key of [
+      'kingdom_founder', 'vice_kingdom_founder', 'emperor', 'vice_emperor', 'lord',
+      'vice_lord', 'marquis', 'vice_marquis', 'gorosei', 'dream_lord', 'vice_gorosei',
+      'count', 'vice_counts', 'yonko', 'quincy', 'sinoso', 'king', 'vice_kings',
+      'princes', 'vice_princes',
+    ])
+      expect(keys).toContain(key);
   });
 });

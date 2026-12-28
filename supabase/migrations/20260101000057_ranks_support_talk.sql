@@ -210,9 +210,11 @@ begin
   select nullif(trim(coalesce(contact, '')), '') into v_contact
   from profiles where id = p_user and status = 'active';
   if v_contact is null
-     or not (v_contact ~* '^https://(wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)/'
+     or not (v_contact ~* '^https://wa\.me/[0-9]{7,15}([?].*)?$'
+             or v_contact ~* '^https://api\.whatsapp\.com/send\?phone=[0-9]{7,15}([&].*)?$'
+             or v_contact ~* '^https://chat\.whatsapp\.com/[A-Za-z0-9]{10,}([?].*)?$'
              or v_contact ~ '^@[A-Za-z0-9._]{3,35}$'
-             or length(regexp_replace(v_contact, '\D', '', 'g')) between 7 and 15) then
+             or v_contact ~ '^\+?[0-9][0-9 -]{6,18}[0-9]$') then
     raise exception 'contact_unavailable';
   end if;
   if exists (select 1 from talk_contacts
