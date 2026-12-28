@@ -104,7 +104,7 @@ export default function AppLayout() {
               onClick={() => void setLang(lang === 'ar' ? 'en' : 'ar')}
               aria-label={t('nav.language')}
             >
-              <Languages size={16} /> {lang === 'ar' ? 'English' : 'العربية'}
+              <Languages size={16} /> <span className="btn-label">{lang === 'ar' ? 'English' : 'العربية'}</span>
             </button>
             <button
               className="btn btn-ghost"
@@ -127,7 +127,7 @@ export default function AppLayout() {
                   className="btn btn-ghost"
                   onClick={() => void signOut().then(() => nav('/'))}
                 >
-                  <LogOut size={16} /> {t('nav.logout')}
+                  <LogOut size={16} /> <span className="btn-label">{t('nav.logout')}</span>
                 </button>
               </>
             ) : (

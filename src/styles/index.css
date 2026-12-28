@@ -1742,6 +1742,7 @@ h3 {
   touch-action: manipulation;
 }
 @media (max-width: 899px) {
+  .app-header .btn-label { display: none; }
   .main-nav {
     display: none;
     flex-direction: column;
