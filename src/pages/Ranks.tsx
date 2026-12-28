@@ -13,7 +13,14 @@ import {
   localRankRequests,
 } from '../lib/localAdmin';
 import { nameKey } from '../lib/localAccounts';
-import { POSITION_GROUPS } from '../lib/hierarchy';
+import {
+  POSITION_GROUPS,
+  fetchLeadership,
+  holdersByTitle,
+  programmerRows,
+} from '../lib/hierarchy';
+import TalkButton from '../components/TalkButton';
+import { Link } from 'react-router-dom';
 
 interface Req {
   id: string;
@@ -55,8 +62,15 @@ export default function Ranks() {
   const [busy, setBusy] = useState(false);
   const [localTick, setLocalTick] = useState(0);
   void localTick;
+  const leaders = useQuery('leadership', fetchLeadership);
+  const byTitle = holdersByTitle(leaders.data ?? []);
+  const programmers = programmerRows(leaders.data ?? []);
   const dbRanks = ranks.data ?? [];
+  // The numbered ladder stops at admiral and sits last, under the
+  // sovereignty, gorosei and royal titles.
   const shown = (dbRanks.length > 0 ? dbRanks : LOCAL_RANKS)
+    .filter((r) => r.level <= 8)
+    .map((r) => (r.level === 1 ? { ...r, name_ar: 'عضو', name_en: 'Member' } : r))
     .slice()
     .sort((a, b) => a.level - b.level);
   const current =
@@ -64,7 +78,7 @@ export default function Ranks() {
     (profile ? localRankFor(profile.username) : null);
   const higher = shown.filter((r) => r.level > (current?.level ?? 0));
   // Requests kept on this device show next to the database ones, with the
-  // president's decision once he reviews them in the panel.
+  // founder's decision once he reviews them in the panel.
   const myLocal: Req[] = profile
     ? localRankRequests()
         .filter((r) => nameKey(r.username) === nameKey(profile.username))
@@ -92,7 +106,7 @@ export default function Ranks() {
     setBusy(true);
     try {
       if (target.startsWith('local-rank-')) {
-        // No database yet: keep the request on this device for the president.
+        // No database yet: keep the request on this device for the founder.
         addLocalRankRequest(profile?.username ?? '', target, reason);
       } else {
         try {
@@ -122,19 +136,6 @@ export default function Ranks() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{t('ranks.title')}</h1>
       <p className="muted">{t('ranks.intro')}</p>
-      <ol className="grid gap-2 sm:grid-cols-2">
-        {shown.map((r) => (
-          <li
-            key={r.id}
-            className={`card ${current && r.level === current.level ? 'border-[var(--gold)]' : ''}`}
-          >
-            {r.level - 1}. {pickName(r, lang)}
-            {current && r.level === current.level && (
-              <span className="badge ms-2">{t('dashboard.rank')}</span>
-            )}
-          </li>
-        ))}
-      </ol>
       {POSITION_GROUPS.map((group) => (
         <section key={group.key} className="card">
           <h2 className="brand text-xl">
@@ -143,12 +144,59 @@ export default function Ranks() {
           <ol className="grid gap-2 sm:grid-cols-2 mt-3">
             {group.positions.map((pos) => (
               <li key={pos.key} className="card">
-                {pos.icon} {lang === 'ar' ? pos.name_ar : pos.name_en}
+                <p>
+                  {pos.icon} {lang === 'ar' ? pos.name_ar : pos.name_en}
+                </p>
+                {(byTitle.get(pos.key) ?? []).map((r) => (
+                  <div
+                    key={`${pos.key}-${r.username}`}
+                    className="flex items-center justify-between gap-2 flex-wrap mt-1"
+                  >
+                    <Link
+                      className="underline"
+                      to={`/members/${encodeURIComponent(r.username ?? '')}`}
+                    >
+                      {r.anime_nickname || r.username}
+                    </Link>
+                    <TalkButton userId={r.user_id} username={r.username} />
+                  </div>
+                ))}
               </li>
             ))}
           </ol>
         </section>
       ))}
+      <section className="card">
+        <h2 className="brand text-xl">⚔️ {t('ranks.ladder')}</h2>
+        <ol className="grid gap-2 sm:grid-cols-2 mt-3">
+          {shown.map((r) => (
+            <li
+              key={r.id}
+              className={`card ${current && r.level === current.level ? 'border-[var(--gold)]' : ''}`}
+            >
+              {r.level - 1}. {pickName(r, lang)}
+              {current && r.level === current.level && (
+                <span className="badge ms-2">{t('dashboard.rank')}</span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section className="card">
+        <h2 className="brand text-xl">💻 {t('programmers.title')}</h2>
+        <ol className="grid gap-2 sm:grid-cols-2 mt-3">
+          {programmers.map((r) => (
+            <li key={r.username} className="card">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <Link className="underline" to={`/members/${encodeURIComponent(r.username ?? '')}`}>
+                  {r.anime_nickname || r.username}
+                </Link>
+                <TalkButton userId={r.user_id} username={r.username} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
       <section className="grid gap-3 sm:grid-cols-2">
         <article className="card">
           <h2 className="brand text-xl">👑 {t('ranks.founder')}</h2>

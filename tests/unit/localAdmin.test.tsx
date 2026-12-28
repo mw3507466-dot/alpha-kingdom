@@ -62,10 +62,9 @@ describe('admin lists before the database is set up', () => {
     expect(`${GUILD_FLAGS} ${guildDisplayName(choices[0].name)}`).toBe('🇲🇦 🇪🇬 『 A.L.F. ♛ ZERO 』');
   });
 
-  it('position structure holds 19 seats and role/rank lists are never empty', () => {
-    expect(ALL_POSITIONS).toHaveLength(19);
+  it('position structure holds 20 seats and role/rank lists are never empty', () => {
+    expect(ALL_POSITIONS).toHaveLength(20);
     expect(roleOptions([]).map((r) => r.key)).toEqual([
-      'vice_founder',
       'kingdom_founder',
       'vice_kingdom_founder',
       'emperor',
@@ -73,18 +72,33 @@ describe('admin lists before the database is set up', () => {
       'lord',
       'vice_lord',
       'marquis',
+      'vice_marquis',
+      'gorosei',
+      'dream_lord',
+      'vice_gorosei',
+      'count',
+      'vice_counts',
+      'yonko',
+      'quincy',
+      'sinoso',
+      'king',
+      'vice_kings',
+      'princes',
+      'vice_princes',
       'admiral',
       'admin',
     ]);
-    expect(rankOptions([])).toHaveLength(10);
+    // The ladder stops at admiral.
+    expect(rankOptions([])).toHaveLength(8);
+    expect(rankOptions([]).at(-1)?.name_ar).toBe('أدميرال');
     // Database rows win over the on-device list.
     const dbRole = [{ id: 'x', key: 'admin', name_ar: 'أدمن', name_en: 'Admin', level: 5 }];
     expect(roleOptions(dbRole).map((r) => r.key)).toContain('vice_kingdom_founder');
-    // The top seats always show as president / vice president.
+    // The programmers are never grantable from the panel.
     const dbVice = [
       { id: 'y', key: 'vice_founder', name_ar: 'نائب المؤسس', name_en: 'Vice Founder', level: 1 },
     ];
-    expect(roleOptions(dbVice)[0].name_ar).toBe('نائب الرئيس');
+    expect(roleOptions(dbVice).map((r) => r.key)).not.toContain('vice_founder');
   });
 
   it('branch admin, role and rank grants persist on the device', () => {
@@ -125,12 +139,12 @@ describe('admin lists before the database is set up', () => {
 
     // Administrative-positions select lists the seats, not just "المنصب".
     const roleSelect = screen.getAllByLabelText('المنصب')[0] as HTMLSelectElement;
-    await waitFor(() => expect(roleSelect.options.length).toBe(11));
+    await waitFor(() => expect(roleSelect.options.length).toBe(23));
     expect([...roleSelect.options].map((o) => o.textContent)).toContain('أدمن');
 
-    // Kingdom positions select (president section) lists all 19 seats.
+    // Kingdom positions select lists all 20 seats.
     const positionSelects = screen.getAllByLabelText('المنصب') as HTMLSelectElement[];
-    const kingdomPositions = positionSelects.find((s) => s.options.length === 19);
+    const kingdomPositions = positionSelects.find((s) => s.options.length === 20);
     expect(kingdomPositions).toBeTruthy();
 
     // Grant branch admin locally and see the chip + stored value.

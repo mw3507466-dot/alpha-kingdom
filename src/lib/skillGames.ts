@@ -1,9 +1,26 @@
 // Skill games: the better you play, the more virtual points you earn.
 import { cairoDay } from './daily';
 
-export type SkillGameKey = 'penalty' | 'target' | 'memory' | 'reaction' | 'dodge';
+export type SkillGameKey =
+  | 'penalty'
+  | 'target'
+  | 'memory'
+  | 'reaction'
+  | 'dodge'
+  | 'math'
+  | 'sequence'
+  | 'typing';
 
-export const SKILL_GAMES: SkillGameKey[] = ['penalty', 'target', 'memory', 'reaction', 'dodge'];
+export const SKILL_GAMES: SkillGameKey[] = [
+  'penalty',
+  'target',
+  'memory',
+  'reaction',
+  'dodge',
+  'math',
+  'sequence',
+  'typing',
+];
 export const SKILL_DAILY_CAP = 300;
 export const SKILL_REWARDED_ATTEMPTS = 5;
 export const SKILL_MAX_REWARD = 60;
@@ -137,4 +154,23 @@ export function finishSkillRun(
       records: [record, ...fresh.records].slice(0, 30),
     },
   };
+}
+
+// Math sprint: right answers pay, wrong ones and slow answers cost.
+export function mathReward(correct: number, wrong: number, seconds: number): number {
+  const raw = clamp(correct, 0, 30) * 4 - clamp(wrong, 0, 30) * 2 - Math.max(0, seconds - 30);
+  return clamp(Math.round(raw), 0, SKILL_MAX_REWARD);
+}
+
+// Colour sequence: every level you repeat cleanly is worth more.
+export function sequenceReward(level: number, mistakes: number): number {
+  const raw = clamp(level, 0, 12) * 6 - clamp(mistakes, 0, 5) * 4;
+  return clamp(Math.round(raw), 0, SKILL_MAX_REWARD);
+}
+
+// Typing: finished words pay, typos cost, speed adds a little.
+export function typingReward(words: number, typos: number, seconds: number): number {
+  const speed = seconds > 0 ? clamp(words, 0, 20) / seconds : 0;
+  const raw = clamp(words, 0, 20) * 3 - clamp(typos, 0, 40) + speed * 10;
+  return clamp(Math.round(raw), 0, SKILL_MAX_REWARD);
 }

@@ -7,7 +7,6 @@ import { useAuth } from '../features/auth/AuthContext';
 import { GUILD_FLAGS, guildDisplayName } from '../lib/guilds';
 import { emptyStats, fetchKingdom, type GuildMember, type GuildStats } from '../lib/guildData';
 import { HierarchySection, Tilt } from './Hierarchy';
-import { validWhatsappLink } from '../lib/localAdmin';
 import { stampToday } from '../lib/localContent';
 
 function StatsRow({ stats }: { stats: GuildStats }) {
@@ -144,30 +143,6 @@ export function GuildPage() {
         {GUILD_FLAGS} {guildDisplayName(g.name)}
       </h1>
       <p className="muted">{lang === 'ar' ? g.description_ar : g.description_en}</p>
-      {session &&
-        (() => {
-          let link = (g as { whatsapp_url?: string | null }).whatsapp_url ?? '';
-          if (!link) {
-            try {
-              link =
-                (
-                  JSON.parse(localStorage.getItem('ak-whatsapp-links') ?? '{}') as Record<
-                    string,
-                    string
-                  >
-                )[slug] ?? '';
-            } catch {
-              link = '';
-            }
-          }
-          return link && validWhatsappLink(link) ? (
-            <p className="mt-2">
-              <a className="btn btn-gold" href={link} target="_blank" rel="noopener noreferrer">
-                {t('guilds.joinWhatsapp')}
-              </a>
-            </p>
-          ) : null;
-        })()}
       <section className="card">
         <StatsRow stats={stats} />
         <p className="muted text-sm mt-2">{t('guilds.branchNote')}</p>

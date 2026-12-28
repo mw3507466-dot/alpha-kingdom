@@ -41,7 +41,7 @@ describe('rank structure', () => {
       'dreamland',
       'royal',
     ]);
-    expect(ALL_POSITIONS.length).toBe(19);
+    expect(ALL_POSITIONS.length).toBe(20);
   });
 
   it('ranks start empty in every branch', () => {

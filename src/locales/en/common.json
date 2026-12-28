@@ -93,7 +93,7 @@
     "chipAdmins": "Admins per branch",
     "chipRanks": "Ranks & titles",
     "chipSalary": "Salaries & points",
-    "presidentWelcome": "Welcome, President 👑",
+    "presidentWelcome": "Welcome, Founder 👑",
     "emailOptional": "Email (optional)",
     "nicknameOptional": "Anime nickname (optional)",
     "identifier": "Username or email",
@@ -127,7 +127,7 @@
     "shortcuts": "Shortcuts",
     "titleLabel": "Your title",
     "salary": "Your salary",
-    "president": "President",
+    "president": "Founder",
     "admin": "Admin"
   },
   "daily": {
@@ -164,7 +164,7 @@
     "enter": "Enter branch →",
     "emptyMembers": "No members in this branch yet, be the first to join 👑",
     "searchMembers": "Search branch members",
-    "presidentBadge": "👑 President",
+    "presidentBadge": "👑 Founder",
     "adminBadge": "🛡️ Admin",
     "activeNow": "Online now",
     "lastSeen": "Last seen {{when}}",
@@ -177,7 +177,7 @@
     "noResults": "Nobody with that name in this branch",
     "joinWhatsapp": "Join the branch WhatsApp group",
     "hierarchyTitle": "Rank Structure",
-    "hierarchyNote": "These seats exist in every branch, and only the president appoints their holders.",
+    "hierarchyNote": "These seats exist in every branch, and only the founder appoints their holders.",
     "positionOpen": "「 Open 」",
     "announcements": "📭 Announcements Platform",
     "newspaper": "📰 Kingdom Newspaper",
@@ -217,14 +217,15 @@
     "sent": "Request sent.",
     "myRequests": "My requests",
     "maxRank": "You already hold the highest rank.",
-    "founder": "President",
+    "founder": "Founder",
     "emperor": "Emperor",
     "founderPerk1": "Special gold crown and first place in every ranking",
     "founderPerk2": "Triple salary and rare titles to grant",
-    "founderPerk3": "Pinned president announcement and all permissions",
-    "emperorPerk1": "Special emperor badge, right after the president",
+    "founderPerk3": "Pinned founder announcement and all permissions",
+    "emperorPerk1": "Special emperor badge, right after the founder",
     "emperorPerk2": "Double salary and the highest game rewards",
-    "emperorPerk3": "Grant titles, pin announcements, president powers"
+    "emperorPerk3": "Grant titles, pin announcements, founder powers",
+    "ladder": "Rank Ladder"
   },
   "news": {
     "title": "News and announcements",
@@ -258,15 +259,18 @@
   },
   "programmers": {
     "title": "Programmers",
-    "note": "Programmer cards with their WhatsApp numbers and usernames. Contact is always started by you."
+    "note": "The programmers sit at the bottom as if they were weak, but they are the strongest and protected.",
+    "empty": "No programmers shown yet."
   },
   "support": {
-    "title": "Technical support and official contacts",
-    "note": "Contact is always started by you. This website cannot read, monitor, or send WhatsApp messages and has no access to WhatsApp groups.",
+    "title": "Technical Support",
+    "note": "Ordinary problems go through a report first. For a big problem, or a report nobody answered, talk to support.",
     "openWhatsapp": "WhatsApp",
-    "empty": "No contacts added yet. The president can add them from the admin panel.",
+    "empty": "No contacts added yet. The founder can add them from the admin panel.",
     "copyFailed": "Copy failed. Copy the value from the screen yourself.",
-    "loadFailed": "Could not load the cards from the server."
+    "loadFailed": "Could not load the cards from the server.",
+    "talk": "Talk to support",
+    "warning": "⚠️ If the problem is not worth it or not serious at all, you may get a warning."
   },
   "help": {
     "title": "Help Center",
@@ -294,15 +298,16 @@
       "sanction_issued": "A moderation action was applied to your account.",
       "unknown": "You have a new notification.",
       "warning_issued": "You received a warning from the administration.",
-      "kick_requested": "A kick request about you was sent to the president.",
-      "kick_approved": "The president approved the kick request.",
-      "kick_rejected": "The president rejected the kick request.",
+      "kick_requested": "A kick request about you was sent to the founder.",
+      "kick_approved": "The founder approved the kick request.",
+      "kick_rejected": "The founder rejected the kick request.",
       "salary_paid": "You received your salary of {{amount}}.",
       "title_granted": "Your title is now: {{title}}",
       "position_assigned": "You are now: {{position}}",
       "role_granted": "You were appointed to an admin role.",
       "news_published": "New kingdom news.",
-      "report_recorded": "🚩 A report was recorded against you by the administration. Reason: {{category}}. Your report count is now {{count}}."
+      "report_recorded": "🚩 A report was recorded against you by the administration. Reason: {{category}}. Your report count is now {{count}}.",
+      "report_stale_support": "Your report had no reply for two days. Talk to support from the button below."
     },
     "empty": "No notifications yet."
   },
@@ -348,7 +353,7 @@
     "grant": "Grant role",
     "revoke": "Revoke role",
     "done": "Done.",
-    "presidentTools": "President tools 👑",
+    "presidentTools": "Founder tools 👑",
     "adminTools": "Admin tools",
     "member": "Member",
     "reason": "Reason",
@@ -365,7 +370,7 @@
     "addMoney": "Add",
     "takeMoney": "Take",
     "warn": "Give warning",
-    "requestKick": "Request kick from president",
+    "requestKick": "Request kick from founder",
     "warnings": "Warnings",
     "kickRequests": "Kick requests",
     "requestedBy": "Requested by",
@@ -398,7 +403,7 @@
     "shopDone": "Done ✅",
     "shopReject": "Reject and refund",
     "shopNoRequests": "No pending requests.",
-    "positionsNote": "Only the president can add or remove position holders in each branch.",
+    "positionsNote": "Only the founder can add or remove position holders in each branch.",
     "position": "Position",
     "holderName": "Registered member username",
     "addHolder": "Add holder",
@@ -406,7 +411,8 @@
     "localMode": "The database is not set up yet, so every change here is saved on this device only until it is ready.",
     "noGuild": "No branch",
     "addContact": "Add contact",
-    "allGuilds": "All branches"
+    "allGuilds": "All branches",
+    "newspaperNote": "The kingdom newspaper group link, shown to everyone on the news page."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -416,7 +422,7 @@
     "self_transfer": "You cannot transfer to yourself.",
     "invalid_amount": "Enter a valid whole-number amount.",
     "account_restricted": "Your account is currently restricted.",
-    "founder_protected": "The President account is protected.",
+    "founder_protected": "The Founder account is protected.",
     "reason_required": "A reason is required.",
     "invalid_rank": "Choose a rank higher than your current one.",
     "request_pending": "You already have a pending request.",
@@ -427,13 +433,13 @@
     "email_not_confirmed": "Please verify your email first.",
     "member_not_in_guild": "This member does not belong to the selected guild.",
     "invalid_guild": "Invalid or archived guild.",
-    "founder_role_not_grantable": "The President role cannot be granted.",
+    "founder_role_not_grantable": "The Founder role cannot be granted.",
     "cannot_modify_self": "You cannot change your own roles.",
     "role_not_found": "Role not found.",
     "member_not_registered": "That member is not registered.",
     "position_not_saved": "The assignment was not saved, try again.",
     "user_not_found": "Member not found.",
-    "president_code_invalid": "Invalid president code.",
+    "president_code_invalid": "Invalid founder code.",
     "already_warned": "This member was warned recently.",
     "kick_request_pending": "A kick request for this member is already pending.",
     "salary_not_due": "This salary is not due yet.",
@@ -455,7 +461,9 @@
     "already_claimed": "You already claimed this step.",
     "already_requested": "You already have a pending request for this service.",
     "already_handled": "This request was already handled.",
-    "use_shop_request": "This service is requested from the shop."
+    "use_shop_request": "This service is requested from the shop.",
+    "contact_unavailable": "Not available",
+    "insufficient_balance": "Not enough coins."
   },
   "reports": {
     "title": "Submit a report",
@@ -562,7 +570,21 @@
     "crash": "You hit a rock",
     "history": "Latest results",
     "wheelOdds": "Wheel odds",
-    "skillRefused": "The server refused the skill reward; your server balance is unchanged."
+    "skillRefused": "The server refused the skill reward; your server balance is unchanged.",
+    "math": "🧮 Math Sprint",
+    "sequence": "🌈 Colour Sequence",
+    "typing": "⌨️ Fast Typing",
+    "mathHint": "Solve as many as you can in 45 seconds. Right answers pay, wrong ones cost.",
+    "sequenceHint": "Watch the colour sequence and repeat it in order. Each level is longer.",
+    "typingHint": "Type the word shown, fast and accurate. 10 words.",
+    "correct": "Correct",
+    "wrong": "Wrong",
+    "level": "Level",
+    "watch": "Watch…",
+    "yourTurn": "Your turn, repeat it",
+    "words": "Words",
+    "typeWord": "Type the word here",
+    "answer": "Answer"
   },
   "assistant": {
     "title": "Kingdom assistant 🤖",
@@ -638,5 +660,14 @@
     "when": "When",
     "reported": "Reported",
     "reporter": "Reporter"
+  },
+  "talk": {
+    "button": "Talk",
+    "unavailable": "Not available",
+    "insufficient": "Not enough coins, talking costs 5000.",
+    "sameUser": "You cannot talk to yourself.",
+    "failed": "Could not complete, try again.",
+    "loginFirst": "Log in first to talk.",
+    "contactIs": "WhatsApp:"
   }
 }

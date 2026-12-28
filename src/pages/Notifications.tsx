@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase, unwrap } from '../lib/supabase';
 import { useQuery } from '../hooks/useQuery';
@@ -13,6 +13,7 @@ import {
 import type { NotificationRow } from '../types/models';
 import { positionByKey } from '../lib/hierarchy';
 import { notificationParams, notificationText } from '../lib/notifications';
+import { SUPPORT_GROUP_URL } from '../components/SupportButton';
 
 export default function Notifications() {
   const { t, i18n } = useTranslation();
@@ -21,6 +22,12 @@ export default function Notifications() {
   const uid = session?.user.id ?? '';
   const [localTick, setLocalTick] = useState(0);
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!uid) return;
+    // A report with no reply for two days earns one support note.
+    void supabase.rpc('check_stale_reports').then(() => q.reload());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uid]);
   const q = useQuery(`notifs:${uid}`, () =>
     unwrap<NotificationRow[]>(
       supabase
@@ -108,6 +115,18 @@ export default function Notifications() {
         {items.map((n) => (
           <li key={n.id} className={`card ${n.is_read ? 'opacity-70' : 'border-[var(--gold)]'}`}>
             <p>{text(n)}</p>
+            {n.type === 'report_stale_support' && (
+              <p className="mt-2">
+                <a
+                  className="btn btn-gold"
+                  href={SUPPORT_GROUP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t('support.talk')}
+                </a>
+              </p>
+            )}
             <p className="muted text-sm">{fmtDate(n.created_at, lang)}</p>
             {!n.is_read && (
               <button className="btn btn-ghost mt-2" onClick={() => void markOne(n)}>

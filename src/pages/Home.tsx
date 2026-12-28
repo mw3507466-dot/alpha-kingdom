@@ -8,15 +8,6 @@ import { fmtNumber } from '../lib/format';
 import { Tilt } from './Hierarchy';
 import { useAuth } from '../features/auth/AuthContext';
 import DailyBanner from './DailyBanner';
-import { validWhatsappLink } from '../lib/localAdmin';
-
-function groupLinks(): Record<string, string> {
-  try {
-    return JSON.parse(localStorage.getItem('ak-group-links') ?? '{}') as Record<string, string>;
-  } catch {
-    return {};
-  }
-}
 
 export default function Home() {
   const { t, i18n } = useTranslation();
@@ -148,32 +139,6 @@ export default function Home() {
           })}
         </div>
       </section>
-      {(() => {
-        const links = groupLinks();
-        const rows: [string, string][] = [
-          [t('guilds.announcements'), links.announcements ?? ''],
-          [t('guilds.newspaper'), links.newspaper ?? ''],
-        ].filter(([, url]) => url && validWhatsappLink(url)) as [string, string][];
-        if (!rows.length) return null;
-        return (
-          <section className="card card-3d">
-            <h2 className="brand text-xl mb-3">🍀 {t('guilds.groupLinks')}</h2>
-            <div className="flex gap-2 flex-wrap">
-              {rows.map(([label, url]) => (
-                <a
-                  key={label}
-                  className="btn btn-gold"
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {label}
-                </a>
-              ))}
-            </div>
-          </section>
-        );
-      })()}
     </div>
   );
 }

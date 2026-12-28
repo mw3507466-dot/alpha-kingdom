@@ -5,15 +5,13 @@ import { useQuery } from '../hooks/useQuery';
 import { useAuth } from '../features/auth/AuthContext';
 import { errorText, isBackendDown } from '../lib/errors';
 import { fmtDate } from '../lib/format';
-import type { Contact, Guild } from '../types/models';
+import type { Guild } from '../types/models';
 import { GUILD_FLAGS, guildDisplayName, guildOptions } from '../lib/guilds';
 import {
   appendLocalAudit,
   findLocalMember,
   isGuildArchived,
-  localContacts,
   localSanctions,
-  saveLocalContact,
   setGuildArchived,
   validWhatsappLink,
 } from '../lib/localAdmin';
@@ -29,8 +27,9 @@ import {
   type PositionHolders,
 } from '../lib/hierarchy';
 import { OFFICIAL_GUILDS } from '../lib/guilds';
+import { fetchNewspaperLink, saveNewspaperLink } from '../lib/links';
 
-// Contacts, WhatsApp join links, the unified sanctions log and guild editing.
+// The newspaper link, the unified sanctions log and guild editing.
 export default function AdminExtras() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
@@ -42,7 +41,6 @@ export default function AdminExtras() {
   const [localTick, setLocalTick] = useState(0);
   void localTick;
   const feedbackRef = useRef<HTMLDivElement>(null);
-  const [draft, setDraft] = useState<Record<string, Partial<Contact>>>({});
   // Shop service requests only the top four seats carry out.
   const [canShopRequests, setCanShopRequests] = useState(
     (roleKeys ?? []).some((k) =>
@@ -90,24 +88,10 @@ export default function AdminExtras() {
     setOk(true);
     setShopTick((n) => n + 1);
   }
-  const [newContact, setNewContact] = useState({ label_ar: '', label_en: '', value: '', url: '' });
-  const [links, setLinks] = useState<Record<string, string>>(() => {
-    try {
-      return JSON.parse(localStorage.getItem('ak-whatsapp-links') ?? '{}') as Record<
-        string,
-        string
-      >;
-    } catch {
-      return {};
-    }
-  });
-  const [groupLinks, setGroupLinks] = useState<Record<string, string>>(() => {
-    try {
-      return JSON.parse(localStorage.getItem('ak-group-links') ?? '{}') as Record<string, string>;
-    } catch {
-      return {};
-    }
-  });
+  const [newspaper, setNewspaper] = useState('');
+  useEffect(() => {
+    void fetchNewspaperLink().then((value) => value && setNewspaper(value));
+  }, []);
   const [memberName, setMemberName] = useState('');
   const [memberGuild, setMemberGuild] = useState('');
 
@@ -115,15 +99,6 @@ export default function AdminExtras() {
     if (err || ok) feedbackRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
   }, [err, ok]);
 
-  const contacts = useQuery('admin-contacts', async () => {
-    try {
-      return await unwrap<Contact[]>(
-        supabase.from('support_contacts').select('*').order('sort_order'),
-      );
-    } catch {
-      return [] as Contact[];
-    }
-  });
   const guilds = useQuery('admin-extras-guilds', async () => {
     try {
       return await unwrap<Guild[]>(supabase.from('guilds').select('*').order('name'));
@@ -169,24 +144,6 @@ export default function AdminExtras() {
     return rows.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30);
   });
 
-  // A link already saved in the database shows in the box until the
-  // president replaces it with one kept on this device.
-  useEffect(() => {
-    const fromDb = (guilds.data ?? []) as Array<Guild & { whatsapp_url?: string | null }>;
-    if (fromDb.length === 0) return;
-    setLinks((current) => {
-      const next = { ...current };
-      let changed = false;
-      for (const g of fromDb) {
-        if (!next[g.slug]?.trim() && g.whatsapp_url) {
-          next[g.slug] = g.whatsapp_url;
-          changed = true;
-        }
-      }
-      return changed ? next : current;
-    });
-  }, [guilds.data]);
-
   async function run(action: () => Promise<unknown>, confirmText?: string) {
     if (busy) return;
     if (confirmText && !window.confirm(confirmText)) return;
@@ -204,87 +161,12 @@ export default function AdminExtras() {
     }
   }
 
-  const shownContacts: Contact[] = [
-    ...(contacts.data ?? []),
-    ...localContacts().filter((c) => !(contacts.data ?? []).some((d) => d.id === c.id)),
-  ];
-
-  const saveContact = (c: Contact) =>
+  const saveNewspaper = () =>
     run(async () => {
-      const d = draft[c.id] ?? {};
-      const next: Contact = {
-        ...c,
-        label_ar: d.label_ar ?? c.label_ar,
-        label_en: d.label_en ?? c.label_en,
-        value: d.value ?? c.value,
-        url: (d.url ?? c.url) || null,
-      };
-      if (c.id.startsWith('local-contact-')) {
-        saveLocalContact(next, actor);
-        return;
-      }
-      try {
-        await unwrap<null>(
-          supabase
-            .from('support_contacts')
-            .update({
-              label_ar: next.label_ar,
-              label_en: next.label_en,
-              value: next.value,
-              url: next.url,
-            })
-            .eq('id', c.id),
-        );
-        contacts.reload();
-      } catch (x) {
-        if (!isBackendDown(x)) throw x;
-        saveLocalContact({ ...next, id: undefined }, actor);
-      }
-    });
-
-  const addContact = () =>
-    run(async () => {
-      saveLocalContact(newContact, actor);
-      setNewContact({ label_ar: '', label_en: '', value: '', url: '' });
-    });
-
-  const saveLink = (slug: string) =>
-    run(async () => {
-      const value = (links[slug] ?? '').trim();
-      if (!validWhatsappLink(value)) throw new Error('invalid_url');
-      const next = { ...links, [slug]: value };
-      setLinks(next);
-      try {
-        localStorage.setItem('ak-whatsapp-links', JSON.stringify(next));
-      } catch {
-        /* ignore */
-      }
-      appendLocalAudit('whatsapp_link', slug, actor);
-      const guild = (guilds.data ?? []).find((g) => g.slug === slug);
-      if (guild) {
-        await supabase
-          .from('guilds')
-          .update({ whatsapp_url: value || null })
-          .eq('id', guild.id)
-          .then(
-            () => undefined,
-            () => undefined,
-          );
-      }
-    });
-
-  const saveGroupLink = (key: 'announcements' | 'newspaper') =>
-    run(async () => {
-      const value = (groupLinks[key] ?? '').trim();
-      if (!validWhatsappLink(value)) throw new Error('invalid_url');
-      const next = { ...groupLinks, [key]: value };
-      setGroupLinks(next);
-      try {
-        localStorage.setItem('ak-group-links', JSON.stringify(next));
-      } catch {
-        /* ignore */
-      }
-      appendLocalAudit('whatsapp_link', key, actor);
+      const value = newspaper.trim();
+      if (value && !validWhatsappLink(value)) throw new Error('invalid_url');
+      await saveNewspaperLink(value);
+      appendLocalAudit('whatsapp_link', 'newspaper', actor);
     });
 
   const moveMember = () =>
@@ -497,148 +379,18 @@ export default function AdminExtras() {
 
       {isPresident && (
         <section className="card space-y-3">
-          <h2 className="font-semibold">{t('admin.whatsappLinks')}</h2>
-          <p className="muted text-sm">{t('admin.whatsappNote')}</p>
-          {(['announcements', 'newspaper'] as const).map((key) => (
-            <div key={key} className="flex gap-2 flex-wrap items-center">
-              <span className="brand w-full sm:w-40">{t(`guilds.${key}`)}</span>
-              <input
-                className="input flex-1 min-w-0"
-                dir="ltr"
-                placeholder="https://chat.whatsapp.com/..."
-                aria-label={t(`guilds.${key}`)}
-                value={groupLinks[key] ?? ''}
-                onChange={(e) => setGroupLinks((l) => ({ ...l, [key]: e.target.value }))}
-              />
-              <button
-                className="btn btn-gold"
-                disabled={busy}
-                onClick={() => void saveGroupLink(key)}
-              >
-                {t('common.save')}
-              </button>
-            </div>
-          ))}
-          {guildOptions(guilds.data).map((g) => (
-            <div key={g.slug} className="flex gap-2 flex-wrap items-center">
-              <span className="brand w-full sm:w-40" dir="ltr">
-                {guildDisplayName(g.name)}
-              </span>
-              <input
-                className="input flex-1 min-w-0"
-                dir="ltr"
-                placeholder="https://chat.whatsapp.com/..."
-                aria-label={g.name}
-                value={links[g.slug] ?? ''}
-                onChange={(e) => setLinks((l) => ({ ...l, [g.slug]: e.target.value }))}
-              />
-              <button
-                className="btn btn-gold"
-                disabled={busy}
-                onClick={() => void saveLink(g.slug)}
-              >
-                {t('common.save')}
-              </button>
-            </div>
-          ))}
-        </section>
-      )}
-
-      {isPresident && (
-        <section className="card space-y-3">
-          <h2 className="font-semibold">{t('admin.contacts')}</h2>
-          {shownContacts.length === 0 && <p className="muted">{t('common.empty')}</p>}
-          {shownContacts.map((c) => (
-            <div key={c.id} className="grid gap-2 sm:grid-cols-5 items-end">
-              <input
-                className="input"
-                aria-label={t('admin.contactLabel')}
-                maxLength={60}
-                value={draft[c.id]?.label_ar ?? c.label_ar}
-                onChange={(e) =>
-                  setDraft((d) => ({ ...d, [c.id]: { ...d[c.id], label_ar: e.target.value } }))
-                }
-              />
-              <input
-                className="input"
-                aria-label={t('admin.contactLabel')}
-                maxLength={60}
-                dir="ltr"
-                value={draft[c.id]?.label_en ?? c.label_en}
-                onChange={(e) =>
-                  setDraft((d) => ({ ...d, [c.id]: { ...d[c.id], label_en: e.target.value } }))
-                }
-              />
-              <input
-                className="input"
-                aria-label={t('admin.contactValue')}
-                maxLength={120}
-                dir="ltr"
-                value={draft[c.id]?.value ?? c.value}
-                onChange={(e) =>
-                  setDraft((d) => ({ ...d, [c.id]: { ...d[c.id], value: e.target.value } }))
-                }
-              />
-              <input
-                className="input"
-                aria-label="URL"
-                placeholder="https://…"
-                dir="ltr"
-                value={draft[c.id]?.url ?? c.url ?? ''}
-                onChange={(e) =>
-                  setDraft((d) => ({ ...d, [c.id]: { ...d[c.id], url: e.target.value } }))
-                }
-              />
-              <button className="btn btn-gold" disabled={busy} onClick={() => void saveContact(c)}>
-                {t('common.save')}
-              </button>
-            </div>
-          ))}
-          <div className="grid gap-2 sm:grid-cols-5 items-end">
+          <h2 className="font-semibold">{t('guilds.newspaper')}</h2>
+          <p className="muted text-sm">{t('admin.newspaperNote')}</p>
+          <div className="flex gap-2 flex-wrap items-center">
             <input
-              className="input"
-              aria-label={t('admin.contactLabel')}
-              maxLength={60}
-              placeholder={t('admin.contactLabel')}
-              value={newContact.label_ar}
-              onChange={(e) => setNewContact((c) => ({ ...c, label_ar: e.target.value }))}
-            />
-            <input
-              className="input"
-              aria-label={t('admin.contactLabel')}
-              maxLength={60}
+              className="input flex-1 min-w-0"
               dir="ltr"
-              placeholder={t('admin.contactLabel')}
-              value={newContact.label_en}
-              onChange={(e) => setNewContact((c) => ({ ...c, label_en: e.target.value }))}
+              placeholder="https://chat.whatsapp.com/..."
+              aria-label={t('guilds.newspaper')}
+              value={newspaper}
+              onChange={(e) => setNewspaper(e.target.value)}
             />
-            <input
-              className="input"
-              aria-label={t('admin.contactValue')}
-              maxLength={120}
-              dir="ltr"
-              placeholder={t('admin.contactValue')}
-              value={newContact.value}
-              onChange={(e) => setNewContact((c) => ({ ...c, value: e.target.value }))}
-            />
-            <input
-              className="input"
-              aria-label="URL"
-              placeholder="https://…"
-              dir="ltr"
-              value={newContact.url}
-              onChange={(e) => setNewContact((c) => ({ ...c, url: e.target.value }))}
-            />
-            <button
-              className="btn btn-gold"
-              disabled={
-                busy ||
-                (!newContact.label_ar.trim() &&
-                  !newContact.label_en.trim() &&
-                  !newContact.value.trim())
-              }
-              onClick={() => void addContact()}
-            >
+            <button className="btn btn-gold" disabled={busy} onClick={() => void saveNewspaper()}>
               {t('common.save')}
             </button>
           </div>

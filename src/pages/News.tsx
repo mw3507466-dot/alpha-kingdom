@@ -17,6 +17,7 @@ import {
   type LocalNews,
 } from '../lib/localContent';
 import type { Announcement } from '../types/models';
+import { fetchNewspaperLink } from '../lib/links';
 
 export default function News() {
   const { t, i18n } = useTranslation();
@@ -101,9 +102,22 @@ export default function News() {
       setBusyId('');
     }
   }
+  const newspaper = useQuery('newspaper-link', fetchNewspaperLink);
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{t('news.title')}</h1>
+      {newspaper.data && (
+        <p>
+          <a
+            className="btn btn-gold"
+            href={newspaper.data}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            📰 {t('guilds.newspaper')}
+          </a>
+        </p>
+      )}
       {canPublish && (
         <form onSubmit={publish} className="card space-y-3">
           <h2 className="font-semibold">{t('news.create')}</h2>

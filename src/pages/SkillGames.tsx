@@ -5,7 +5,10 @@ import {
   SKILL_GAMES,
   SKILL_REWARDED_ATTEMPTS,
   dodgeReward,
+  mathReward,
   memoryReward,
+  sequenceReward,
+  typingReward,
   memoryScore,
   penaltyReward,
   penaltyShot,
@@ -686,6 +689,242 @@ function Dodge({ onFinish }: { onFinish: Finish }) {
   );
 }
 
+
+function MathSprint({ onFinish }: { onFinish: Finish }) {
+  const { t } = useTranslation();
+  const once = useOnceFinish(onFinish);
+  const [phase, setPhase] = useState<'idle' | 'playing' | 'done'>('idle');
+  const [q, setQ] = useState<{ a: number; b: number; op: string; answer: number } | null>(null);
+  const [value, setValue] = useState('');
+  const [correct, setCorrect] = useState(0);
+  const [wrong, setWrong] = useState(0);
+  const [left, setLeft] = useState(45);
+  const state = useRef({ correct: 0, wrong: 0 });
+
+  function nextQuestion() {
+    const ops = ['+', '-', '×'];
+    const op = ops[Math.floor(Math.random() * ops.length)];
+    const a = 2 + Math.floor(Math.random() * (op === '×' ? 11 : 48));
+    const b = 2 + Math.floor(Math.random() * (op === '×' ? 11 : 48));
+    const answer = op === '+' ? a + b : op === '-' ? a - b : a * b;
+    setQ({ a, b, op, answer });
+    setValue('');
+  }
+  function start() {
+    once.reset();
+    state.current = { correct: 0, wrong: 0 };
+    setCorrect(0);
+    setWrong(0);
+    setLeft(45);
+    nextQuestion();
+    setPhase('playing');
+  }
+  useEffect(() => {
+    if (phase !== 'playing') return;
+    const timer = setInterval(() => setLeft((v) => Math.max(0, v - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [phase]);
+  useEffect(() => {
+    if (phase === 'playing' && left === 0) {
+      const { correct: c, wrong: w } = state.current;
+      once.finish('math', c * 40 - w * 15, mathReward(c, w, 45));
+      setPhase('done');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [left, phase]);
+  function submit() {
+    if (phase !== 'playing' || !q || value.trim() === '') return;
+    if (Number(value) === q.answer) {
+      state.current.correct += 1;
+      setCorrect(state.current.correct);
+    } else {
+      state.current.wrong += 1;
+      setWrong(state.current.wrong);
+    }
+    nextQuestion();
+  }
+  return (
+    <div className="skill-game">
+      <p className="muted">{t('games.mathHint')}</p>
+      <div className="skill-scorebar">
+        <span>⏱️ {left}</span>
+        <span>✅ {t('games.correct')}: {correct}</span>
+        <span>❌ {t('games.wrong')}: {wrong}</span>
+      </div>
+      {phase === 'playing' && q && (
+        <div className="flex gap-2 items-center justify-center flex-wrap" dir="ltr">
+          <strong className="text-2xl">{q.a} {q.op} {q.b} =</strong>
+          <input
+            className="input w-28 text-center"
+            inputMode="numeric"
+            aria-label={t('games.answer')}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && submit()}
+          />
+          <button className="btn btn-gold" onClick={submit}>✓</button>
+        </div>
+      )}
+      <button className="btn btn-gold" disabled={phase === 'playing'} onClick={start}>
+        {phase === 'done' ? t('games.again') : t('games.start')}
+      </button>
+    </div>
+  );
+}
+
+const SEQUENCE_COLORS = ['🔴', '🟢', '🔵', '🟡'];
+
+function ColourSequence({ onFinish }: { onFinish: Finish }) {
+  const { t } = useTranslation();
+  const once = useOnceFinish(onFinish);
+  const [phase, setPhase] = useState<'idle' | 'watch' | 'play' | 'done'>('idle');
+  const [sequence, setSequence] = useState<number[]>([]);
+  const [shown, setShown] = useState(-1);
+  const [step, setStep] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
+  const run = useRef({ sequence: [] as number[], mistakes: 0 });
+
+  function playSequence(seq: number[]) {
+    setPhase('watch');
+    setStep(0);
+    seq.forEach((colour, i) => {
+      setTimeout(() => setShown(colour), 500 * (i + 1));
+      setTimeout(() => setShown(-1), 500 * (i + 1) + 320);
+    });
+    setTimeout(() => setPhase('play'), 500 * seq.length + 550);
+  }
+  function start() {
+    once.reset();
+    run.current = { sequence: [Math.floor(Math.random() * 4)], mistakes: 0 };
+    setMistakes(0);
+    setSequence(run.current.sequence);
+    playSequence(run.current.sequence);
+  }
+  function finish() {
+    const level = Math.max(0, run.current.sequence.length - 1);
+    once.finish('sequence', level * 80 - run.current.mistakes * 20,
+      sequenceReward(level, run.current.mistakes));
+    setPhase('done');
+  }
+  function press(colour: number) {
+    if (phase !== 'play') return;
+    if (colour !== run.current.sequence[step]) {
+      run.current.mistakes += 1;
+      setMistakes(run.current.mistakes);
+      if (run.current.mistakes >= 3) finish();
+      else playSequence(run.current.sequence);
+      return;
+    }
+    if (step + 1 === run.current.sequence.length) {
+      if (run.current.sequence.length >= 10) {
+        run.current.sequence = [...run.current.sequence, colour];
+        finish();
+        return;
+      }
+      run.current.sequence = [...run.current.sequence, Math.floor(Math.random() * 4)];
+      setSequence(run.current.sequence);
+      playSequence(run.current.sequence);
+    } else {
+      setStep(step + 1);
+    }
+  }
+  return (
+    <div className="skill-game">
+      <p className="muted">{t('games.sequenceHint')}</p>
+      <div className="skill-scorebar">
+        <span>{t('games.level')}: {Math.max(0, sequence.length - 1)}</span>
+        <span>❌ {mistakes}/3</span>
+        <span>{phase === 'watch' ? t('games.watch') : phase === 'play' ? t('games.yourTurn') : ''}</span>
+      </div>
+      <div className="flex gap-3 justify-center" dir="ltr">
+        {SEQUENCE_COLORS.map((icon, i) => (
+          <button
+            key={icon}
+            type="button"
+            aria-label={`${t('games.sequence')} ${i + 1}`}
+            className={`btn ${shown === i ? 'btn-gold' : 'btn-ghost'} text-3xl`}
+            disabled={phase !== 'play'}
+            onClick={() => press(i)}
+          >
+            {icon}
+          </button>
+        ))}
+      </div>
+      <button className="btn btn-gold" disabled={phase === 'watch' || phase === 'play'} onClick={start}>
+        {phase === 'done' ? t('games.again') : t('games.start')}
+      </button>
+    </div>
+  );
+}
+
+const TYPING_WORDS = ['مملكة', 'ألفا', 'بطل', 'نقاط', 'قسم', 'رتبة', 'أسطورة', 'تحدي', 'فوز', 'ملك', 'نجم', 'سيف'];
+
+function FastTyping({ onFinish }: { onFinish: Finish }) {
+  const { t } = useTranslation();
+  const once = useOnceFinish(onFinish);
+  const [phase, setPhase] = useState<'idle' | 'playing' | 'done'>('idle');
+  const [words, setWords] = useState<string[]>([]);
+  const [index, setIndex] = useState(0);
+  const [value, setValue] = useState('');
+  const [typos, setTypos] = useState(0);
+  const startedAt = useRef(0);
+  const typoCount = useRef(0);
+
+  function start() {
+    once.reset();
+    typoCount.current = 0;
+    setTypos(0);
+    setWords(shuffle(TYPING_WORDS).slice(0, 10));
+    setIndex(0);
+    setValue('');
+    startedAt.current = Date.now();
+    setPhase('playing');
+  }
+  function change(next: string) {
+    const word = words[index] ?? '';
+    if (next.length > value.length && !word.startsWith(next)) {
+      typoCount.current += 1;
+      setTypos(typoCount.current);
+    }
+    setValue(next);
+    if (next === word) {
+      if (index + 1 >= words.length) {
+        const seconds = Math.max(1, (Date.now() - startedAt.current) / 1000);
+        once.finish('typing', words.length * 50 - typoCount.current * 5,
+          typingReward(words.length, typoCount.current, seconds));
+        setPhase('done');
+      } else {
+        setIndex(index + 1);
+        setValue('');
+      }
+    }
+  }
+  return (
+    <div className="skill-game">
+      <p className="muted">{t('games.typingHint')}</p>
+      <div className="skill-scorebar">
+        <span>{t('games.words')}: {index}/10</span>
+        <span>❌ {typos}</span>
+      </div>
+      {phase === 'playing' && (
+        <div className="space-y-2 text-center">
+          <p className="text-3xl font-bold">{words[index]}</p>
+          <input
+            className="input w-56 text-center"
+            aria-label={t('games.typeWord')}
+            placeholder={t('games.typeWord')}
+            value={value}
+            onChange={(e) => change(e.target.value)}
+          />
+        </div>
+      )}
+      <button className="btn btn-gold" disabled={phase === 'playing'} onClick={start}>
+        {phase === 'done' ? t('games.again') : t('games.start')}
+      </button>
+    </div>
+  );
+}
+
 export default function SkillGames({ stats, onFinish }: { stats: SkillStats; onFinish: Finish }) {
   const { t } = useTranslation();
   const [game, setGame] = useState<SkillGameKey>('penalty');
@@ -746,6 +985,9 @@ export default function SkillGames({ stats, onFinish }: { stats: SkillStats; onF
         {game === 'memory' && <MemoryCards onFinish={onFinish} />}
         {game === 'reaction' && <Reaction onFinish={onFinish} />}
         {game === 'dodge' && <Dodge onFinish={onFinish} />}
+        {game === 'math' && <MathSprint onFinish={onFinish} />}
+        {game === 'sequence' && <ColourSequence onFinish={onFinish} />}
+        {game === 'typing' && <FastTyping onFinish={onFinish} />}
       </div>
 
       <div className="skill-lists">

@@ -6,6 +6,7 @@ import { findUserId } from '../lib/members';
 import { errorText, isBackendDown } from '../lib/errors';
 import { useAuth } from '../features/auth/AuthContext';
 import { addLocalReport, findLocalMember } from '../lib/localAdmin';
+import SupportButton from '../components/SupportButton';
 
 const CATEGORIES = ['harassment', 'spam', 'cheating', 'rules', 'other'];
 
@@ -88,7 +89,13 @@ export default function Reports() {
       setBusy(false);
     }
   }
-  if (!isAdmin) return <p className="card muted">{t('reports.adminOnly')}</p>;
+  if (!isAdmin)
+    return (
+      <div className="card max-w-lg space-y-4">
+        <p className="muted">{t('reports.adminOnly')}</p>
+        <SupportButton />
+      </div>
+    );
   return (
     <form onSubmit={submit} className="card max-w-lg space-y-4">
       <h1 className="text-2xl font-semibold">{t('reports.title')}</h1>
@@ -146,6 +153,9 @@ export default function Reports() {
       <button className="btn btn-gold" disabled={busy}>
         {t('reports.submit')}
       </button>
+      <div className="pt-2">
+        <SupportButton />
+      </div>
     </form>
   );
 }

@@ -92,12 +92,15 @@ export interface KingdomData {
 }
 
 export async function fetchKingdom(): Promise<KingdomData> {
-  const [guildRes, profiles, leadersRes, rolesRes, walletsRes] = await Promise.all([
+  const [guildRes, profiles, leadersRes, rolesRes, walletsRes, totalsRes] = await Promise.all([
     supabase.from('guilds').select('*').eq('is_archived', false).order('name'),
     fetchProfiles(),
     supabase.from('guild_leaders').select('guild_id, user_id').eq('is_active', true),
     supabase.from('user_roles').select('user_id, roles(key)'),
     supabase.from('wallets').select('user_id, balance'),
+    // Totals only, so a visitor sees real admin and point numbers
+    // without reading anyone's wallet or roles.
+    supabase.rpc('kingdom_totals'),
   ]);
 
   const guilds = guildOptions(guildRes.error ? [] : ((guildRes.data ?? []) as Guild[]));
@@ -220,5 +223,12 @@ export async function fetchKingdom(): Promise<KingdomData> {
     points: everyone.reduce((sum, m) => sum + m.points, 0),
     place: 0,
   };
+  const serverTotals = (
+    totalsRes.error ? null : (totalsRes.data as { admins?: number; points?: number } | null)
+  ) as { admins?: number; points?: number } | null;
+  if (serverTotals) {
+    totals.admins = Math.max(totals.admins, Number(serverTotals.admins ?? 0));
+    totals.points = Math.max(totals.points, Number(serverTotals.points ?? 0));
+  }
   return { guilds, membersBySlug, statsBySlug, totals, totalRegistered: everyone.length };
 }

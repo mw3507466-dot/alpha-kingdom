@@ -4,7 +4,7 @@ import { assistantAnswer } from '../../src/lib/assistant';
 import { periodKey } from '../../src/lib/rewards';
 
 describe('hierarchy', () => {
-  it('orders the five official seats, president as founder alias', () => {
+  it('orders the official seats, programmers strongest', () => {
     expect(roleLevel(['founder'])).toBe(0);
     expect(roleLevel(['president'])).toBe(0);
     expect(roleLevel(['vice_founder'])).toBe(1);
@@ -21,12 +21,12 @@ describe('hierarchy', () => {
     expect(permissionsFor([], true)).toContain('members.warn');
     expect(permissionsFor([])).toEqual([]);
   });
-  it('top four seats hold president tools', () => {
+  it('top seats hold founder tools', () => {
     for (const key of ['founder', 'vice_founder', 'emperor', 'vice_emperor', 'president'])
       expect(isTopSeat([key])).toBe(true);
     expect(isTopSeat(['admin'])).toBe(false);
     expect(topRoleName(['emperor'], 'ar')).toContain('الإمبراطور');
-    expect(topRoleName(['founder'], 'ar')).toContain('الرئيس');
+    expect(topRoleName(['founder'], 'ar')).toContain('المبرمجين');
     expect(permissionsFor(['founder'])).toEqual(
       expect.arrayContaining(['wallets.adjust', 'settings.manage', 'audit.view']),
     );
@@ -36,7 +36,7 @@ describe('hierarchy', () => {
 describe('kingdom assistant', () => {
   it('answers from kingdom data', () => {
     expect(assistantAnswer('إيه أقسام المملكة؟', 'ar')).toContain('ZERO');
-    expect(assistantAnswer('مين الإمبراطور؟', 'ar')).toContain('الرئيس');
+    expect(assistantAnswer('مين الإمبراطور؟', 'ar')).toContain('المؤسس');
     expect(assistantAnswer('how do I earn points?', 'en')).toContain('blackjack');
     expect(assistantAnswer('الألعاب فيها نرد؟', 'ar')).not.toContain('نرد');
     expect(assistantAnswer('المرتب بيتصرف امتى؟', 'ar')).toContain('10 أيام');

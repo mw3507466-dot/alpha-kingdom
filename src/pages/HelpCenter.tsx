@@ -4,7 +4,7 @@ import { supabase, unwrap } from '../lib/supabase';
 import { useQuery } from '../hooks/useQuery';
 import { useAuth } from '../features/auth/AuthContext';
 import { highlightSegments } from '../utils/text';
-import { ContactList } from './Support';
+import SupportButton from '../components/SupportButton';
 import {
   LOCAL_FAQ,
   LOCAL_FAQ_CATEGORIES,
@@ -154,7 +154,7 @@ export default function HelpCenter() {
           {results?.length === 0 && (
             <div className="card space-y-3">
               <p>{t('help.noAnswer')}</p>
-              <ContactList />
+              <SupportButton />
             </div>
           )}
           {results?.map((r) => (

@@ -16,54 +16,36 @@ export interface LocalRole {
   level: number;
 }
 
-// Same seats the roles table is seeded with, minus founder/president
-// (those two are never granted from the panel).
+// Same seats the roles table is seeded with, minus the programmers
+// (founder/president/vice_founder are never granted from the panel).
 export const LOCAL_ROLES: LocalRole[] = [
-  {
-    id: 'local-role-vice_founder',
-    key: 'vice_founder',
-    name_ar: 'نائب الرئيس',
-    name_en: 'Vice President',
-    level: 1,
-  },
-  {
-    id: 'local-role-kingdom_founder',
-    key: 'kingdom_founder',
-    name_ar: 'المؤسس',
-    name_en: 'Founder',
-    level: 2,
-  },
-  {
-    id: 'local-role-vice_kingdom_founder',
-    key: 'vice_kingdom_founder',
-    name_ar: 'نائب المؤسس',
-    name_en: 'Vice Founder',
-    level: 3,
-  },
+  { id: 'local-role-kingdom_founder', key: 'kingdom_founder', name_ar: 'المؤسس', name_en: 'Founder', level: 2 },
+  { id: 'local-role-vice_kingdom_founder', key: 'vice_kingdom_founder', name_ar: 'نائب المؤسس', name_en: 'Vice Founder', level: 3 },
   { id: 'local-role-emperor', key: 'emperor', name_ar: 'الإمبراطور', name_en: 'Emperor', level: 2 },
+  { id: 'local-role-vice_emperor', key: 'vice_emperor', name_ar: 'نواب الإمبراطور', name_en: 'Vice Emperors', level: 3 },
   { id: 'local-role-lord', key: 'lord', name_ar: 'اللورد', name_en: 'Lord', level: 4 },
-  { id: 'local-role-vice_lord', key: 'vice_lord', name_ar: 'نواب اللورد', name_en: 'Vice Lords', level: 4 },
+  { id: 'local-role-vice_lord', key: 'vice_lord', name_ar: 'نواب اللورد', name_en: 'Vice Lords', level: 5 },
   { id: 'local-role-marquis', key: 'marquis', name_ar: 'الماركيز', name_en: 'Marquis', level: 5 },
-  {
-    id: 'local-role-vice_emperor',
-    key: 'vice_emperor',
-    name_ar: 'نائب الإمبراطور',
-    name_en: 'Vice Emperor',
-    level: 3,
-  },
-  {
-    id: 'local-role-admiral',
-    key: 'admiral',
-    name_ar: 'أمير القسم',
-    name_en: 'Guild Admiral',
-    level: 4,
-  },
+  { id: 'local-role-vice_marquis', key: 'vice_marquis', name_ar: 'نواب الماركيز', name_en: 'Vice Marquises', level: 6 },
+  { id: 'local-role-gorosei', key: 'gorosei', name_ar: 'الجيروسي', name_en: 'Gorosei', level: 6 },
+  { id: 'local-role-dream_lord', key: 'dream_lord', name_ar: 'لورد قطاع دريم', name_en: 'Dream Sector Lord', level: 7 },
+  { id: 'local-role-vice_gorosei', key: 'vice_gorosei', name_ar: 'نواب الجيروسي', name_en: 'Vice Gorosei', level: 8 },
+  { id: 'local-role-count', key: 'count', name_ar: 'الكونت', name_en: 'Count', level: 8 },
+  { id: 'local-role-vice_counts', key: 'vice_counts', name_ar: 'نواب الكونت', name_en: 'Vice Counts', level: 9 },
+  { id: 'local-role-yonko', key: 'yonko', name_ar: 'اليونكو', name_en: 'Yonko', level: 9 },
+  { id: 'local-role-quincy', key: 'quincy', name_ar: 'الكوينشي', name_en: 'Quincy', level: 9 },
+  { id: 'local-role-sinoso', key: 'sinoso', name_ar: 'سينوسو', name_en: 'Sinoso', level: 10 },
+  { id: 'local-role-king', key: 'king', name_ar: 'الملك KING', name_en: 'King', level: 10 },
+  { id: 'local-role-vice_kings', key: 'vice_kings', name_ar: 'نواب الملك', name_en: 'Vice Kings', level: 11 },
+  { id: 'local-role-princes', key: 'princes', name_ar: 'الأمراء', name_en: 'Princes', level: 11 },
+  { id: 'local-role-vice_princes', key: 'vice_princes', name_ar: 'نواب الأمراء', name_en: 'Vice Princes', level: 12 },
+  { id: 'local-role-admiral', key: 'admiral', name_ar: 'أمير', name_en: 'Prince', level: 4 },
   { id: 'local-role-admin', key: 'admin', name_ar: 'أدمن', name_en: 'Admin', level: 5 },
 ];
 
 // Same ladder the rank_definitions table is seeded with.
 export const LOCAL_RANKS: Rank[] = [
-  { id: 'local-rank-1', level: 1, name_ar: 'مشرف متدرب', name_en: 'Trainee Moderator' },
+  { id: 'local-rank-1', level: 1, name_ar: 'عضو', name_en: 'Member' },
   { id: 'local-rank-2', level: 2, name_ar: 'حامل راية', name_en: 'Flag Bearer' },
   { id: 'local-rank-3', level: 3, name_ar: 'حامل بيرق', name_en: 'Banner Bearer' },
   { id: 'local-rank-4', level: 4, name_ar: 'ملازم', name_en: 'Lieutenant' },
@@ -71,19 +53,19 @@ export const LOCAL_RANKS: Rank[] = [
   { id: 'local-rank-6', level: 6, name_ar: 'عميد', name_en: 'Commodore' },
   { id: 'local-rank-7', level: 7, name_ar: 'نائب أدميرال', name_en: 'Vice Admiral' },
   { id: 'local-rank-8', level: 8, name_ar: 'أدميرال', name_en: 'Admiral' },
-  { id: 'local-rank-9', level: 9, name_ar: 'الإمبراطور', name_en: 'Emperor' },
-  { id: 'local-rank-10', level: 10, name_ar: 'رئيس', name_en: 'President' },
 ];
 
 // Database rows win; the on-device list only fills an empty answer.
-// The top seat shows as «رئيس» on the site whatever the database row says.
+// The protected programmers show as «المبرمجين» whatever the row says,
+// and the old president names never reach the screen.
 const seatNames: Record<string, [string, string]> = {
-  founder: ['رئيس', 'President'],
-  president: ['رئيس', 'President'],
-  vice_founder: ['نائب الرئيس', 'Vice President'],
+  founder: ['المبرمجين', 'Programmers'],
+  president: ['المبرمجين', 'Programmers'],
+  vice_founder: ['المبرمجين', 'Programmers'],
+  admiral: ['أمير', 'Prince'],
 };
 
-const ROLE_ORDER = ['vice_founder', 'kingdom_founder', 'vice_kingdom_founder', 'emperor', 'vice_emperor', 'lord', 'vice_lord', 'marquis', 'admiral', 'admin'];
+const ROLE_ORDER = LOCAL_ROLES.map((r) => r.key);
 export const roleOptions = (fromDb: LocalRole[] | null | undefined): LocalRole[] => {
   const base = fromDb && fromDb.length > 0 ? fromDb : LOCAL_ROLES;
   const withFounder = [
@@ -91,16 +73,23 @@ export const roleOptions = (fromDb: LocalRole[] | null | undefined): LocalRole[]
     ...LOCAL_ROLES.filter((r) => !base.some((b) => b.key === r.key)),
   ];
   return withFounder
+    .filter((r) => !['founder', 'president', 'vice_founder'].includes(r.key))
     .map((r) =>
       seatNames[r.key] ? { ...r, name_ar: seatNames[r.key][0], name_en: seatNames[r.key][1] } : r,
     )
-    .sort((a, b) => ROLE_ORDER.indexOf(a.key) - ROLE_ORDER.indexOf(b.key));
+    .sort(
+      (a, b) =>
+        (ROLE_ORDER.indexOf(a.key) + 1 || 99) - (ROLE_ORDER.indexOf(b.key) + 1 || 99),
+    );
 };
 
+// The numbered ladder stops at admiral; emperor and the old president
+// rows above it are not ranks anymore.
 export const rankOptions = (fromDb: Rank[] | null | undefined): Rank[] =>
-  (fromDb && fromDb.length > 0 ? fromDb : LOCAL_RANKS).map((r) =>
-    r.level === 10 ? { ...r, name_ar: 'رئيس', name_en: 'President' } : r,
-  );
+  (fromDb && fromDb.length > 0 ? fromDb : LOCAL_RANKS)
+    .filter((r) => r.level <= 8)
+    .map((r) => (r.level === 1 ? { ...r, name_ar: 'عضو', name_en: 'Member' } : r))
+    .sort((a, b) => a.level - b.level);
 
 const BRANCH_ADMINS_KEY = 'ak-branch-admins';
 const ROLES_KEY = 'ak-local-roles';

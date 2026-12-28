@@ -34,7 +34,7 @@ export function assistantAnswer(question: string, lang: string): string {
   }
   if (has('مرتب', 'راتب', 'salary')) {
     return ar
-      ? 'المرتبات نقاط افتراضية بيحددها ويصرفها الرئيس أو المؤسس أو نائب المؤسس بس، وكل عضو مرتب كل 10 أيام على الأقل بين كل صرفة والتانية. مرتبك بيبان في لوحة التحكم لو متعين لك مرتب.'
+      ? 'المرتبات نقاط افتراضية بيحددها ويصرفها المؤسس أو نائب المؤسس والمبرمجين بس، وكل عضو مرتب كل 10 أيام على الأقل بين كل صرفة والتانية. مرتبك بيبان في لوحة التحكم لو متعين لك مرتب.'
       : 'Salaries are virtual points set and paid only by the president, the founder, or the vice founder, at most once every 10 days per member. Your salary shows on the dashboard if one is set for you.';
   }
   if (
@@ -67,7 +67,7 @@ export function assistantAnswer(question: string, lang: string): string {
       'مؤسس',
       'إمبراطور',
       'امبراطور',
-      'رئيس',
+      'مؤسس',
       'أدمن',
       'ادمن',
       'rank',
@@ -80,7 +80,7 @@ export function assistantAnswer(question: string, lang: string): string {
       '\n',
     );
     return ar
-      ? `الهيكل الإداري:\n${seats}\nوكل فرع فيه أكتر من أدمن، والرئيس هو اللي يعيّن شاغلي المناصب. تفاصيل الرتب في صفحة الرتب.`
+      ? `الهيكل الإداري:\n${seats}\nوكل فرع فيه أكتر من أدمن، والمؤسس هو اللي يعيّن شاغلي المناصب. تفاصيل الرتب في صفحة الرتب.`
       : `The hierarchy:\n${seats}\nEvery branch has several admins, and the president appoints who holds each seat. Rank details are on the Ranks page.`;
   }
   if (
@@ -97,7 +97,7 @@ export function assistantAnswer(question: string, lang: string): string {
   }
   if (has('قانون', 'قواعد', 'إنذار', 'انذار', 'طرد', 'rule', 'warn', 'kick', 'ban')) {
     return ar
-      ? 'القواعد في صفحة القواعد. الأدمن يدي إنذار ويطلب الطرد، والرئيس يوافق أو يرفض. الطرد النهائي للقيادة العليا بس.'
+      ? 'القواعد في صفحة القواعد. الأدمن يدي إنذار ويطلب الطرد، والمؤسس يوافق أو يرفض. الطرد النهائي للقيادة العليا بس.'
       : 'Rules are on the Rules page. Admins warn and request kicks; the top leadership approves or rejects. Permanent kicks are top-seat only.';
   }
   if (has('واتساب', 'جروب', 'انضم', 'whatsapp', 'join', 'group')) {

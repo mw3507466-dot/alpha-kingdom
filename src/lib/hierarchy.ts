@@ -42,6 +42,13 @@ export const POSITION_GROUPS: PositionGroup[] = [
       { key: 'lord', name_ar: 'اللورد', name_en: 'Lord', icon: '⚜️' },
       { key: 'vice_lord', name_ar: 'نواب اللورد', name_en: 'Vice Lords', icon: '🔱', multi: true },
       { key: 'marquis', name_ar: 'الماركيز', name_en: 'Marquis', icon: '🎭' },
+      {
+        key: 'vice_marquis',
+        name_ar: 'نواب الماركيز',
+        name_en: 'Vice Marquises',
+        icon: '🎭',
+        multi: true,
+      },
     ],
   },
   {
@@ -100,18 +107,19 @@ export const POSITION_ORDER: Record<string, number> = {
   lord: 5,
   vice_lord: 6,
   marquis: 7,
-  gorosei: 8,
-  dream_lord: 9,
-  vice_gorosei: 10,
-  count: 11,
-  vice_counts: 12,
-  yonko: 13,
-  quincy: 14,
-  sinoso: 15,
-  king: 16,
-  vice_kings: 17,
-  princes: 18,
-  vice_princes: 19,
+  vice_marquis: 8,
+  gorosei: 9,
+  dream_lord: 10,
+  vice_gorosei: 11,
+  count: 12,
+  vice_counts: 13,
+  yonko: 14,
+  quincy: 15,
+  sinoso: 16,
+  king: 17,
+  vice_kings: 18,
+  princes: 19,
+  vice_princes: 20,
 };
 export const positionByKey = (key: string) => ALL_POSITIONS.find((p) => p.key === key);
 
@@ -239,4 +247,57 @@ export async function setHolder(
   local[slug] = { ...(local[slug] ?? {}), [position.key]: next };
   saveLocalHolders(local);
   return local;
+}
+
+// Leadership holders come from the roles table, one source for the
+// leadership page, the ranks page and the programmers page, so a name
+// appointed in one place shows beside the same title everywhere.
+export interface LeaderRow {
+  role_key: string;
+  name_en: string;
+  name_ar: string;
+  level: number;
+  user_id: string | null;
+  username: string | null;
+  anime_nickname: string | null;
+  contact: string | null;
+}
+
+// The protected programmers sit at the very bottom of every list, as if
+// they were the weakest, while they are really the strongest.
+export const PROGRAMMER_KEYS = ['founder', 'president', 'vice_founder'];
+
+// Role key in the database -> title key shown on the ranks page.
+const ROLE_TO_TITLE: Record<string, string> = {
+  kingdom_founder: 'founder',
+  vice_kingdom_founder: 'vice_founder',
+};
+
+export const titleKeyForRole = (roleKey: string) => ROLE_TO_TITLE[roleKey] ?? roleKey;
+
+export async function fetchLeadership(): Promise<LeaderRow[]> {
+  const { data, error } = await supabase.rpc('get_leadership');
+  if (error || !Array.isArray(data)) return [];
+  return data as LeaderRow[];
+}
+
+export function holdersByTitle(rows: LeaderRow[]): Map<string, LeaderRow[]> {
+  const out = new Map<string, LeaderRow[]>();
+  for (const row of rows) {
+    if (!row.username || PROGRAMMER_KEYS.includes(row.role_key)) continue;
+    const key = titleKeyForRole(row.role_key);
+    const list = out.get(key) ?? [];
+    if (!list.some((r) => r.username === row.username)) list.push(row);
+    out.set(key, list);
+  }
+  return out;
+}
+
+export function programmerRows(rows: LeaderRow[]): LeaderRow[] {
+  const out: LeaderRow[] = [];
+  for (const row of rows) {
+    if (!row.username || !PROGRAMMER_KEYS.includes(row.role_key)) continue;
+    if (!out.some((r) => r.username === row.username)) out.push(row);
+  }
+  return out;
 }

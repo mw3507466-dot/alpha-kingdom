@@ -336,7 +336,7 @@ export const LOCAL_FAQ: FaqArticle[] = [
     question_ar: 'إيه الفرق بين الرتبة والمنصب الإداري؟',
     question_en: 'What is the difference between a rank and an admin position?',
     answer_ar:
-      'الرتبة لقب شرفي بيزيد مع نشاطك وبتطلب ترقيته من صفحة الرتب. المنصب الإداري مسؤولية: رئيس ونائب رئيس وإمبراطور ونائب إمبراطور وأمير قسم، وكل فرع فيه أكتر من أدمن بيساعدوا في إدارته. الرئيس هو اللي يعيّن شاغلي المناصب.',
+      'الرتبة لقب شرفي بيزيد مع نشاطك وبتطلب ترقيته من صفحة الرتب. المنصب الإداري مسؤولية: مؤسس ونائب مؤسس وإمبراطور ونواب إمبراطور وأمير، وكل فرع فيه أكتر من أدمن بيساعدوا في إدارته. المؤسس هو اللي يعيّن شاغلي المناصب.',
     answer_en:
       'A rank is an honour title that grows with your activity; you request a promotion from the Ranks page. An admin position is a responsibility: president, vice president, emperor, vice emperor and branch admiral, with several admins helping run each branch. The president appoints who holds each position.',
   },
@@ -346,7 +346,7 @@ export const LOCAL_FAQ: FaqArticle[] = [
     question_ar: 'إزاي أعرف مين شاغل المناصب في قسمي؟',
     question_en: 'How do I see who holds the positions in my branch?',
     answer_ar:
-      'صفحة القيادة فيها الهيكل الإداري وشاغلي كل منصب، وصفحة كل قسم فيها أعضاؤه وأدمنه. لو المنصب مكتوب جنبه إنه متاح يبقى لسه ما اتعيّن فيه حد، والتعيين من الرئيس بس.',
+      'صفحة القيادة فيها الهيكل الإداري وشاغلي كل منصب، وصفحة كل قسم فيها أعضاؤه وأدمنه. لو المنصب مكتوب جنبه إنه متاح يبقى لسه ما اتعيّن فيه حد، والتعيين من المؤسس بس.',
     answer_en:
       'The Leadership page lists the hierarchy and who holds each seat, and each branch page lists its members and admins. A seat marked vacant has nobody appointed yet, and only the president makes appointments.',
   },
