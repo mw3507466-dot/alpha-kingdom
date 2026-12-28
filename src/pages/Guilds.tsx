@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import AdminFrame from '../components/AdminFrame';
 import { useQuery } from '../hooks/useQuery';
 import { fmtNumber, pickName } from '../lib/format';
 import { useAuth } from '../features/auth/AuthContext';
@@ -76,13 +77,15 @@ function MemberCard({ m }: { m: GuildMember }) {
   const name = m.anime_nickname || m.username;
   return (
     <li className="card flex items-center gap-3">
-      {m.avatar_url ? (
-        <img src={m.avatar_url} alt="" className="w-11 h-11 rounded-full object-cover" />
-      ) : (
-        <span className="brand w-11 h-11 rounded-full grid place-items-center text-lg shrink-0">
-          {name.trim().charAt(0) || '؟'}
-        </span>
-      )}
+      <AdminFrame username={m.username}>
+        {m.avatar_url ? (
+          <img src={m.avatar_url} alt="" className="w-11 h-11 rounded-full object-cover" />
+        ) : (
+          <span className="brand w-11 h-11 rounded-full grid place-items-center text-lg shrink-0">
+            {name.trim().charAt(0) || '؟'}
+          </span>
+        )}
+      </AdminFrame>
       <div className="min-w-0">
         <Link className="underline font-semibold" to={`/members/${encodeURIComponent(m.username)}`}>
           {name}

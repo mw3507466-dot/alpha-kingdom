@@ -1878,3 +1878,16 @@ h3 {
   background: #ffffff;
   color: var(--text);
 }
+
+/* إطار صورة شارلوك: أخضر متحرك وكلام برمجة نازل على الصورة. */
+.admin-frame { position: relative; display: inline-block; flex: 0 0 auto; margin: 10px 6px 14px; }
+.admin-frame-ring { position: absolute; inset: -7px; border-radius: 50%; background: conic-gradient(from 0deg,#eaffea,#00c853,#baffd0,#009624,#39ff6a,#00701f,#eaffea); animation: admin-spin 7s linear infinite; }
+.admin-frame-pic { position: relative; display: block; border-radius: 50%; overflow: hidden; }
+.admin-frame-pic img, .admin-frame-pic > span, .admin-frame-pic > div { border-radius: 50%; }
+.admin-frame-gem { position: absolute; top: -18px; left: 50%; transform: translateX(-50%) rotate(45deg); width: 18px; height: 18px; z-index: 4; background: linear-gradient(135deg,#eaffea,#39ff6a 45%,#009624); border: 2px solid #baffd0; border-radius: 5px; box-shadow: 0 0 14px rgba(57,255,106,.8); }
+.admin-frame-badge { position: absolute; bottom: -13px; left: 50%; transform: translateX(-50%); z-index: 4; background: linear-gradient(180deg,#baffd0,#00b84d); color: #063d1a; font-weight: 900; font-size: 11px; padding: 2px 12px; border-radius: 999px; border: 2px solid #eaffea; letter-spacing: 1px; white-space: nowrap; }
+.admin-frame-rain { position: absolute; inset: 0; pointer-events: none; }
+.admin-frame-rain span { position: absolute; top: -45%; font-family: monospace; font-size: 10px; line-height: 1.35; color: #39ff6a; text-shadow: 0 0 7px rgba(57,255,106,.9); writing-mode: vertical-rl; animation: admin-fall linear infinite; opacity: 0; }
+@keyframes admin-spin { to { transform: rotate(360deg); } }
+@keyframes admin-fall { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(160px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .admin-frame-ring, .admin-frame-rain span { animation: none; } }

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import CopyName from '../components/CopyName';
 import { useTranslation } from 'react-i18next';
 import { supabase, unwrap } from '../lib/supabase';
+import AdminFrame from '../components/AdminFrame';
 import { useQuery } from '../hooks/useQuery';
 import { fmtDay, fmtNumber } from '../lib/format';
 import { useAuth } from '../features/auth/AuthContext';
@@ -171,13 +172,15 @@ export default function ProfilePage() {
   return (
     <div className="space-y-4 max-w-2xl">
       <div className="card flex gap-4 items-center">
-        {p.avatar_url ? (
-          <img src={p.avatar_url} alt="" className="w-20 h-20 shrink-0 rounded-full object-cover" />
-        ) : (
-          <div className="w-20 h-20 shrink-0 rounded-full bg-[var(--surface-2)] grid place-items-center brand text-2xl">
-            {[...p.anime_nickname][0] ?? '👑'}
-          </div>
-        )}
+        <AdminFrame username={p.username}>
+          {p.avatar_url ? (
+            <img src={p.avatar_url} alt="" className="w-20 h-20 shrink-0 rounded-full object-cover" />
+          ) : (
+            <div className="w-20 h-20 shrink-0 rounded-full bg-[var(--surface-2)] grid place-items-center brand text-2xl">
+              {[...p.anime_nickname][0] ?? '👑'}
+            </div>
+          )}
+        </AdminFrame>
         <div>
           <h1 className="text-2xl font-semibold">
             <CopyName text={p.anime_nickname} />

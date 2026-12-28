@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase, unwrap } from '../lib/supabase';
+import AdminFrame from '../components/AdminFrame';
 import { useQuery } from '../hooks/useQuery';
 import { sanitizeSearch } from '../utils/text';
 import type { Guild, MemberRow } from '../types/models';
@@ -159,13 +160,15 @@ export default function Members() {
             className="card card-link member-card"
           >
             <div className="flex items-center gap-3">
-              {m.avatar_url ? (
-                <img src={m.avatar_url} alt="" className="member-avatar" />
-              ) : (
-                <span className="member-avatar member-initial" aria-hidden="true">
-                  {(m.anime_nickname || m.username).trim().charAt(0) || '؟'}
-                </span>
-              )}
+              <AdminFrame username={m.username}>
+                {m.avatar_url ? (
+                  <img src={m.avatar_url} alt="" className="member-avatar" />
+                ) : (
+                  <span className="member-avatar member-initial" aria-hidden="true">
+                    {(m.anime_nickname || m.username).trim().charAt(0) || '؟'}
+                  </span>
+                )}
+              </AdminFrame>
               <div className="min-w-0">
                 <p className="font-semibold truncate">
                   <CopyName text={m.anime_nickname}>{m.anime_nickname}</CopyName> {m.title}
