@@ -306,7 +306,8 @@
       "report_recorded": "🚩 A report was recorded against you by the administration. Reason: {{category}}. Your report count is now {{count}}.",
       "report_stale_support": "Your report had no reply for two days. Talk to support from the button below."
     },
-    "empty": "No notifications yet."
+    "empty": "No notifications yet.",
+    "report_status": "Your report is now: {{status}}."
   },
   "settings": {
     "title": "Account settings",

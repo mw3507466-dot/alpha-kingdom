@@ -94,6 +94,9 @@ export default function Notifications() {
       ...(typeof raw.category === 'string'
         ? { category: t(`reports.categories.${raw.category}`, { defaultValue: raw.category }) }
         : {}),
+      ...(n.type === 'report_status' && typeof raw.status === 'string'
+        ? { status: t(`status.${raw.status}`, { defaultValue: raw.status }) }
+        : {}),
       ...(n.type === 'title_granted' && !raw.title
         ? { title: lang === 'ar' ? 'من غير لقب' : 'no title' }
         : {}),
