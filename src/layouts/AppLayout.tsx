@@ -25,6 +25,8 @@ export default function AppLayout() {
   } = useAuth();
   const { pathname } = useLocation();
   const navRef = useRef<HTMLElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => setMenuOpen(false), [pathname]);
 
   // On phones the nav is one swipeable row: bring the current page's
   // item into view instead of leaving it hidden off the edge.
@@ -140,9 +142,21 @@ export default function AppLayout() {
             )}
           </div>
         </div>
+        <div className="nav-toggle-wrap max-w-6xl mx-auto px-4 pb-2">
+          <button
+            type="button"
+            className="btn btn-ghost nav-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="main-nav"
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            {t('nav.home')} <span aria-hidden="true">{menuOpen ? '▴' : '▾'}</span>
+          </button>
+        </div>
         <nav
           ref={navRef}
-          className="main-nav max-w-6xl mx-auto px-4 pb-2 flex gap-1"
+          id="main-nav"
+          className={`main-nav max-w-6xl mx-auto px-4 pb-2 flex gap-1 ${menuOpen ? 'nav-open' : ''}`}
           aria-label="التنقل الرئيسي"
         >
           <NavLink to="/" end className={link}>

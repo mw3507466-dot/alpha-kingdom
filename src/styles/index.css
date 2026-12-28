@@ -1736,7 +1736,29 @@ h3 {
   display: inline-flex;
   align-items: center;
 }
+/* Phones: one dropdown button with a down arrow, pages list below it. */
+.nav-toggle {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+@media (max-width: 899px) {
+  .main-nav {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    overflow: visible;
+  }
+  .main-nav.nav-open {
+    display: flex;
+  }
+  .main-nav a {
+    min-height: 44px;
+  }
+}
 @media (min-width: 900px) {
+  .nav-toggle-wrap {
+    display: none;
+  }
   .main-nav {
     flex-wrap: wrap;
     overflow-x: visible;
