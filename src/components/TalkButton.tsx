@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../features/auth/AuthContext';
+import TalkEditor from './TalkEditor';
 
 // Talk to a title holder for 5000 coins. The server checks the contact
 // and the balance first and only then deducts, so a missing number or a
@@ -23,10 +24,14 @@ export default function TalkButton({
   userId,
   username,
   hasContact,
+  price,
+  contact: ownContact,
 }: {
   userId: string | null;
   username: string | null;
   hasContact?: boolean | null;
+  price?: number | null;
+  contact?: string | null;
 }) {
   const { t } = useTranslation();
   const { session, profile } = useAuth();
@@ -34,7 +39,8 @@ export default function TalkButton({
   const [note, setNote] = useState('');
   const [contact, setContact] = useState('');
   if (!userId || !username) return null;
-  if (profile && profile.username === username) return null;
+  if (profile && profile.username === username)
+    return <TalkEditor contact={ownContact} price={price} />;
   // No number saved means no button at all, just «غير متوفر».
   if (hasContact === false) return <span className="muted text-sm">{t('talk.unavailable')}</span>;
 
@@ -63,7 +69,8 @@ export default function TalkButton({
   return (
     <span className="inline-flex flex-col items-start gap-1">
       <button type="button" className="btn btn-ghost" disabled={busy || Boolean(contact)} onClick={() => void talk()}>
-        💬 {t('talk.button')} • {TALK_PRICE} 🪙
+        💬 {t('talk.button')} •{' '}
+        {(price ?? TALK_PRICE) > 0 ? `${price ?? TALK_PRICE} 🪙` : t('talk.free')}
       </button>
       {contact && (
         <span className="text-sm">

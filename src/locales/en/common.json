@@ -665,6 +665,12 @@
     "sameUser": "You cannot talk to yourself.",
     "failed": "Could not complete, try again.",
     "loginFirst": "Log in first to talk.",
-    "contactIs": "WhatsApp:"
+    "contactIs": "WhatsApp:",
+    "editMine": "My number and price",
+    "myContact": "WhatsApp number or username",
+    "myPrice": "Price (empty means free)",
+    "saved": "Saved ✅",
+    "badPrice": "That price is not right.",
+    "free": "Free"
   }
 }
