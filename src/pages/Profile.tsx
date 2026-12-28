@@ -82,7 +82,7 @@ export default function ProfilePage() {
       supabase
         .from('profiles')
         .select(
-          'id, username, anime_nickname, title, bio, avatar_url, joined_at, pending_guild_slug, guilds(name), rank_definitions(*)',
+          'id, username, anime_nickname, title, bio, contact, avatar_url, joined_at, pending_guild_slug, guilds(name), rank_definitions(*)',
         )
         .ilike('username', like)
         .single(),
@@ -232,6 +232,33 @@ export default function ProfilePage() {
             🚪 {lang === 'ar' ? 'طرد' : 'Kick'}
           </button>
           {kickMsg && <p className="w-full muted">{kickMsg}</p>}
+        </div>
+      )}
+      {p.contact && (
+        <div className="card flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="muted text-sm">{t('profile.contact')}</p>
+            <p dir="ltr">{p.contact}</p>
+          </div>
+          {/^[+\d][\d\s-]{6,}$/.test(p.contact.trim()) ? (
+            <a
+              className="btn btn-gold"
+              href={`https://wa.me/${p.contact.replace(/\D/g, '')}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('support.openWhatsapp')}
+            </a>
+          ) : /^@?[a-z0-9._]{3,35}$/i.test(p.contact.trim()) ? (
+            <a
+              className="btn btn-gold"
+              href={`https://wa.me/${p.contact.trim().replace(/^@/, '').toLowerCase()}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('support.openWhatsapp')}
+            </a>
+          ) : null}
         </div>
       )}
       <div className="card">

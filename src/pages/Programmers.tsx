@@ -31,6 +31,11 @@ export default function Programmers() {
                   @{r.username}
                 </span>
               </p>
+              {r.contact ? (
+                <p dir="ltr" className="select-all">
+                  {r.contact}
+                </p>
+              ) : null}
               <TalkButton userId={r.user_id} username={r.username} hasContact={r.has_contact} price={r.talk_price} contact={r.contact} />
             </div>
           ))}
