@@ -31,9 +31,6 @@ export default function Programmers() {
                   @{r.username}
                 </span>
               </p>
-              {r.contact && (r.talk_price ?? 5000) === 0 ? (
-                <p dir="ltr" className="select-all">{r.contact}</p>
-              ) : null}
               <TalkButton userId={r.user_id} username={r.username} hasContact={r.has_contact} price={r.talk_price} contact={r.contact} />
             </div>
           ))}
