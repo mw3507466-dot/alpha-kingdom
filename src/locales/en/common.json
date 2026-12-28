@@ -175,13 +175,10 @@
     "totalAdmins": "Admins",
     "totalPoints": "All points",
     "noResults": "Nobody with that name in this branch",
-    "joinWhatsapp": "Join the branch WhatsApp group",
     "hierarchyTitle": "Rank Structure",
     "hierarchyNote": "These seats exist in every branch, and only the founder appoints their holders.",
     "positionOpen": "「 Open 」",
-    "announcements": "📭 Announcements Platform",
     "newspaper": "📰 Kingdom Newspaper",
-    "groupLinks": "Group Links",
     "previewNote": "Browse the branches and their descriptions. Participation, members and links are for signed-in members.",
     "previewEnter": "Preview branch →",
     "joinToParticipate": "Register or log in to participate and see members and branch links."
@@ -270,7 +267,7 @@
     "copyFailed": "Copy failed. Copy the value from the screen yourself.",
     "loadFailed": "Could not load the cards from the server.",
     "talk": "Talk to support",
-    "warning": "⚠️ If the problem is not worth it or not serious at all, you may get a warning."
+    "warning": "⚠️ If the problem is not worth it or not serious at all, you will get a warning or a permanent ban."
   },
   "help": {
     "title": "Help Center",

@@ -52,6 +52,7 @@ on conflict do nothing;
 create or replace function public.position_rank_order(p_key text) returns int
 language sql immutable as $$
   select case p_key
+    when 'programmer' then 1 when 'vice_programmer' then 2
     when 'founder' then 3 when 'vice_founder' then 4 when 'emperor' then 5
     when 'vice_emperor' then 6 when 'lord' then 7 when 'vice_lord' then 8
     when 'marquis' then 9 when 'vice_marquis' then 10 when 'gorosei' then 11
@@ -63,7 +64,13 @@ $$;
 
 create or replace function public.is_light_admin(p_user uuid) returns boolean
 language sql stable security definer set search_path = public as $$
-  select coalesce(user_position_order(p_user), 99) between 10 and 22;
+  select coalesce(user_position_order(p_user), 99) between 11 and 22;
+$$;
+
+create or replace function public.is_strong_admin(p_user uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select is_protected_admin(p_user) or is_president(p_user)
+    or coalesce(user_position_order(p_user), 99) <= 10;
 $$;
 
 -- 3) السلم المرقم يقف عند أدميرال، والأول عضو.
@@ -89,7 +96,7 @@ begin
   select id into v_admiral from public.rank_definitions where level = 8;
   select id into v_goku from public.profiles
   where status <> 'banned'
-    and (anime_nickname ilike '%غوكو%' or username ilike '%goku%')
+    and (anime_nickname = 'العم غوكو' or username ilike 'goku')
   order by joined_at limit 1;
 
   -- مناصب الأقسام كلها تفضى، والمؤسس يرجع لغوكو لو حسابه موجود.
@@ -160,7 +167,8 @@ returns table (
 )
 language sql stable security definer set search_path = public as $$
   select r.key, r.name_en, r.name_ar, r.level, p.id, p.username, p.anime_nickname,
-         nullif(trim(coalesce(p.contact, '')), '')
+         case when r.key in ('founder', 'president', 'vice_founder')
+              then nullif(trim(coalesce(p.contact, '')), '') end
   from roles r
   left join user_roles ur on ur.role_id = r.id
   left join profiles p on p.id = ur.user_id and p.status <> 'banned'
@@ -171,6 +179,15 @@ revoke execute on function public.get_leadership() from public, anon;
 grant execute on function public.get_leadership() to authenticated;
 
 -- 6) التحدث مع صاحب لقب بـ5000: الرقم الأول، وبعدين الخصم.
+-- الدفع مرة واحدة لكل صاحب لقب، وبعدها الرقم يظهر من غير خصم تاني.
+create table if not exists public.talk_contacts (
+  user_id uuid not null references public.profiles(id),
+  target_id uuid not null references public.profiles(id),
+  created_at timestamptz not null default now(),
+  primary key (user_id, target_id)
+);
+alter table public.talk_contacts enable row level security;
+revoke all on public.talk_contacts from anon, authenticated;
 create or replace function public.talk_to_leader(p_user uuid) returns text
 language plpgsql security definer set search_path = public as $$
 declare
@@ -192,12 +209,22 @@ begin
   end if;
   select nullif(trim(coalesce(contact, '')), '') into v_contact
   from profiles where id = p_user and status = 'active';
-  if v_contact is null then raise exception 'contact_unavailable'; end if;
+  if v_contact is null
+     or not (v_contact ~* '^https://(wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)/'
+             or v_contact ~ '^@[A-Za-z0-9._]{3,35}$'
+             or length(regexp_replace(v_contact, '\D', '', 'g')) between 7 and 15) then
+    raise exception 'contact_unavailable';
+  end if;
+  if exists (select 1 from talk_contacts
+             where user_id = v_uid and target_id = p_user) then
+    return v_contact;
+  end if;
 
   select balance into v_balance from wallets where user_id = v_uid for update;
   if v_balance is null or v_balance < 5000 then
     raise exception 'insufficient_balance';
   end if;
+  insert into talk_contacts (user_id, target_id) values (v_uid, p_user);
   update wallets set balance = balance - 5000, updated_at = now() where user_id = v_uid;
   insert into transactions (from_user, amount, kind, note, created_by)
   values (v_uid, 5000, 'adjustment', 'talk_to_leader', v_uid);
@@ -217,6 +244,7 @@ declare
   v_report record;
 begin
   if v_uid is null then raise exception 'forbidden'; end if;
+  perform pg_advisory_xact_lock(hashtext('stale_reports:' || v_uid::text));
   for v_report in
     select r.id from reports r
     where r.reporter_id = v_uid

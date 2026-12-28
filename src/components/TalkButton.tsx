@@ -39,7 +39,7 @@ export default function TalkButton({
       setNote(t('talk.loginFirst'));
       return;
     }
-    if (busy) return;
+    if (busy || contact) return;
     setBusy(true);
     setNote('');
     const { data, error } = await supabase.rpc('talk_to_leader', { p_user: userId });
@@ -58,7 +58,7 @@ export default function TalkButton({
   const href = contact ? whatsappHref(contact) : null;
   return (
     <span className="inline-flex flex-col items-start gap-1">
-      <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void talk()}>
+      <button type="button" className="btn btn-ghost" disabled={busy || Boolean(contact)} onClick={() => void talk()}>
         💬 {t('talk.button')} • {TALK_PRICE} 🪙
       </button>
       {contact && (

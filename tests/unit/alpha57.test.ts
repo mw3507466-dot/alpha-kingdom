@@ -3,6 +3,7 @@ import { HIERARCHY, topRoleName } from '../../src/lib/roles';
 import { POSITION_GROUPS, holdersByTitle, programmerRows, type LeaderRow } from '../../src/lib/hierarchy';
 import { LOCAL_RANKS, rankOptions, roleOptions } from '../../src/lib/localAdmin';
 import { mathReward, sequenceReward, typingReward } from '../../src/lib/skillGames';
+import ar from '../../src/locales/ar/common.json';
 
 const row = (role_key: string, username: string): LeaderRow => ({
   role_key, name_ar: '', name_en: '', level: 0,
@@ -49,5 +50,13 @@ describe('new skill games pay for skill, not luck', () => {
     expect(sequenceReward(6, 0)).toBeGreaterThan(sequenceReward(6, 3));
     expect(typingReward(10, 0, 30)).toBeGreaterThan(typingReward(10, 20, 30));
     expect(mathReward(99, 0, 10)).toBeLessThanOrEqual(60);
+  });
+});
+
+describe('support warning', () => {
+  it('says warning or permanent ban, not may', () => {
+    expect(ar.support.warning).toContain('هتاخد إنذار أو طرد مؤبد');
+    expect(ar.support.warning).not.toContain('ممكن تاخد');
+    expect(JSON.stringify(ar)).not.toContain('منصة الإعلانات');
   });
 });

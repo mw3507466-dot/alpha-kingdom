@@ -727,7 +727,7 @@ function MathSprint({ onFinish }: { onFinish: Finish }) {
   useEffect(() => {
     if (phase === 'playing' && left === 0) {
       const { correct: c, wrong: w } = state.current;
-      once.finish('math', c * 40 - w * 15, mathReward(c, w, 45));
+      once.finish('math', Math.max(0, c * 40 - w * 15), mathReward(c, w, 45));
       setPhase('done');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -802,7 +802,7 @@ function ColourSequence({ onFinish }: { onFinish: Finish }) {
   }
   function finish() {
     const level = Math.max(0, run.current.sequence.length - 1);
-    once.finish('sequence', level * 80 - run.current.mistakes * 20,
+    once.finish('sequence', Math.max(0, level * 80 - run.current.mistakes * 20),
       sequenceReward(level, run.current.mistakes));
     setPhase('done');
   }
@@ -890,7 +890,7 @@ function FastTyping({ onFinish }: { onFinish: Finish }) {
     if (next === word) {
       if (index + 1 >= words.length) {
         const seconds = Math.max(1, (Date.now() - startedAt.current) / 1000);
-        once.finish('typing', words.length * 50 - typoCount.current * 5,
+        once.finish('typing', Math.max(0, words.length * 50 - typoCount.current * 5),
           typingReward(words.length, typoCount.current, seconds));
         setPhase('done');
       } else {
