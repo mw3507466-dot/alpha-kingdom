@@ -81,7 +81,7 @@ declare v_role uuid;
 begin
   if auth.uid() is null then raise exception 'not_authenticated'; end if;
   if encode(sha256(coalesce(p_code, '')::bytea), 'hex')
-       <> 'c2e735b96c517d18ec06edb8b1a1c0cacdc16c1ba147d62f210654600fa07187' then
+       <> '0000000000000000000000000000000000000000000000000000000000000000' then
     raise exception 'president_code_invalid';
   end if;
   select id into v_role from roles where key = 'president';

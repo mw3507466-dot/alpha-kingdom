@@ -4,6 +4,7 @@ import CopyName from '../components/CopyName';
 import { useTranslation } from 'react-i18next';
 import { supabase, unwrap } from '../lib/supabase';
 import AdminFrame from '../components/AdminFrame';
+import TalkButton from '../components/TalkButton';
 import { useQuery } from '../hooks/useQuery';
 import { fmtDay, fmtNumber } from '../lib/format';
 import { useAuth } from '../features/auth/AuthContext';
@@ -145,6 +146,8 @@ export default function ProfilePage() {
       supabase.from('guild_positions').select('guild_slug, position_key').eq('user_id', p.id),
     ).catch(() => []);
     const position = topPositionName(seatRows, lang) || roleName;
+    const { data: contact } = await supabase.rpc('get_profile_contact', { p_user: p.id });
+    if (typeof contact === 'string' && contact) p.contact = contact;
     return { p, hist, wallet, reports, position };
   });
   if (q.loading) return <p className="muted">{t('common.loading')}</p>;
@@ -236,6 +239,9 @@ export default function ProfilePage() {
           </button>
           {kickMsg && <p className="w-full muted">{kickMsg}</p>}
         </div>
+      )}
+      {!p.contact && profile && profile.id !== p.id && (
+        <div className="card"><TalkButton userId={p.id} username={p.username} hasContact={true} /></div>
       )}
       {p.contact && (
         <div className="card flex flex-wrap items-center justify-between gap-3">

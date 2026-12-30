@@ -34,9 +34,10 @@ export function SecretCard({ onClose }: { onClose: () => void }) {
       p_bet: Number(bet) || 0,
     });
     if (error) {
-      setMsg(error.message.includes('wrong_code') ? 'الرقم غلط' : 'مش قادر ألعب دلوقتي');
+      setMsg('مش قادر ألعب دلوقتي');
       return;
     }
+    if (data?.wrong_code) { setMsg('الرقم غلط'); return; }
     if (data?.need_code) {
       setNeedCode(true);
       setMsg('حط الرقم السري أول مرة');
@@ -46,7 +47,7 @@ export function SecretCard({ onClose }: { onClose: () => void }) {
     setHistory(data.history ?? []);
     setMsg(
       data.win
-        ? `كسبت ${data.pay} 🪙 سلسلة ${data.streak} · رصيدك ${data.balance}`
+        ? `كسبت ${data.pay} 🪙 · رصيدك ${data.balance}`
         : `خسرت · رصيدك ${data.balance}`,
     );
   }

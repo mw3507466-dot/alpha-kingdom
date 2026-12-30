@@ -79,7 +79,7 @@ begin
       and created_at > now() - interval '1 hour';
   if v_tries >= 10 then raise exception 'forbidden'; end if;
   if encode(sha256(coalesce(p_code, '')::bytea), 'hex')
-       <> 'c2e735b96c517d18ec06edb8b1a1c0cacdc16c1ba147d62f210654600fa07187' then
+       <> '0000000000000000000000000000000000000000000000000000000000000000' then
     perform log_audit('president_claim_failed', 'user', auth.uid()::text, '{}'::jsonb);
     raise exception 'president_code_invalid';
   end if;
