@@ -449,7 +449,7 @@
     "username_not_found": "That name is not registered. Check your current username or create an account.",
     "email_taken": "That email is already registered; log in with it.",
     "offline": "Cannot reach the server. Check your connection and try again.",
-    "backend_down": "The database is not set up yet, so work is saved on this device only.",
+    "backend_down": "Something went wrong, try again.",
     "invalid_url": "That link is not valid. Use a WhatsApp link starting with https://chat.whatsapp.com/ or https://wa.me/",
     "no_reports": "You have no reports or warnings to remove.",
     "already_reported": "You already have an open report on this member.",

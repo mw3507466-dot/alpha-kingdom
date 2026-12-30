@@ -38,7 +38,7 @@ export default function TalkEditor({
   if (!open)
     return (
       <span className="inline-flex flex-col items-start gap-1">
-        <button type="button" className="btn btn-ghost" onClick={() => setOpen(true)}>
+        <button type="button" className="btn btn-ghost" onClick={() => { setOpen(true); if (!value) void supabase.rpc('my_contact').then(({data}) => { if (typeof data === 'string' && data) setValue(data); }); }}>
           ✏️ {t('talk.editMine')}
         </button>
         {msg && <span className="muted text-sm">{msg}</span>}
