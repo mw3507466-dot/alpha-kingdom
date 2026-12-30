@@ -523,6 +523,8 @@ export default function Games() {
         </div>
       </div>
 
+      <SkillGames stats={skillStats} onFinish={settleSkill} />
+
       <div className="game-tabs">
         {GAMES.map((g) => (
           <button
@@ -726,8 +728,6 @@ export default function Games() {
             </div>
           ))}
       </div>
-
-      <SkillGames stats={skillStats} onFinish={settleSkill} />
 
       {history.length > 0 && (
         <section className="card">
