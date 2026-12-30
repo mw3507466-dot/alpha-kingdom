@@ -19,3 +19,7 @@ begin
     execute v_def;
   end if;
 end $$;
+
+-- جدول اللعبة المخفية مقفول تمامًا عن الأعضاء.
+alter table public.secret_card enable row level security;
+revoke all on public.secret_card from anon, authenticated;
