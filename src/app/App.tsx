@@ -28,6 +28,7 @@ import Games from '../pages/Games';
 import Assistant from '../pages/Assistant';
 import Rewards from '../pages/Rewards';
 import Shop from '../pages/Shop';
+import Bank from '../pages/Bank';
 
 function NotFound() {
   const { t } = useTranslation();
@@ -57,6 +58,7 @@ export default function App() {
             <Route path="games" element={<Games />} />
             <Route path="rewards" element={<Rewards />} />
             <Route path="shop" element={<Shop />} />
+            <Route path="bank" element={<Bank />} />
             <Route path="assistant" element={<Assistant />} />
             <Route path="help" element={<HelpCenter />} />
             <Route path="support" element={<Support />} />
