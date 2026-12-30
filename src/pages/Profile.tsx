@@ -83,7 +83,7 @@ export default function ProfilePage() {
       supabase
         .from('profiles')
         .select(
-          'id, username, anime_nickname, title, bio, contact, avatar_url, joined_at, pending_guild_slug, guilds(name), rank_definitions(*)',
+          'id, username, anime_nickname, title, bio, avatar_url, joined_at, pending_guild_slug, guilds(name), rank_definitions(*)',
         )
         .ilike('username', like)
         .single(),

@@ -137,12 +137,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         supabase
           .from('profiles')
           .select(
-            'id, username, anime_nickname, bio, contact, avatar_url, guild_id, pending_guild_slug, rank_id, title, language, theme, status, joined_at',
+            'id, username, anime_nickname, bio, avatar_url, guild_id, pending_guild_slug, rank_id, title, language, theme, status, joined_at',
           )
           .eq('id', id)
           .single(),
       );
       const { data: salary } = await supabase.rpc('my_salary');
+      const { data: myContact } = await supabase.rpc('my_contact');
+      if (typeof myContact === 'string') p.contact = myContact;
       if (typeof salary === 'number') p.salary = salary;
       setProfile(p);
       const roles = await unwrap<RoleRow[]>(

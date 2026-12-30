@@ -1,0 +1,21 @@
+-- رقم التواصل مش مقروء مباشرة، لصاحبه بس أو بالتحدث.
+revoke select (contact) on public.profiles from anon, authenticated;
+
+create or replace function public.my_contact()
+returns text language sql security definer set search_path = public as $$
+  select contact from profiles where id = auth.uid()
+$$;
+revoke all on function public.my_contact() from public, anon;
+grant execute on function public.my_contact() to authenticated;
+
+-- القيادة ما ترجعش رقم لحد، التحدث بس هو اللي يرجعه بعد الدفع أو مجاني.
+do $$
+declare v_def text;
+begin
+  select pg_get_functiondef(oid) into v_def from pg_proc
+  where proname = 'get_leadership' and pronamespace = 'public'::regnamespace limit 1;
+  if v_def is not null then
+    v_def := regexp_replace(v_def, 'p\.contact', 'null::text', 'g');
+    execute v_def;
+  end if;
+end $$;
