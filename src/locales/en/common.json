@@ -466,7 +466,7 @@
   "reports": {
     "title": "Submit a report",
     "intro": "Reports are private. Only authorized administrators can read them.",
-    "reported": "Reported member's username (optional)",
+    "reported": "Reported member's username",
     "category": "Category",
     "categories": {
       "harassment": "Harassment",
