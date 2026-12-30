@@ -8,9 +8,9 @@ export const SUPPORT_GROUP_URL =
 export default function SupportButton() {
   const { t } = useTranslation();
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" style={{ textAlign: 'center' }}>
       <a
-        className="btn btn-gold"
+        className="btn" style={{ background: '#b91c1c', color: '#fff', borderColor: '#ef4444' }}
         href={SUPPORT_GROUP_URL}
         target="_blank"
         rel="noopener noreferrer"
