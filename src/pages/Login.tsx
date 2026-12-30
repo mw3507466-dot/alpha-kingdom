@@ -52,12 +52,6 @@ export default function Login() {
         const res = await supabase.rpc('login_alias', {
           p_username: normalizeUsername(identifier),
         });
-        if (res.error && backendDown(res.error) && !isNetworkError(res.error)) {
-          const account = await loginLocal(identifier, password);
-          setLocalAccount(account);
-          nav(from ?? '/dashboard');
-          return;
-        }
         if (res.error) return setErr(errorText(res.error, t));
         alias = res.data;
       }
