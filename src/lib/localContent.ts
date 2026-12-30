@@ -356,7 +356,7 @@ export const LOCAL_FAQ: FaqArticle[] = [
     question_ar: 'إزاي أكسب نقاط من الألعاب؟',
     question_en: 'How do I earn points from games?',
     answer_ar:
-      'صفحة الألعاب فيها ألعاب برهان نقاط افتراضية (بلاك جاك وتخمين وسلوت وعجلة حظ) وألعاب مهارة مكسبها على قد أدائك، لحد ٦٠ نقطة للعبة و٣٠٠ نقطة في اليوم. النقاط افتراضية بس ومفيش فلوس حقيقية.',
+      'صفحة الألعاب فيها ألعاب برهان نقاط افتراضية (بلاك جاك وتخمين وسلوت وعجلة حظ) وألعاب مهارة مكسبها على قد أدائك، لحد ٦٠ نقطة للعبة و٥٠٠ نقطة في اليوم. النقاط افتراضية بس ومفيش فلوس حقيقية.',
     answer_en:
       'The Games page has games played with virtual points (blackjack, guess, slots and wheel) and skill games that pay by performance, up to 60 points a game and 500 a day. Points are virtual only, never real money.',
   },
