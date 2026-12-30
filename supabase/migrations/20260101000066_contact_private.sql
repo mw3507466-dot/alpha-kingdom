@@ -27,3 +27,15 @@ revoke all on public.secret_card from anon, authenticated;
 -- سحب صلاحيات الكتابة والحذف من جدول الأعضاء عن المسجل والزائر.
 revoke insert, update, delete, truncate, references, trigger on public.profiles from anon, authenticated;
 grant update (contact, talk_price, bio, avatar_url, language, theme, title) on public.profiles to authenticated;
+
+-- صلاحية الجدول كانت بتفتح contact وsalary، فبنفتح أعمدة العرض بس.
+revoke select on public.profiles from authenticated;
+do $$
+declare v_cols text;
+begin
+  select string_agg(quote_ident(column_name), ', ') into v_cols
+  from information_schema.columns
+  where table_schema = 'public' and table_name = 'profiles'
+    and column_name not in ('contact', 'salary', 'last_salary_at');
+  execute format('grant select (%s) on public.profiles to authenticated', v_cols);
+end $$;
