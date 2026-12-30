@@ -1905,3 +1905,7 @@ h3 {
 @keyframes admin-spin { to { transform: rotate(360deg); } }
 @keyframes admin-fall { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(160px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .admin-frame-ring, .admin-frame-rain span { animation: none; } }
+
+/* Keep the page still while data loads. */
+main .card { min-height: 96px; }
+main { font-variant-numeric: tabular-nums; }
