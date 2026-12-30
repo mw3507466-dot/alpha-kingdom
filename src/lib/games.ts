@@ -1,6 +1,6 @@
 // Games with virtual points only. Pure logic, easy to test.
-export const BETS = [5, 10, 25, 50, 100];
-export const MAX_BET = 500;
+export const BETS = [5, 10, 25, 50, 100, 150];
+export const MAX_BET = 800;
 
 export type Card = { rank: string; suit: string; value: number };
 

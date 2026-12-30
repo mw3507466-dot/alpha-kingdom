@@ -21,8 +21,8 @@ export const SKILL_GAMES: SkillGameKey[] = [
   'sequence',
   'typing',
 ];
-export const SKILL_DAILY_CAP = 300;
-export const SKILL_REWARDED_ATTEMPTS = 5;
+export const SKILL_DAILY_CAP = 500;
+export const SKILL_REWARDED_ATTEMPTS = 8;
 export const SKILL_MAX_REWARD = 60;
 
 export interface SkillRecord {
@@ -115,7 +115,7 @@ export function dodgeReward(seconds: number, crowns: number): number {
   );
 }
 
-// Five rewarded tries per game a day, and no more than the daily cap in
+// Eight rewarded tries per game a day, and no more than the daily cap in
 // total. Extra tries still count as practice and can beat your best score.
 export function finishSkillRun(
   stats: SkillStats,

@@ -206,7 +206,7 @@ describe('skill game rewards', () => {
   it('caps rewarded tries and total skill earnings each day', () => {
     const now = new Date('2026-12-24T12:00:00');
     let stats = emptySkillStats('2026-12-24');
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 8; i++) {
       const run = finishSkillRun(stats, 'penalty', 500, 60, now);
       expect(run.reward).toBe(60);
       stats = run.stats;
@@ -214,10 +214,10 @@ describe('skill game rewards', () => {
     const practice = finishSkillRun(stats, 'penalty', 600, 60, now);
     expect(practice.reward).toBe(0);
     expect(practice.stats.best.penalty).toBe(600);
-    expect(practice.stats.earnedToday).toBe(300);
+    expect(practice.stats.earnedToday).toBe(480);
 
     const capped = finishSkillRun(practice.stats, 'target', 500, 60, now);
-    expect(capped.reward).toBe(0);
+    expect(capped.reward).toBe(20); // only 20 left under the daily cap
 
     const tomorrow = finishSkillRun(
       capped.stats,
@@ -236,8 +236,8 @@ describe('skill game rewards', () => {
     expect(todayKey(new Date('2026-12-24T22:30:00Z'))).toBe('2026-12-25');
     const spent = {
       ...emptySkillStats('2026-12-24'),
-      earnedToday: 300,
-      attemptsToday: { penalty: 5 },
+      earnedToday: 500,
+      attemptsToday: { penalty: 8 },
     };
     const stillToday = finishSkillRun(spent, 'penalty', 500, 60, new Date('2026-12-24T21:59:00Z'));
     expect(stillToday.reward).toBe(0);
