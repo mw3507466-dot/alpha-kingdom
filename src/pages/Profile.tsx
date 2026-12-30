@@ -145,7 +145,10 @@ export default function ProfilePage() {
     const seatRows = await unwrap<Array<{ guild_slug: string; position_key: string }>>(
       supabase.from('guild_positions').select('guild_slug, position_key').eq('user_id', p.id),
     ).catch(() => []);
-    const position = topPositionName(seatRows, lang) || roleName;
+    const isProgrammer = roleRows.some(
+      (r) => r.roles && ['founder', 'president', 'vice_founder'].includes(r.roles.key),
+    );
+    const position = isProgrammer ? roleName : topPositionName(seatRows, lang) || roleName;
     const { data: contact } = await supabase.rpc('get_profile_contact', { p_user: p.id });
     if (typeof contact === 'string' && contact) p.contact = contact;
     return { p, hist, wallet, reports, position };
