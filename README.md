@@ -16,7 +16,7 @@ See [CHANGELOG.md](CHANGELOG.md) for recent changes.
 Easiest method, no tools to install:
 
 1. Open your Supabase project → **SQL Editor**.
-2. New database: run every file in `supabase/migrations/` **in filename order**. Existing database: run only the files you have not run yet, in order (latest: `…0068_contact_card_fixes.sql`). Paste each file and press **Run**.
+2. New database: run every file in `supabase/migrations/` **in filename order**. Existing database: run only the files you have not run yet, in order (latest: `…0069_login_guard_record.sql`). Paste each file and press **Run**.
 3. Run `supabase/seed.sql` (branches + sample Help Center articles).
 
 Alternative with the Supabase CLI: `supabase login`, `supabase link --project-ref <project-id>`, `supabase db push`, then run `seed.sql` in the SQL editor.
