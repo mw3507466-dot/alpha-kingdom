@@ -50,7 +50,7 @@ export default function Login() {
       let alias: unknown = null;
       if (!identifier.includes('@')) {
         const res = await supabase.rpc('login_alias', {
-          p_username: normalizeUsername(identifier),
+          p_identifier: normalizeUsername(identifier),
         });
         if (res.error) return setErr(errorText(res.error, t));
         alias = res.data;
