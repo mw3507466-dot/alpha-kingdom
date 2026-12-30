@@ -17,7 +17,7 @@ import {
   localRolesFor,
 } from '../lib/localAdmin';
 import { loadProgress } from '../lib/progress';
-import { fetchLeadership, programmerRows } from '../lib/hierarchy';
+import { fetchLeadership, titleByUsername } from '../lib/hierarchy';
 
 export default function Members() {
   const { t, i18n } = useTranslation();
@@ -108,9 +108,7 @@ export default function Members() {
     return { rows, serverFailed };
   });
   const leaders = useQuery('leadership', fetchLeadership);
-  const programmerNames = new Set(
-    programmerRows(leaders.data ?? []).map((r) => nameKey(r.username ?? '')),
-  );
+  const titles = titleByUsername(leaders.data ?? [], i18n.language);
   const members = q.data?.rows;
   return (
     <div className="space-y-4">
@@ -182,10 +180,10 @@ export default function Members() {
               <span className="badge">🏰 {guildDisplayName(m.guilds?.name) || '—'}</span>
               <span className="badge">
                 🎖️{' '}
-                {programmerNames.has(nameKey(m.username))
-                  ? t('programmers.title')
-                  : displayRankName(m.rank_definitions, i18n.language) || '—'}
-                {!programmerNames.has(nameKey(m.username)) &&
+                {titles.get(m.username.toLowerCase()) ??
+                  displayRankName(m.rank_definitions, i18n.language) ??
+                  '—'}
+                {!titles.has(m.username.toLowerCase()) &&
                 m.rank_definitions &&
                 m.rank_definitions.level > 1 &&
                 m.rank_definitions.level <= 8

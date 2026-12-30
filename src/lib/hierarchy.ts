@@ -303,3 +303,29 @@ export function programmerRows(rows: LeaderRow[]): LeaderRow[] {
   }
   return out;
 }
+
+// A member's real title beside their name: their highest seat, and the
+// protected programmers always as «المبرمجين», never founder.
+export function titleByUsername(rows: LeaderRow[], lang: string): Map<string, string> {
+  const best = new Map<string, LeaderRow>();
+  for (const row of rows) {
+    if (!row.username) continue;
+    const key = row.username.toLowerCase();
+    const old = best.get(key);
+    if (!old || row.level < old.level) best.set(key, row);
+  }
+  const out = new Map<string, string>();
+  for (const [key, row] of best) {
+    out.set(
+      key,
+      PROGRAMMER_KEYS.includes(row.role_key)
+        ? lang === 'ar'
+          ? 'المبرمجين'
+          : 'Programmers'
+        : lang === 'ar'
+          ? row.name_ar
+          : row.name_en,
+    );
+  }
+  return out;
+}

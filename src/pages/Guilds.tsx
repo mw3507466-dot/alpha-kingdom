@@ -8,6 +8,7 @@ import { useAuth } from '../features/auth/AuthContext';
 import { GUILD_FLAGS, guildDisplayName } from '../lib/guilds';
 import { emptyStats, fetchKingdom, type GuildMember, type GuildStats } from '../lib/guildData';
 import { HierarchySection, Tilt } from './Hierarchy';
+import { fetchLeadership, titleByUsername } from '../lib/hierarchy';
 import { stampToday } from '../lib/localContent';
 
 function StatsRow({ stats }: { stats: GuildStats }) {
@@ -74,6 +75,8 @@ export function GuildDirectory() {
 function MemberCard({ m }: { m: GuildMember }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
+  const leaders = useQuery('leadership', fetchLeadership);
+  const title = titleByUsername(leaders.data ?? [], lang).get(m.username.toLowerCase());
   const name = m.anime_nickname || m.username;
   return (
     <li className="card flex items-center gap-3">
@@ -91,12 +94,12 @@ function MemberCard({ m }: { m: GuildMember }) {
           {name}
         </Link>
         <p className="muted text-sm">
-          {[m.title, pickName(m.rank_definitions, lang)].filter(Boolean).join(' — ')}
+          {[m.title, title ?? pickName(m.rank_definitions, lang)].filter(Boolean).join(' — ')}
           {m.points > 0 && ` · ${fmtNumber(m.points, lang)} ${t('guilds.pointsCount')}`}
         </p>
         <p className="flex gap-1 flex-wrap mt-1">
-          {m.isPresident && <span className="badge">{t('guilds.presidentBadge')}</span>}
-          {!m.isPresident && m.isAdmin && <span className="badge">{t('guilds.adminBadge')}</span>}
+          {title && <span className="badge">{title}</span>}
+          {!title && m.isAdmin && <span className="badge">{t('guilds.adminBadge')}</span>}
           {m.isOnline && <span className="badge">🟢 {t('guilds.activeNow')}</span>}
         </p>
         {!m.isOnline && m.last_seen && (
