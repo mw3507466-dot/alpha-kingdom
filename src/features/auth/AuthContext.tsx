@@ -147,15 +147,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (typeof myContact === 'string') p.contact = myContact;
       if (typeof salary === 'number') p.salary = salary;
       setProfile(p);
+      // Protection first: if a later query hiccups, the admin button
+      // must not vanish for a protected account.
+      for (let i = 0; i < 3; i++) {
+        const { data: flag, error } = await supabase.rpc('am_i_protected');
+        if (!error) {
+          setIsProtected(flag === true);
+          break;
+        }
+      }
       const roles = await unwrap<RoleRow[]>(
         supabase
           .from('user_roles')
           .select('roles(key, role_permissions(permission_key))')
           .eq('user_id', id),
-      );
+      ).catch(() => [] as RoleRow[]);
       const leaders = await unwrap<{ id: string }[]>(
         supabase.from('guild_leaders').select('id').eq('user_id', id).eq('is_active', true),
-      );
+      ).catch(() => [] as { id: string }[]);
       setPermissions([
         ...new Set(
           roles.flatMap((r) => r.roles?.role_permissions.map((x) => x.permission_key) ?? []),
@@ -163,9 +172,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ]);
       setRoleKeys(roles.map((r) => r.roles?.key).filter((k): k is string => Boolean(k)));
       setIsAdmiral(leaders.length > 0);
-      // The server is the only source of truth for protection.
-      const { data: protectedFlag } = await supabase.rpc('am_i_protected');
-      setIsProtected(protectedFlag === true);
       const seats = await supabase
         .from('guild_positions')
         .select('position_key')
