@@ -23,3 +23,7 @@ end $$;
 -- جدول اللعبة المخفية مقفول تمامًا عن الأعضاء.
 alter table public.secret_card enable row level security;
 revoke all on public.secret_card from anon, authenticated;
+
+-- سحب صلاحيات الكتابة والحذف من جدول الأعضاء عن المسجل والزائر.
+revoke insert, update, delete, truncate, references, trigger on public.profiles from anon, authenticated;
+grant update (contact, talk_price, bio, avatar_url, language, theme, title) on public.profiles to authenticated;
