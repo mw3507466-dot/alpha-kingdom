@@ -7,6 +7,7 @@ import { applyLanguage, applyTheme, type Lang } from '../lib/i18n';
 import { supabase, isConfigured } from '../lib/supabase';
 import { useQuery } from '../hooks/useQuery';
 import { updateLocalAccount } from '../lib/localAccounts';
+import { SecretCard, useSecretCard } from '../components/SecretCard';
 
 export default function AppLayout() {
   const { t, i18n } = useTranslation();
@@ -26,6 +27,7 @@ export default function AppLayout() {
   const { pathname } = useLocation();
   const navRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const secret = useSecretCard();
   useEffect(() => setMenuOpen(false), [pathname]);
 
   // On phones the nav is one swipeable row: bring the current page's
@@ -92,7 +94,7 @@ export default function AppLayout() {
     <div className="min-h-screen flex flex-col">
       <header className="app-header border-b border-[var(--border)] bg-[var(--surface)]">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
-          <Link to="/" className="brand text-xl font-bold">
+          <Link to="/" className="brand text-xl font-bold" onClick={secret.tap}>
             Alpha Kingdom{' '}
             <span className="text-base" lang="ar">
               · مملكة ألفا
@@ -239,6 +241,7 @@ export default function AppLayout() {
           )}
         </nav>
       </header>
+      {secret.open && <SecretCard onClose={() => secret.setOpen(false)} />}
       {!isConfigured && <p className="error text-center p-3">{t('common.backendMissing')}</p>}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
         <Outlet />
