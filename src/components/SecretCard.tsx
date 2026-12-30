@@ -27,14 +27,16 @@ export function SecretCard({ onClose }: { onClose: () => void }) {
   const [needCode, setNeedCode] = useState(false);
 
   async function play(color: string) {
+    const amount = Number(bet) || 0;
+    if (amount < 10 || amount > 800) { setMsg('الرهان من 10 ل800'); return; }
     setCard(null);
     const { data, error } = await supabase.rpc('secret_card_play', {
       p_code: code,
       p_color: color,
-      p_bet: Number(bet) || 0,
+      p_bet: amount,
     });
     if (error) {
-      setMsg('مش قادر ألعب دلوقتي');
+      setMsg(error.message.includes('insufficient') ? 'رصيدك مش مكفي الرهان' : error.message.includes('daily_cap') ? 'وصلت لحد مكسب النهاردة' : 'مش قادر ألعب دلوقتي');
       return;
     }
     if (data?.wrong_code) { setMsg('الرقم غلط'); return; }
@@ -72,7 +74,7 @@ export function SecretCard({ onClose }: { onClose: () => void }) {
         </div>
         <input className="input mb-2 w-full" type="password" placeholder="الرقم السري"
           value={code} onChange={(e) => setCode(e.target.value)} />
-        <input className="input mb-3 w-full" type="number" placeholder="الرهان"
+        <input className="input mb-3 w-full" type="number" placeholder="الرهان (10 ل800)" min={10} max={800}
           value={bet} onChange={(e) => setBet(e.target.value)} />
         {needCode ? (
           <button className="btn btn-primary w-full" onClick={() => void saveCode()}>حفظ الرقم</button>
